@@ -82,9 +82,9 @@ export function TrustBadges({ trust, className }: { trust: TrustSummary | null; 
       <li className="flex items-start gap-2">
         <FileText className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
         <span className="text-muted-foreground">
-          <Link href="/terms-and-conditions#section-1" className="text-foreground underline-offset-2 hover:underline">Payment</Link>
+          <Link href="/terms-and-conditions#booking-and-payment" className="text-foreground underline-offset-2 hover:underline">Payment</Link>
           {' & '}
-          <Link href="/terms-and-conditions#section-2" className="text-foreground underline-offset-2 hover:underline">cancellation terms</Link>
+          <Link href="/terms-and-conditions#cancellation-and-refunds" className="text-foreground underline-offset-2 hover:underline">cancellation terms</Link>
         </span>
       </li>
     </ul>

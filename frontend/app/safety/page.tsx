@@ -47,7 +47,7 @@ const SECTIONS = [
       'Carry your insurance policy details and emergency contacts at all times.',
       'Mountain weather, landslides and flight delays can change plans; we adjust routes and schedules when that is the safer choice.',
     ],
-    link: { href: '/terms-and-conditions#section-5', label: 'Insurance & evacuation terms' },
+    link: { href: '/terms-and-conditions#insurance', label: 'Insurance & evacuation terms' },
   },
   {
     icon: ShieldCheck,
@@ -87,7 +87,7 @@ const SECTIONS = [
       'Cancel 3 months or more ahead for a refund minus a small fee; closer to the trek, there is no refund, but you can move your dates within a year.',
       'If your trek ends early, including because your guide orders a descent or evacuation, there is no refund for unused days or services.',
     ],
-    link: { href: '/terms-and-conditions#section-1', label: 'Booking, payment & cancellation terms' },
+    link: { href: '/terms-and-conditions#booking-and-payment', label: 'Booking, payment & cancellation terms' },
   },
 ]
 
