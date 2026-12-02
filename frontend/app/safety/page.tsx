@@ -4,6 +4,7 @@ import { ArrowRight, HeartPulse, LifeBuoy, Mountain, Phone, ShieldCheck, Stethos
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
 import { JsonLd } from '@/components/json-ld'
+import { HELICOPTER_RESCUE_TERMS } from '@/lib/rescue-terms'
 import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
 import { getCachedPublicSettings } from '@/lib/api'
 
@@ -24,7 +25,7 @@ const SECTIONS = [
       'Our guides plan safe routes based on your group’s fitness and set the pace and rest days.',
       'They monitor everyone for signs of altitude sickness and make sure you acclimatise properly.',
       'They are trained to give first aid and to handle emergency situations on the trail.',
-      'When safety requires it, your guide may ask you to rest, descend or change the itinerary.',
+      'When safety requires it, your guide may order you to rest, descend, be evacuated or change the itinerary.',
     ],
     link: { href: '/guides/guide-rules-and-etiquette', label: 'Guide rules & trekking etiquette' },
   },
@@ -42,8 +43,8 @@ const SECTIONS = [
     icon: LifeBuoy,
     title: 'Emergencies & evacuation',
     points: [
-      'If something goes wrong, we help coordinate rescue and evacuation, including helicopter evacuation where needed.',
-      'Your travel insurer approves and pays for evacuation and medical treatment, so carry your policy details and emergency contacts at all times.',
+      HELICOPTER_RESCUE_TERMS,
+      'Carry your insurance policy details and emergency contacts at all times.',
       'Mountain weather, landslides and flight delays can change plans; we adjust routes and schedules when that is the safer choice.',
     ],
     link: { href: '/terms-and-conditions#section-5', label: 'Insurance & evacuation terms' },
@@ -52,9 +53,9 @@ const SECTIONS = [
     icon: ShieldCheck,
     title: 'Travel insurance is required',
     points: [
-      'Every trekker must have travel insurance that covers trekking at your trek’s maximum altitude, medical treatment and helicopter evacuation.',
+      'Every trekker must have travel insurance that covers trekking at your trek’s maximum altitude, at least USD 100,000 of medical expenses, and helicopter evacuation.',
       'Your trip leader checks your insurance details when you arrive.',
-      'We recommend cover of at least USD 100,000 for medical expenses, plus trip cancellation and repatriation.',
+      'It must also cover trip cancellation, delays, baggage and repatriation.',
     ],
     link: { href: '/guides/insurance', label: 'Travel & trekking insurance guide' },
   },
@@ -83,7 +84,8 @@ const SECTIONS = [
     points: [
       'Your booking is confirmed once we receive your 15–20% deposit, your booking details and our written confirmation.',
       'Pay the rest by bank transfer at least 3 days before the trek, or in cash when you arrive.',
-      'Cancel 3 months or more ahead for a refund minus a small fee; closer to the trek, or once it has started, there is no refund, but you can move your dates within a year.',
+      'Cancel 3 months or more ahead for a refund minus a small fee; closer to the trek, there is no refund, but you can move your dates within a year.',
+      'If your trek ends early, including because your guide orders a descent or evacuation, there is no refund for unused days or services.',
     ],
     link: { href: '/terms-and-conditions#section-1', label: 'Booking, payment & cancellation terms' },
   },

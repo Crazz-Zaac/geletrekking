@@ -1,11 +1,12 @@
 import { AlertTriangle, Ambulance, FileSignature, HeartPulse, Mountain, Scale, Shield, Stethoscope, Users } from 'lucide-react'
 import { LegalDocument, type LegalHighlight, type LegalSection } from '@/components/legal-document'
+import { HELICOPTER_RESCUE_TERMS } from '@/lib/rescue-terms'
 
 const highlights: LegalHighlight[] = [
   { icon: Mountain, title: 'Trekking carries real risk', text: 'Including serious injury, illness and death, even with careful planning.' },
-  { icon: Shield, title: 'Insurance is required', text: 'It must cover your altitude, medical treatment and helicopter evacuation.' },
+  { icon: Shield, title: 'Insurance is required', text: 'At least USD 100,000 medical cover, plus your altitude and helicopter evacuation.' },
   { icon: Stethoscope, title: 'Tell us your medical history', text: 'Your guide needs an honest picture to keep you safe.' },
-  { icon: AlertTriangle, title: "Your guide's safety decisions stand", text: 'Including rest, descent or ending your trek.' },
+  { icon: AlertTriangle, title: "Your guide's safety decisions stand", text: 'Including rest, descent, evacuation or ending your trek.' },
 ]
 
 const sections: LegalSection[] = [
@@ -54,7 +55,7 @@ const sections: LegalSection[] = [
     icon: Shield,
     title: 'Insurance',
     body: [
-      'You must hold comprehensive travel insurance that covers trekking at the highest altitude of your itinerary, medical treatment, helicopter evacuation, trip cancellation, delays, baggage and repatriation, and you must keep it in force throughout your trip. You remain responsible for any cost your insurer does not pay.',
+      'You must hold comprehensive travel insurance with **at least USD 100,000 of medical cover**. It must also cover trekking at the highest altitude of your itinerary, helicopter evacuation, trip cancellation, delays, baggage and repatriation, and you must keep it in force throughout your trip. You remain responsible for any cost your insurer does not pay.',
     ],
   },
   {
@@ -62,7 +63,7 @@ const sections: LegalSection[] = [
     icon: Users,
     title: 'Following Your Guide',
     body: [
-      'You agree to follow the reasonable instructions of your guide and our staff, as well as Nepalese law and local rules. Your guide may require you to rest, descend, change route or end your trek when safety requires it. If you choose to act against that advice or leave the group, you do so at your own risk.',
+      'You agree to follow the reasonable instructions of your guide and our staff, as well as Nepalese law and local rules. Your guide may order you to rest, descend, be evacuated, change route or end your trek when safety requires it. If your trek ends early for any reason, there is no refund for unused days or services. If you choose to act against that advice or leave the group, you do so at your own risk.',
     ],
   },
   {
@@ -71,7 +72,8 @@ const sections: LegalSection[] = [
     title: 'Emergency Treatment and Evacuation',
     body: [
       'If you are unable to decide for yourself in an emergency, you authorise Gele Trekking and its staff to arrange the first aid, medical treatment, hospital care, rescue or helicopter evacuation they reasonably believe you need, and to share relevant details with medical providers, your insurer and your emergency contact.',
-      'Our staff are not doctors. Gele Trekking can assist with coordination, but you and your insurer are responsible for approving and paying for all treatment, rescue and repatriation.',
+      HELICOPTER_RESCUE_TERMS,
+      'Our staff are not doctors. You and your insurer are responsible for paying for all treatment, rescue and repatriation.',
     ],
   },
   {
@@ -108,8 +110,8 @@ export default function LiabilityWaiverPage() {
       eyebrow="Legal · Liability Waiver"
       title="Liability Waiver"
       intro="What you accept when you trek with Gele Trekking: the risks of the Himalaya, your responsibilities, and the limits of our liability."
-      effective="November 2026"
-      version="1.0"
+      effective="December 2026"
+      version="1.1"
       highlightsTitle="Key points at a glance"
       highlights={highlights}
       sections={sections}

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import type { Trek } from '@/lib/data'
@@ -14,6 +15,22 @@ import { BookingWizard, type BookingSubmitResult } from '@/components/booking-wi
 import { useSiteSettings } from '@/hooks/use-site-settings'
 import { loadPdfLogo } from '@/lib/pdf-images'
 import { COMPANY_REGISTRATION_LINE } from '@/lib/site-metrics'
+
+/** Follows the Terms & Conditions (lib/terms-content.ts); update them together. */
+const PAYMENT_NOTE = (
+  <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-sm leading-relaxed text-foreground">
+    <p className="font-semibold">Deposit and payment options</p>
+    <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground marker:text-primary">
+      <li><strong className="text-foreground">Deposit:</strong> 15–20% of the trip price, due 6 months before your trek or, if you book later than that, when you book.</li>
+      <li><strong className="text-foreground">Balance:</strong> by bank transfer at least 3 days before the trek, or in cash when you arrive in Nepal.</li>
+      <li><strong className="text-foreground">Cancelling:</strong> last-minute bookings, and cancellations less than 3 months before the trek, are not refundable.</li>
+    </ul>
+    <p className="mt-2 text-muted-foreground">
+      We confirm the exact amounts in writing. See our{' '}
+      <Link href="/terms-and-conditions" target="_blank" className="text-primary underline underline-offset-2">Terms and Conditions</Link>.
+    </p>
+  </div>
+)
 
 interface PreBookingFormProps {
   trek?: Trek
@@ -186,7 +203,9 @@ export function PreBookingForm({ trek, treks = [], requireTrek = true }: PreBook
         options: [...new Set([...(trek ? [trek.title] : []), ...treks.map((item) => item.title), 'Custom trek route / not sure yet'])],
       }}
       draftKey="pre-booking"
-      onRestoreDraft={(draft) => setForm((prev) => ({ ...prev, ...draft }))}
+      // Skip answers to questions this form no longer asks.
+      onRestoreDraft={(draft) => setForm((prev) => ({ ...prev, ...Object.fromEntries(Object.entries(draft).filter(([id]) => id in prev)) }))}
+      sectionNotes={{ payment: PAYMENT_NOTE }}
       submitLabel="Submit pre-booking form"
       onSubmit={handleSubmit}
     />

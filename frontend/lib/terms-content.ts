@@ -17,18 +17,19 @@ import {
   Users,
 } from 'lucide-react'
 import type { LegalHighlight, LegalSection } from '@/components/legal-document'
+import { HELICOPTER_RESCUE_TERMS } from '@/lib/rescue-terms'
 
-export const TERMS_EFFECTIVE = 'November 2026'
-export const TERMS_VERSION = '1.3'
+export const TERMS_EFFECTIVE = 'December 2026'
+export const TERMS_VERSION = '1.4'
 
 export const TERMS_CLOSING =
   'By booking with Gele Trekking, you confirm that you have read, understood, and accepted these terms and conditions in full. These terms set clear responsibilities for a safe and professionally operated trekking experience. If anything is unclear, please contact us before you book.'
 
 export const TERMS_HIGHLIGHTS: LegalHighlight[] = [
-  { icon: CalendarClock, title: 'Book one month ahead', text: 'Bookings close one month before the trek starts.' },
+  { icon: CalendarClock, title: 'Last-minute bookings', text: 'Last-minute bookings are not refundable.' },
   { icon: CreditCard, title: '15–20% deposit', text: 'Due 6 months before your trek (or when you book, if sooner). Pay the rest by bank transfer 3 days before, or in cash on arrival.' },
   { icon: RotateCcw, title: 'Free date changes', text: 'Reschedule within one year at the same rate. Cancel 3 months or more before for a small fee.' },
-  { icon: Shield, title: 'Insurance is required', text: 'Including high-altitude trekking and helicopter evacuation.' },
+  { icon: Shield, title: 'Insurance is required', text: 'At least USD 100,000 medical cover, plus high-altitude trekking and helicopter evacuation.' },
   { icon: Users, title: 'Ages 18–70 when joining alone', text: 'No age limit for families booking together.' },
   { icon: AlertCircle, title: 'Within 3 months: no refund', text: 'Cancellations inside 3 months, or once the trek has started, are not refundable.' },
 ]
@@ -39,12 +40,12 @@ export const TERMS_SECTIONS: LegalSection[] = [
     icon: CreditCard,
     title: 'Booking, Payments, and Confirmation',
     body: [
-      'A booking is confirmed only after we receive any required deposit, completed booking details, and written confirmation from Gele Trekking.',
+      'A booking is confirmed only after we receive your 15–20% deposit, completed booking details, and written confirmation from Gele Trekking.',
       'The balance, payment method, currency, bank charges, and due date will be shared before confirmation. Prices may be adjusted for requested itinerary changes, exchange-rate movement, government fee changes, or supplier cost changes before final payment.',
     ],
     points: [
-      '**Booking deadline:** bookings must be made at least **one month before** the trek.',
-      '**Deposit:** a deposit of **15% to 20%** of the trip price is required to confirm your booking. It is due at least **6 months before** the trek starts or, if you book less than 6 months ahead, when you book. We confirm the exact amount in writing.',
+      '**Last-minute bookings:** last-minute bookings are **not refundable**.',
+      '**Deposit:** a deposit of **15–20%** of the trip price is required to confirm your booking. It is due at least **6 months before** the trek starts or, if you book less than 6 months ahead, when you book. We confirm the exact amount in writing.',
       '**Balance:** the remaining amount can be paid by **bank transfer at least 3 days before** the trek starts, or **in cash when you arrive** in Nepal, before the trek begins.',
       '**Age:** trekkers must be between **18 and 70 years old** to join independently. No age restrictions apply for family groups booking together.',
     ],
@@ -61,6 +62,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
       '**3 months or more before the trek:** you can cancel and receive a refund of the amount paid, minus a small fee to cover currency exchange and transaction charges.',
       '**Less than 3 months before the trek:** cancellations are **not refundable**. You can still move your trip to new dates instead (see below).',
       '**After the trek has started:** cancelling or leaving the trip is **not refundable**, including unused days, early return or departure, whatever the reason.',
+      '**If your trek ends early:** there is **no refund** for unused days or services, whatever the reason, including illness, altitude sickness, or a descent or evacuation ordered by your guide.',
       '**Date change:** trips can be rescheduled for up to **one year** from the original cancellation date, at the same rate.',
     ],
   },
@@ -79,7 +81,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     title: 'Fitness, Medical Disclosure, and Altitude Risk',
     body: [
       'Clients must be physically prepared for the selected trek and must disclose medical conditions, medications, allergies, injuries, dietary restrictions, and prior altitude issues before departure.',
-      'High-altitude trekking carries risks including acute mountain sickness, injury, illness, and emergency evacuation. Guides may require rest, descent, itinerary changes, or trip termination when safety requires it. See our Health & Safety Disclaimer for details.',
+      'High-altitude trekking carries risks including acute mountain sickness, injury, illness, and emergency evacuation. Guides may order rest, descent, evacuation, itinerary changes, or trip termination when safety requires it, and that decision is final. See our Health & Safety Disclaimer for details.',
     ],
   },
   {
@@ -87,8 +89,8 @@ export const TERMS_SECTIONS: LegalSection[] = [
     icon: Shield,
     title: 'Insurance and Emergency Evacuation',
     body: [
-      'Comprehensive travel insurance is mandatory and must cover trekking at the booked altitude, medical treatment, helicopter evacuation where applicable, trip cancellation, delays, baggage, and repatriation. Clients must carry policy details and emergency contacts.',
-      'Gele Trekking can assist with rescue coordination, but insurers and clients remain responsible for approvals, guarantees, and payment.',
+      'Comprehensive travel insurance is mandatory and must include **at least USD 100,000 of medical cover**. It must also cover trekking at the booked altitude, helicopter evacuation, trip cancellation, delays, baggage, and repatriation. Clients must carry policy details and emergency contacts.',
+      HELICOPTER_RESCUE_TERMS,
     ],
   },
   {

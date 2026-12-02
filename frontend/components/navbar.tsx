@@ -242,7 +242,7 @@ export function Navbar() {
             onMouseEnter={() => openMenu('Destinations')}
             onMouseLeave={closeMenuWithDelay}
           >
-            <button className="flex items-center gap-1 px-2.5 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 rounded-md transition-colors">
+            <Link href="/destinations" onClick={() => setOpenDropdown(null)} className="flex items-center gap-1 px-2.5 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 rounded-md transition-colors">
               Destinations
               <ChevronDown
                 className={cn(
@@ -250,7 +250,7 @@ export function Navbar() {
                   openDropdown === 'Destinations' && 'rotate-180'
                 )}
               />
-            </button>
+            </Link>
 
             {openDropdown === 'Destinations' && (
               <div
@@ -379,7 +379,7 @@ export function Navbar() {
             onMouseEnter={() => openMenu('Plan Your Trip')}
             onMouseLeave={closeMenuWithDelay}
           >
-            <button className="flex items-center gap-1 px-2.5 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 rounded-md transition-colors whitespace-nowrap">
+            <Link href="/guides" onClick={() => setOpenDropdown(null)} className="flex items-center gap-1 px-2.5 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 rounded-md transition-colors whitespace-nowrap">
               Plan Your Trip
               <ChevronDown
                 className={cn(
@@ -387,7 +387,7 @@ export function Navbar() {
                   openDropdown === 'Plan Your Trip' && 'rotate-180'
                 )}
               />
-            </button>
+            </Link>
 
             {openDropdown === 'Plan Your Trip' && (
               <div
@@ -555,19 +555,32 @@ export function Navbar() {
 
             {/* Mobile Destinations */}
             <div>
-              <button
-                className="block w-full text-left px-3 py-2.5 text-white font-medium hover:bg-white/10 rounded-md transition-colors flex items-center justify-between"
-                onClick={() => toggleMobileMenu('destinations')}
-                aria-expanded={isMobileMenuExpanded('destinations')}
-              >
-                Destinations
-                <ChevronDown
-                  className={cn(
-                    'w-4 h-4 transition-transform duration-200',
-                    isMobileMenuExpanded('destinations') && 'rotate-180'
-                  )}
-                />
-              </button>
+              <div className="flex items-center">
+                <Link
+                  href="/destinations"
+                  className="flex-1 px-3 py-2.5 text-white font-medium hover:bg-white/10 rounded-md transition-colors"
+                  onClick={() => {
+                    setMobileOpen(false)
+                    setExpandedMobileMenu(new Set())
+                  }}
+                >
+                  Destinations
+                </Link>
+                <button
+                  type="button"
+                  className="flex h-11 w-11 items-center justify-center text-white hover:bg-white/10 rounded-md transition-colors"
+                  onClick={() => toggleMobileMenu('destinations')}
+                  aria-expanded={isMobileMenuExpanded('destinations')}
+                  aria-label="Show Destinations menu"
+                >
+                  <ChevronDown
+                    className={cn(
+                      'w-4 h-4 transition-transform duration-200',
+                      isMobileMenuExpanded('destinations') && 'rotate-180'
+                    )}
+                  />
+                </button>
+              </div>
               {isMobileMenuExpanded('destinations') && (
                 <div className="mt-1 space-y-1 pl-4">
                   <Link
@@ -649,19 +662,32 @@ export function Navbar() {
 
             {/* Mobile Plan Your Trip */}
             <div>
-              <button
-                className="block w-full text-left px-3 py-2.5 text-white font-medium hover:bg-white/10 rounded-md transition-colors flex items-center justify-between"
-                onClick={() => toggleMobileMenu('guides')}
-                aria-expanded={isMobileMenuExpanded('guides')}
-              >
-                Plan Your Trip
-                <ChevronDown
-                  className={cn(
-                    'w-4 h-4 transition-transform duration-200',
-                    isMobileMenuExpanded('guides') && 'rotate-180'
-                  )}
-                />
-              </button>
+              <div className="flex items-center">
+                <Link
+                  href="/guides"
+                  className="flex-1 px-3 py-2.5 text-white font-medium hover:bg-white/10 rounded-md transition-colors"
+                  onClick={() => {
+                    setMobileOpen(false)
+                    setExpandedMobileMenu(new Set())
+                  }}
+                >
+                  Plan Your Trip
+                </Link>
+                <button
+                  type="button"
+                  className="flex h-11 w-11 items-center justify-center text-white hover:bg-white/10 rounded-md transition-colors"
+                  onClick={() => toggleMobileMenu('guides')}
+                  aria-expanded={isMobileMenuExpanded('guides')}
+                  aria-label="Show Plan Your Trip menu"
+                >
+                  <ChevronDown
+                    className={cn(
+                      'w-4 h-4 transition-transform duration-200',
+                      isMobileMenuExpanded('guides') && 'rotate-180'
+                    )}
+                  />
+                </button>
+              </div>
               {isMobileMenuExpanded('guides') && (
                 <div className="mt-1 space-y-1 pl-4">
                   <Link

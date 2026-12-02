@@ -357,6 +357,7 @@ export function FAQAccordion({ faqs }: FAQAccordionProps) {
         <div key={i} className={i !== 0 ? 'border-t border-border' : ''}>
           <button
             onClick={() => toggleItem(i)}
+            aria-expanded={openItems.includes(i)}
             className="flex items-center justify-between w-full px-5 py-3 text-left hover:bg-muted/40 transition-colors"
           >
             <span className="font-medium text-foreground text-sm pr-4">{faq.question}</span>
@@ -366,11 +367,10 @@ export function FAQAccordion({ faqs }: FAQAccordionProps) {
               <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
             )}
           </button>
-          {openItems.includes(i) && (
-            <div className="px-5 pb-3 text-sm text-muted-foreground leading-relaxed border-t border-border bg-muted/20">
-              <p className="pt-2">{faq.answer}</p>
-            </div>
-          )}
+          {/* Closed answers stay in the HTML, so search engines can read them. */}
+          <div hidden={!openItems.includes(i)} className="px-5 pb-3 text-sm text-muted-foreground leading-relaxed border-t border-border bg-muted/20">
+            <p className="pt-2">{faq.answer}</p>
+          </div>
         </div>
       ))}
     </div>

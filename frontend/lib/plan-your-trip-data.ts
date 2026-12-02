@@ -220,14 +220,14 @@ HAPE is a potentially fatal condition where fluid accumulates in the lungs, prev
     content: `# Travel & Trekking Insurance Guide for 2026
 
 ## Why You Need Specialized Trekking Insurance
-Standard travel insurance is almost never adequate for a Nepal trek. It is often capped at altitudes of 3,000m or 4,000m, well below the elevation of key destinations like Everest Base Camp (5,364m) or the Thorong La Pass (5,416m). A medical emergency at altitude can cost **USD 3,000 to 7,000 or more** for a helicopter evacuation, an expense that is almost impossible to cover out-of-pocket.
+Standard travel insurance is almost never adequate for a Nepal trek. It is often capped at altitudes of 3,000m or 4,000m, well below the elevation of key destinations like Everest Base Camp (5,364m) or the Thorong La Pass (5,416m). A medical emergency at altitude can cost **USD 5,000 to 10,000** for a helicopter evacuation, an expense that is almost impossible to cover out-of-pocket.
 
 ## Mandatory Insurance Requirements for Trekking
 While not a legal requirement for entering Nepal, **any reputable trekking agency will require proof of adequate insurance before you start your trek.** Your policy must explicitly cover:
 1.  **High-Altitude Trekking:** Your policy must clearly state that it covers trekking activities up to the maximum altitude of your route, ideally **5,500m to 6,000m** (e.g., "non-technical mountaineering below 6,000m").
 2.  **Emergency Helicopter Evacuation:** This is non-negotiable. In the event of a severe altitude illness or a major injury, a helicopter is the only way to get to a hospital in Kathmandu quickly. Your policy must cover the full cost of this evacuation.
-3.  **Direct Billing for Evacuation:** This is a crucial detail. Your insurer must operate on a **direct billing arrangement**, meaning they coordinate with and pay the helicopter operator directly. You do **not** want a "pay-first-claim-later" policy for an emergency that could cost you USD 7,000 upfront.
-4.  **Medical Treatment:** Coverage for hospital and medical expenses both on the trail and in Kathmandu.
+3.  **Direct Billing for Evacuation:** This is a crucial detail. Your insurer must operate on a **direct billing arrangement**, meaning they coordinate with and pay the helicopter operator directly. You do **not** want a "pay-first-claim-later" policy for an emergency that could cost you USD 5,000 to 10,000 upfront.
+4.  **Medical Treatment:** At least **USD 100,000** of cover for hospital and medical expenses both on the trail and in Kathmandu.
 
 ## Other Important Coverage to Consider
 - **Trip Cancellation/Interruption:** Nepal's mountain weather is unpredictable. Flights to and from Lukla are frequently delayed or canceled. This coverage can reimburse you for missed flights, extra accommodation, and other costs.

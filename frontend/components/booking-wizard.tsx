@@ -32,6 +32,8 @@ type BookingWizardProps = {
   draftKey: string
   onRestoreDraft: (draft: BookingFormState) => void
   submitLabel: string
+  /** Information shown above a step's questions, by section id. */
+  sectionNotes?: Record<string, ReactNode>
   onSubmit: (details: { captchaToken: string; honeypot: string }) => Promise<BookingSubmitResult>
   onDownloadCopy?: () => Promise<void>
 }
@@ -63,6 +65,7 @@ export function BookingWizard({
   draftKey,
   onRestoreDraft,
   submitLabel,
+  sectionNotes,
   onSubmit,
   onDownloadCopy,
 }: BookingWizardProps) {
@@ -464,6 +467,8 @@ export function BookingWizard({
               </div>
             </details>
           )}
+
+          {sectionNotes?.[activeSection.id]}
 
           <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
             {activeSection.fields.map((field) => (
