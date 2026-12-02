@@ -1,3 +1,5 @@
+import { HELICOPTER_RESCUE_TERMS } from '@/lib/rescue-terms'
+
 /** FAQ topics shown as tabs on /faq. Keep in sync with FAQ_CATEGORIES in backend/controllers/faqController.js. */
 export const FAQ_TOPICS = [
   { id: 'before', label: 'Before you go' },
@@ -39,7 +41,7 @@ export function faqAnchor(question: string) {
 /**
  * Draft answers the admin can add with one click ("Add suggested questions").
  * Booking, deposit and cancellation answers follow the Terms & Conditions
- * (November 2026); update them together.
+ * (December 2026); update them together.
  */
 export const SUGGESTED_FAQS: Array<{ question: string; answer: string; category: FaqTopicId }> = [
   {
@@ -64,11 +66,17 @@ export const SUGGESTED_FAQS: Array<{ question: string; answer: string; category:
     category: 'booking',
     question: 'How do I book a trek with Gele Trekking?',
     answer:
-      'Send us your preferred trek, dates and group size through the [booking form](/book), [WhatsApp](https://wa.me/9779843988164) or a [free 15-minute call](https://cal.com/gele-trekking-d5slwj/15min). We will confirm availability, the final itinerary and the price in writing.\nPlease book **at least one month before** your trek so we have time to arrange permits, flights and accommodation.',
+      'Send us your preferred trek, dates and group size through the [booking form](/book), [WhatsApp](https://wa.me/9779843988164) or a [free 15-minute call](https://cal.com/gele-trekking-d5slwj/15min). We will confirm availability, the final itinerary and the price in writing.\nBooking early gives us time to arrange permits, flights and accommodation. **Last-minute bookings are not refundable.**',
   },
   {
     category: 'booking',
-    question: 'When and how do I pay?',
+    question: 'How much does a trek cost?',
+    answer:
+      'It depends on the route, the number of days and your group. Each [trek page](/destinations) shows the current price **per person** in US dollars and lists what is included and not included.\nWe confirm your exact price in writing before you pay a deposit. Travel insurance, visa fees and international flights are extra.',
+  },
+  {
+    category: 'booking',
+    question: 'How much is the deposit, and when and how do I pay?',
     answer:
       'A **deposit of 15–20%** of the trip price confirms your booking. It is due **6 months before** your trek or, if you book later than that, when you book.\nThe rest can be paid by **bank transfer at least 3 days before** the trek, or **in cash when you arrive** in Nepal. We confirm the exact amounts in writing. See our [terms and conditions](/terms-and-conditions) for details.',
   },
@@ -76,7 +84,7 @@ export const SUGGESTED_FAQS: Array<{ question: string; answer: string; category:
     category: 'booking',
     question: 'What is your cancellation and rescheduling policy?',
     answer:
-      'We always try to **move your dates** rather than cancel your trip.\n- **3 months or more before:** cancel for a refund, minus a small fee for currency exchange and transaction charges.\n- **Less than 3 months before:** cancellations are not refundable, but you can still move your dates.\n- **Once the trek has started:** no refund, including unused days or leaving early.\n- **Rescheduling:** move your trip to new dates **within one year**, at the same price.\nFull details are in our [terms and conditions](/terms-and-conditions).',
+      'We always try to **move your dates** rather than cancel your trip.\n- **3 months or more before:** cancel for a refund, minus a small fee for currency exchange and transaction charges.\n- **Less than 3 months before:** cancellations are not refundable, but you can still move your dates.\n- **Last-minute bookings:** not refundable.\n- **Once the trek has started:** no refund, including unused days, leaving early, or a descent or evacuation ordered by your guide.\n- **Rescheduling:** move your trip to new dates **within one year**, at the same price.\nFull details are in our [terms and conditions](/terms-and-conditions).',
   },
   {
     category: 'booking',
@@ -119,6 +127,12 @@ export const SUGGESTED_FAQS: Array<{ question: string; answer: string; category:
     question: 'How do you deal with altitude sickness?',
     answer:
       'Our itineraries include **acclimatisation days** and gradual ascents. Your guide checks on you every day and watches for early signs such as headache, nausea or loss of appetite.\nIf symptoms get worse, the safest treatment is to **descend**. In serious cases we arrange evacuation, which is why your travel insurance must cover helicopter rescue. Read more on our [safety page](/safety).',
+  },
+  {
+    category: 'health',
+    question: 'What happens if I need a helicopter rescue, and who pays?',
+    answer:
+      `${HELICOPTER_RESCUE_TERMS}\nWeather and terrain can delay a flight or make it impossible. Your policy must cover helicopter evacuation at your trek’s maximum altitude and **at least USD 100,000 of medical expenses**. Carry your policy details and emergency contacts at all times.\nIf your trek ends early because of an evacuation, there is no refund for unused days or services. Read more on our [safety page](/safety).`,
   },
   {
     category: 'team',

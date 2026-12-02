@@ -70,7 +70,7 @@ export function Footer() {
               </div>
             </Link>
             <p className="text-white/60 text-sm leading-relaxed mb-6 max-w-xs">
-              {COMPANY_FOUNDING_STORY} Your local trekking partner in Nepal. Licensed, insured and passionate about sharing the Himalayas with the world.
+              {COMPANY_FOUNDING_STORY} Your local trekking partner in Nepal. Licensed and passionate about sharing the Himalayas with the world.
             </p>
             <CookieSettingsButton className="mb-4 text-sm text-white/70 underline underline-offset-4 hover:text-white" />
             <div className="space-y-2 text-sm text-white/60">
@@ -108,7 +108,9 @@ export function Footer() {
 
           {/* Destinations */}
           <div>
-            <h2 className="font-semibold text-sm uppercase tracking-wider text-white/70 mb-4">Destinations</h2>
+            <h2 className="font-semibold text-sm uppercase tracking-wider text-white/70 mb-4">
+              <Link href="/destinations" className="hover:text-white transition-colors">Destinations</Link>
+            </h2>
             <ul className="space-y-2">
               {destinationLinks.map((link) => (
                 <li key={link.label}>

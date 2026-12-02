@@ -149,13 +149,11 @@ export const preBookingFormConfig: BookingFormConfig = [
     title: 'Personal Information',
     fields: [
       { id: 'fullName', label: 'Full Name', type: 'text', required: true },
-      { id: 'dateOfBirth', label: 'Date of Birth', type: 'date', required: true },
-      { id: 'gender', label: 'Gender', type: 'select', required: true, options: ['Male', 'Female', 'Other'] },
       { id: 'nationality', label: 'Nationality', type: 'text', required: true },
       { id: 'phoneNumber', label: 'Phone Number (country code)', type: 'tel', required: true, placeholder: '+977 ...' },
       { id: 'email', label: 'Email', type: 'email', required: true, placeholder: 'you@example.com' },
-      // No passport fields here: we only need them once a booking is confirmed,
-      // and the private booking form asks for them then.
+      // No date of birth, gender or passport fields here: we only need them once a
+      // booking is confirmed, and the private booking form asks for them then.
     ],
   },
   {
@@ -188,11 +186,8 @@ export const preBookingFormConfig: BookingFormConfig = [
     id: 'payment',
     title: 'Payment Information',
     fields: [
-      { id: 'totalAmountDue', label: 'Total Amount Due', type: 'text' },
-      { id: 'depositPaid', label: 'Amount of Deposit Paid (advance)', type: 'text' },
-      { id: 'balanceRemaining', label: 'Balance Remaining', type: 'text' },
       { id: 'paymentMethod', label: 'Payment Method', type: 'select', options: ['Bank Transfer', 'Cash on Arrival', 'Other'] },
-      { id: 'balanceAgreement', label: 'I agree to pay the remaining balance at the group meeting prior to the departure date.', type: 'checkbox', required: true },
+      { id: 'balanceAgreement', label: 'I agree to pay the remaining balance by bank transfer at least 3 days before the trek, or in cash when I arrive in Nepal.', type: 'checkbox', required: true },
     ],
   },
   {

@@ -124,7 +124,8 @@ function FaqList({
               {item.question}
             </span>
           </AccordionTrigger>
-          <AccordionContent className="pb-5 text-[15px] leading-relaxed text-muted-foreground">
+          {/* Keeps closed answers in the HTML, so search engines can read them. */}
+          <AccordionContent forceMount className="pb-5 text-[15px] leading-relaxed text-muted-foreground">
             <Answer value={item.answer} />
             <div className="mt-4">
               <CopyLink anchor={item.anchor} />

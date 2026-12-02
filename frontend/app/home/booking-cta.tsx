@@ -62,7 +62,7 @@ export function BookingCTA() {
                 Browse All Treks
               </Button>
             </Link>
-            <Link href="/book">
+            <Link href="/contact">
               <Button
                 size="lg"
                 variant="ghost"

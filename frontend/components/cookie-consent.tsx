@@ -209,9 +209,17 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
 export function CookieSettingsButton({ className }: { className?: string }) {
   const { openPreferences } = useCookieConsent()
   return (
-    <button type="button" onClick={openPreferences} className={className}>
+    // A real link, so it still leads somewhere without JavaScript.
+    <a
+      href="/privacy-policy#cookies"
+      onClick={(event) => {
+        event.preventDefault()
+        openPreferences()
+      }}
+      className={className}
+    >
       Cookie settings
-    </button>
+    </a>
   )
 }
 

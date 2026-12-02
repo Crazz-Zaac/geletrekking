@@ -15,8 +15,8 @@ import { LegalDocument, type LegalHighlight, type LegalSection } from '@/compone
 
 const highlights: LegalHighlight[] = [
   { icon: Mountain, title: 'Altitude can be dangerous', text: 'AMS, HACE and HAPE can be fatal. Acclimatisation helps but guarantees nothing.' },
-  { icon: Shield, title: 'Insurance is mandatory', text: 'It must include medical evacuation and trekking at high altitude.' },
-  { icon: Helicopter, title: 'Rescue is costly', text: 'Helicopter evacuation is extremely expensive, so evacuation cover is required.' },
+  { icon: Shield, title: 'Insurance is mandatory', text: 'At least USD 100,000 medical cover, plus evacuation and high-altitude trekking.' },
+  { icon: Helicopter, title: 'Rescue is costly', text: 'Helicopter evacuation can cost USD 5,000 to 10,000, so evacuation cover is required.' },
   { icon: Stethoscope, title: 'See a doctor first', text: 'Disclose all medical conditions before you trek.' },
 ]
 
@@ -54,7 +54,7 @@ const sections: LegalSection[] = [
     title: 'Medical and Emergency Evacuation',
     body: [
       'Emergency medical facilities are limited in remote trekking areas. Medical evacuation by helicopter may be necessary but is not always possible due to weather or terrain.',
-      'Helicopter evacuation is extremely expensive. **Medical evacuation insurance is therefore required** for every participant.',
+      'Helicopter evacuation can cost **USD 5,000 to 10,000**. **Medical evacuation insurance is therefore required** for every participant.',
     ],
   },
   {
@@ -88,7 +88,7 @@ const sections: LegalSection[] = [
     icon: Shield,
     title: 'Mandatory Insurance',
     body: [
-      'Participants must have comprehensive travel and trekking insurance including medical evacuation coverage. Without proper insurance, you may be unable to afford emergency medical care.',
+      'Participants must have comprehensive travel and trekking insurance with at least USD 100,000 of medical cover, including medical evacuation. Without proper insurance, you may be unable to afford emergency medical care.',
       'Insurance companies should be notified that you will be trekking at high altitude.',
     ],
   },
@@ -119,8 +119,8 @@ export default function DisclaimerPage() {
       eyebrow="Legal · Risk disclosure"
       title="Health & Safety Disclaimer"
       intro="Trekking in the Himalaya carries real risks. This page explains them, what we expect from every participant, and the insurance you need before joining a trip with Gele Trekking."
-      effective="November 2026"
-      version="1.1"
+      effective="December 2026"
+      version="1.2"
       highlightsTitle="Before you book, please know"
       highlights={highlights}
       notice={{
@@ -128,7 +128,7 @@ export default function DisclaimerPage() {
         text: 'Trekking in the Himalayas carries inherent risks, including at high altitude where help can be hours or days away.',
       }}
       sections={sections}
-      closing="By booking a trek with Gele Trekking, you acknowledge that you have read, understood, and fully agree to this disclaimer. You accept all risks associated with high-altitude trekking and absolve Gele Trekking from liability to the extent permitted by law. Read it together with our Terms & Conditions and Liability Waiver (both November 2026), which set out the limits of our liability."
+      closing="By booking a trek with Gele Trekking, you acknowledge that you have read, understood, and fully agree to this disclaimer. You accept all risks associated with high-altitude trekking and absolve Gele Trekking from liability to the extent permitted by law. Read it together with our Terms & Conditions and Liability Waiver (both December 2026), which set out the limits of our liability."
     />
   )
 }

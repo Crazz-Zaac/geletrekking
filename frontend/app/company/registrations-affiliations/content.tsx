@@ -6,6 +6,7 @@ import { ArrowUpRight, BadgeCheck, Building2, Clock, FileText, Mail, Search, Shi
 import type { PublicRegistrationDocument } from '@/lib/api'
 import { CopyButton } from '@/components/copy-button'
 import { CONTACT_EMAIL } from '@/lib/contact-links'
+import { COMPANY_TAAN_MEMBER_ID } from '@/lib/site-metrics'
 
 type Association = { name: string; logoUrl: string }
 
@@ -28,6 +29,8 @@ function findLogo(doc: PublicRegistrationDocument, associations: Association[]) 
   })
   return match?.logoUrl || ''
 }
+
+const isTaan = (name: string) => /\btaan\b|trekking agencies/i.test(name)
 
 function ReferenceNumber({ label, value }: { label: string; value: string }) {
   return (
@@ -192,6 +195,7 @@ export default function RegistrationsAffiliationsContent({ documents, associatio
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {memberships.map((doc) => {
                 const logo = findLogo(doc, associations)
+                const memberNo = doc.referenceNumber || (isTaan(`${doc.title} ${doc.issuer}`) ? COMPANY_TAAN_MEMBER_ID : '')
                 const since = /^\d{4}/.test(doc.issuedOn) ? doc.issuedOn.slice(0, 4) : ''
                 return (
                   <article key={doc.code} className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
@@ -208,9 +212,9 @@ export default function RegistrationsAffiliationsContent({ documents, associatio
                       {(doc.issuer || since) && (
                         <p className="text-sm text-muted-foreground">{[doc.issuer, since && `Member since ${since}`].filter(Boolean).join(' · ')}</p>
                       )}
-                      {doc.referenceNumber && (
+                      {memberNo && (
                         <dl className="mt-3">
-                          <ReferenceNumber label="Member no." value={doc.referenceNumber} />
+                          <ReferenceNumber label="Member no." value={memberNo} />
                         </dl>
                       )}
                       <div className="mt-3 flex flex-wrap gap-2">
@@ -237,7 +241,14 @@ export default function RegistrationsAffiliationsContent({ documents, associatio
                   {/* Same height for every logo; wide ones (TAAN, NMA) can use more width. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={association.logoUrl} alt={`${association.name} logo`} width={160} height={48} className="h-12 w-auto max-w-[10rem] rounded bg-white object-contain" loading="lazy" />
-                  <span className="text-sm font-medium text-foreground">{association.name}</span>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">{association.name}</p>
+                    {isTaan(association.name) && (
+                      <dl className="mt-1">
+                        <ReferenceNumber label="Member ID" value={COMPANY_TAAN_MEMBER_ID} />
+                      </dl>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

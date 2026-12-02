@@ -556,7 +556,7 @@ export async function downloadTrekItineraryPdf({ trek, settings, socialLinks, su
 
   addSection('Important Information')
   addParagraph(
-    `This itinerary is a guide. Routes, schedules and accommodation may change because of weather, trail conditions, flights or safety decisions. Prices are shown in US dollars as of ${issuedLabel} and are confirmed in writing at booking. Comprehensive travel insurance covering high-altitude trekking and helicopter evacuation is required. All bookings are subject to our Terms and Conditions (included at the end of this document) and our Liability Waiver, available at ${WEBSITE}.`,
+    `This itinerary is a guide. Routes, schedules and accommodation may change because of weather, trail conditions, flights or safety decisions. Prices are shown in US dollars as of ${issuedLabel} and are confirmed in writing at booking. Comprehensive travel insurance with at least USD 100,000 of medical cover, covering high-altitude trekking and helicopter evacuation, is required. All bookings are subject to our Terms and Conditions (included at the end of this document) and our Liability Waiver, available at ${WEBSITE}.`,
     9
   )
   if (socialLinks.length > 0) {

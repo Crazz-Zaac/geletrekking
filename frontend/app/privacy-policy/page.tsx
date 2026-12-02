@@ -50,8 +50,8 @@ const getSections = (email: string): LegalSection[] => [
     body: ['What we collect depends on the form you use. We do not ask for card numbers through any of these forms.'],
     points: [
       '**Contact and inquiry forms:** name, email address, phone number if you give one, and your message and trek preferences.',
-      '**Pre-booking Form:** your name, contact details, date of birth, gender, nationality, and trek and flight details. We do not ask for passport details at this stage.',
-      '**Private Booking Form (only after confirmation):** passport and travel details, health and fitness information including medical conditions and medications, travel insurance details, emergency contact, preferences and your typed signature.',
+      '**Pre-booking Form:** your name, contact details, nationality, and trek and flight details. We do not ask for your date of birth, gender or passport details at this stage.',
+      '**Private Booking Form (only after confirmation):** date of birth, gender, passport and travel details, health and fitness information including medical conditions and medications, travel insurance details, emergency contact, preferences and your typed signature.',
     ],
   },
   {
@@ -73,7 +73,7 @@ const getSections = (email: string): LegalSection[] => [
     title: 'Where Your Data Is Stored',
     body: ['Form submissions are stored on our server in Germany. We do not use any of this data for marketing or share it for third-party marketing.'],
     points: [
-      'Booking Form and Pre-booking Form answers stay on that server: they are not sent by email and are not included in our backups.',
+      'Booking Form and Pre-booking Form answers stay on that server, except for the details we share in a medical emergency (see below): they are not sent by email and are not included in our backups.',
       'Contact and inquiry messages are also delivered to our staff email inbox so we can reply.',
       'We send you a short confirmation email that does not repeat what you submitted.',
       'When you submit a booking form, a PDF copy is saved to your own device.',
@@ -99,6 +99,7 @@ const getSections = (email: string): LegalSection[] => [
     body: ['We use service providers for email, website hosting and spam protection.'],
     points: [
       '**Backups:** encrypted backups of our website content and inquiry messages are stored in Google Drive and kept for up to 12 months. Backups made before 9 November 2026 may still contain booking form data until they expire, no later than November 2027.',
+      '**Medical emergencies:** In a medical emergency we share your name, passport details, insurance policy, health information and emergency contact with your insurer, the rescue operator and the treating hospital. We do this to protect your life and to arrange your rescue.',
       '**Our team in Nepal:** our team is based in Nepal and accesses your data from there in order to arrange your trek.',
       '**International transfers:** where data is processed outside the EEA/UK, we rely on appropriate safeguards under the EU or UK GDPR or, where applicable, on the necessity of the transfer to perform your booking. For travellers from Australia, the US or elsewhere, this cross-border handling is needed to provide the trek you book with us.',
     ],
@@ -160,7 +161,7 @@ export default async function PrivacyPolicyPage() {
       eyebrow="Legal · Privacy Policy"
       title="Privacy Policy"
       intro="How Gele Trekking handles personal data submitted through our website forms, in line with the EU and UK GDPR principles of lawfulness, transparency and data minimisation, and with Australian and US privacy rights."
-      effective="November 2026"
+      effective="December 2026"
       highlightsTitle="Your privacy at a glance"
       highlights={highlights}
       sections={getSections(email)}
