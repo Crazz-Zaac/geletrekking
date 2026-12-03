@@ -89,7 +89,7 @@ const sections: LegalSection[] = [
     title: 'Mandatory Insurance',
     body: [
       'Participants must have comprehensive travel and trekking insurance with at least USD 100,000 of medical cover, including medical evacuation. Without proper insurance, you may be unable to afford emergency medical care.',
-      'Insurance companies should be notified that you will be trekking at high altitude.',
+      'Tell your insurer the maximum altitude you will reach on your trek, and confirm that helicopter evacuation is covered. If your insurer does not pay, you must cover the costs yourself.',
     ],
   },
   {
@@ -120,7 +120,7 @@ export default function DisclaimerPage() {
       title="Health & Safety Disclaimer"
       intro="Trekking in the Himalaya carries real risks. This page explains them, what we expect from every participant, and the insurance you need before joining a trip with Gele Trekking."
       effective="December 2026"
-      version="1.2"
+      version="1.3"
       highlightsTitle="Before you book, please know"
       highlights={highlights}
       notice={{

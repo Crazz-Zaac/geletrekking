@@ -4,7 +4,7 @@ import { ArrowRight, HeartPulse, LifeBuoy, Mountain, Phone, ShieldCheck, Stethos
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
 import { JsonLd } from '@/components/json-ld'
-import { HELICOPTER_RESCUE_TERMS } from '@/lib/rescue-terms'
+import { HELICOPTER_RESCUE_TERMS, INSURANCE_ALTITUDE_TERMS, INSURANCE_UNCOVERED_TERMS, PORTER_LOAD_LIMIT } from '@/lib/rescue-terms'
 import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
 import { getCachedPublicSettings } from '@/lib/api'
 
@@ -54,7 +54,9 @@ const SECTIONS = [
     title: 'Travel insurance is required',
     points: [
       'Every trekker must have travel insurance that covers trekking at your trek’s maximum altitude, at least USD 100,000 of medical expenses, and helicopter evacuation.',
+      INSURANCE_ALTITUDE_TERMS,
       'Your trip leader checks your insurance details when you arrive.',
+      INSURANCE_UNCOVERED_TERMS,
       'It must also cover trip cancellation, delays, baggage and repatriation.',
     ],
     link: { href: '/guides/insurance', label: 'Travel & trekking insurance guide' },
@@ -74,6 +76,7 @@ const SECTIONS = [
     title: 'Fair treatment of our team',
     points: [
       'Fair wages for guides and porters are included in our packages.',
+      `Every guest has their own porter, and each porter carries no more than ${PORTER_LOAD_LIMIT}, depending on the length of the trek.`,
       'We ask every trekker to treat guides, porters and local communities with respect.',
     ],
     link: { href: '/guides/guide-rules-and-etiquette', label: 'Treating guides & porters with respect' },
