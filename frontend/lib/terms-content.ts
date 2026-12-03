@@ -17,10 +17,10 @@ import {
   Users,
 } from 'lucide-react'
 import type { LegalHighlight, LegalSection } from '@/components/legal-document'
-import { HELICOPTER_RESCUE_TERMS } from '@/lib/rescue-terms'
+import { HELICOPTER_RESCUE_TERMS, INSURANCE_ALTITUDE_TERMS, INSURANCE_UNCOVERED_TERMS, PORTER_LOAD_LIMIT } from '@/lib/rescue-terms'
 
 export const TERMS_EFFECTIVE = 'December 2026'
-export const TERMS_VERSION = '1.4'
+export const TERMS_VERSION = '1.5'
 
 export const TERMS_CLOSING =
   'By booking with Gele Trekking, you confirm that you have read, understood, and accepted these terms and conditions in full. These terms set clear responsibilities for a safe and professionally operated trekking experience. If anything is unclear, please contact us before you book.'
@@ -30,6 +30,7 @@ export const TERMS_HIGHLIGHTS: LegalHighlight[] = [
   { icon: CreditCard, title: '15–20% deposit', text: 'Due 6 months before your trek (or when you book, if sooner). Pay the rest by bank transfer 3 days before, or in cash on arrival.' },
   { icon: RotateCcw, title: 'Free date changes', text: 'Reschedule within one year at the same rate. Cancel 3 months or more before for a small fee.' },
   { icon: Shield, title: 'Insurance is required', text: 'At least USD 100,000 medical cover, plus high-altitude trekking and helicopter evacuation.' },
+  { icon: Users, title: 'One porter per guest', text: `Each porter carries no more than ${PORTER_LOAD_LIMIT}, depending on the length of the trek.` },
   { icon: Users, title: 'Ages 18–70 when joining alone', text: 'No age limit for families booking together.' },
   { icon: AlertCircle, title: 'Within 3 months: no refund', text: 'Cancellations inside 3 months, or once the trek has started, are not refundable.' },
 ]
@@ -89,8 +90,10 @@ export const TERMS_SECTIONS: LegalSection[] = [
     icon: Shield,
     title: 'Insurance and Emergency Evacuation',
     body: [
-      'Comprehensive travel insurance is mandatory and must include **at least USD 100,000 of medical cover**. It must also cover trekking at the booked altitude, helicopter evacuation, trip cancellation, delays, baggage, and repatriation. Clients must carry policy details and emergency contacts.',
+      'Comprehensive travel insurance is mandatory and must include **at least USD 100,000 of medical cover**. It must also cover trekking at the maximum altitude of the trek, helicopter evacuation, trip cancellation, delays, baggage, and repatriation. Clients must carry policy details and emergency contacts.',
+      INSURANCE_ALTITUDE_TERMS,
       HELICOPTER_RESCUE_TERMS,
+      INSURANCE_UNCOVERED_TERMS,
     ],
   },
   {
@@ -109,6 +112,16 @@ export const TERMS_SECTIONS: LegalSection[] = [
     body: [
       'Clients must act respectfully toward guides, porters, local communities, other travelers, wildlife, and the environment. Required clothing, footwear, medication, and personal equipment must be suitable for the itinerary.',
       'We may refuse participation or remove a client from a trip for unsafe, abusive, illegal, intoxicated, or disruptive behavior, with no refund for affected services.',
+    ],
+  },
+  {
+    id: 'porters',
+    icon: Users,
+    title: 'Porter Commitments',
+    body: ['Porters carry heavy loads at altitude, often for many days. We limit their loads to keep them safe and healthy.'],
+    points: [
+      '**One porter per guest:** every guest on our treks has their own porter.',
+      `**Load limit:** each porter carries no more than **${PORTER_LOAD_LIMIT}**, depending on the length of the trek. We confirm your limit when you book. Please pack your main bag within it.`,
     ],
   },
   {

@@ -1,6 +1,6 @@
 import { AlertTriangle, Ambulance, FileSignature, HeartPulse, Mountain, Scale, Shield, Stethoscope, Users } from 'lucide-react'
 import { LegalDocument, type LegalHighlight, type LegalSection } from '@/components/legal-document'
-import { HELICOPTER_RESCUE_TERMS } from '@/lib/rescue-terms'
+import { HELICOPTER_RESCUE_TERMS, INSURANCE_ALTITUDE_TERMS, INSURANCE_UNCOVERED_TERMS } from '@/lib/rescue-terms'
 
 const highlights: LegalHighlight[] = [
   { icon: Mountain, title: 'Trekking carries real risk', text: 'Including serious injury, illness and death, even with careful planning.' },
@@ -55,7 +55,9 @@ const sections: LegalSection[] = [
     icon: Shield,
     title: 'Insurance',
     body: [
-      'You must hold comprehensive travel insurance with **at least USD 100,000 of medical cover**. It must also cover trekking at the highest altitude of your itinerary, helicopter evacuation, trip cancellation, delays, baggage and repatriation, and you must keep it in force throughout your trip. You remain responsible for any cost your insurer does not pay.',
+      'You must hold comprehensive travel insurance with **at least USD 100,000 of medical cover**. It must also cover trekking at the maximum altitude of your trek, helicopter evacuation, trip cancellation, delays, baggage and repatriation, and you must keep it in force throughout your trip.',
+      INSURANCE_ALTITUDE_TERMS,
+      INSURANCE_UNCOVERED_TERMS,
     ],
   },
   {
@@ -111,7 +113,7 @@ export default function LiabilityWaiverPage() {
       title="Liability Waiver"
       intro="What you accept when you trek with Gele Trekking: the risks of the Himalaya, your responsibilities, and the limits of our liability."
       effective="December 2026"
-      version="1.1"
+      version="1.2"
       highlightsTitle="Key points at a glance"
       highlights={highlights}
       sections={sections}

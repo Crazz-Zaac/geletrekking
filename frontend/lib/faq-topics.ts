@@ -1,4 +1,4 @@
-import { HELICOPTER_RESCUE_TERMS } from '@/lib/rescue-terms'
+import { HELICOPTER_RESCUE_TERMS, INSURANCE_ALTITUDE_TERMS, INSURANCE_UNCOVERED_TERMS, PORTER_LOAD_LIMIT } from '@/lib/rescue-terms'
 
 /** FAQ topics shown as tabs on /faq. Keep in sync with FAQ_CATEGORIES in backend/controllers/faqController.js. */
 export const FAQ_TOPICS = [
@@ -130,9 +130,14 @@ export const SUGGESTED_FAQS: Array<{ question: string; answer: string; category:
   },
   {
     category: 'health',
+    question: 'What altitude must my travel insurance cover?',
+    answer: `It depends on your trek, so there is no single figure. ${INSURANCE_ALTITUDE_TERMS}\nYour policy also needs at least **USD 100,000 of medical cover**. Your trip leader checks your insurance details when you arrive, and we cannot let anyone start a trek without valid insurance confirmation.`,
+  },
+  {
+    category: 'health',
     question: 'What happens if I need a helicopter rescue, and who pays?',
     answer:
-      `${HELICOPTER_RESCUE_TERMS}\nWeather and terrain can delay a flight or make it impossible. Your policy must cover helicopter evacuation at your trek’s maximum altitude and **at least USD 100,000 of medical expenses**. Carry your policy details and emergency contacts at all times.\nIf your trek ends early because of an evacuation, there is no refund for unused days or services. Read more on our [safety page](/safety).`,
+      `${HELICOPTER_RESCUE_TERMS}\nWeather and terrain can delay a flight or make it impossible. Your policy must cover helicopter evacuation at your trek’s maximum altitude and **at least USD 100,000 of medical expenses**. Carry your policy details and emergency contacts at all times.\n${INSURANCE_UNCOVERED_TERMS}\nIf your trek ends early because of an evacuation, there is no refund for unused days or services. Read more on our [safety page](/safety).`,
   },
   {
     category: 'team',
@@ -144,7 +149,7 @@ export const SUGGESTED_FAQS: Array<{ question: string; answer: string; category:
     category: 'team',
     question: 'Why do you have one porter for every guest?',
     answer:
-      'Our **one guest, one porter** policy keeps every porter’s load lighter and safer. Carrying heavy loads, often on the head, is a serious health risk for porters in Nepal, and we want to change that.\nIt also means you only carry a light daypack. Please pack your main bag within the weight limit we give you when you book.',
+      `Our **one guest, one porter** policy keeps every porter’s load lighter and safer. Carrying heavy loads, often on the head, is a serious health risk for porters in Nepal, and we want to change that.\nEach porter carries no more than **${PORTER_LOAD_LIMIT}**, depending on the length of the trek. It also means you only carry a light daypack. Please pack your main bag within the limit we give you when you book.`,
   },
   {
     category: 'team',
