@@ -24,6 +24,27 @@ const notFound = (request: NextRequest) => {
   return response
 }
 
+/**
+ * Old Manaslu addresses. The Manaslu trek is switched off (its page is
+ * /trek/manaslu-circuit-trek, trek id 6a54b43ad5a65be18a32832a), so these answer
+ * 410 Gone and search engines drop them. If the trek is switched back on,
+ * replace these with redirects to /trek/manaslu-circuit-trek in next.config.mjs.
+ */
+const GONE_PATHS = new Set([
+  '/trekking-packages-destinations/manaslu',
+  '/manaslu-and-tsum-valley',
+  '/wp-content/uploads/2025/02/Tsum-Valley-and-Manaslu-Trek.pdf',
+  '/trek/6a54b43ad5a65be18a32832a',
+])
+
+const gone = () =>
+  new NextResponse(
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page removed | Gele Trekking</title></head>' +
+      '<body style="font-family:system-ui,sans-serif;max-width:36rem;margin:15vh auto;padding:0 1rem;line-height:1.6">' +
+      '<h1>This page has been removed</h1><p>This trek is no longer offered.</p><p><a href="/destinations">See all our treks</a></p></body></html>',
+    { status: 410, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' } }
+  )
+
 /** Sensitive admin pages: never cached, never indexed, and the URL never leaks via Referer. */
 const withPrivateHeaders = (response: NextResponse) => {
   response.headers.set('Cache-Control', 'no-store, private, max-age=0')
@@ -34,6 +55,8 @@ const withPrivateHeaders = (response: NextResponse) => {
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams, hostname } = request.nextUrl
+
+  if (GONE_PATHS.has(pathname)) return gone()
 
   if (ADMIN_LOGIN_PATH && pathname === ADMIN_LOGIN_PATH) {
     const loginUrl = request.nextUrl.clone()
@@ -115,5 +138,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|.*\\..*).*)'],
+  // Paths with a dot are skipped, except old WordPress uploads (see GONE_PATHS).
+  matcher: ['/((?!_next/static|_next/image|.*\\..*).*)', '/wp-content/:path*'],
 }
