@@ -62,6 +62,8 @@ const nextConfig = {
         destination: "/destinations",
         permanent: true,
       },
+      // Old WordPress package pages and PDFs, sent straight to the matching trek. Old Manaslu
+      // addresses are not here: proxy.ts answers them with 410 Gone (see GONE_PATHS).
       {
         source: "/trekking-packages-destinations/annapurna-circuit",
         destination: "/trek/annapurna-circuit",
@@ -69,17 +71,42 @@ const nextConfig = {
       },
       {
         source: "/trekking-packages-destinations/sagarmatha-everest-base-camp",
-        destination: "/trek/everest-base-camp",
+        destination: "/trek/everest-base-camp-trek",
         permanent: true,
       },
       {
-        source: "/trekking-packages-destinations/manaslu",
-        destination: "/trek/manaslu-circuit",
+        source: "/trekking-packages-destinations/annapurna-base-camp",
+        destination: "/trek/annapurna-base-camp",
+        permanent: true,
+      },
+      {
+        source: "/trekking-packages-destinations/mustang-trek",
+        destination: "/trek/upper-mustang",
+        permanent: true,
+      },
+      {
+        source: "/trekking-packages-destinations/combined-classic-adventure",
+        destination: "/destinations",
+        permanent: true,
+      },
+      {
+        source: "/trekking-packages-destinations/island-park",
+        destination: "/trek/island-peak-climbing",
         permanent: true,
       },
       {
         source: "/optional-activities/langtang-trek",
-        destination: "/trek/langtang-valley",
+        destination: "/trek/new-langtang-trek",
+        permanent: true,
+      },
+      {
+        source: "/optional-activities/peake-peak-trek",
+        destination: "/trek/pikey-peak",
+        permanent: true,
+      },
+      {
+        source: "/optional-activities/valley-rim-trek",
+        destination: "/trek/kathmandu-valley-rim",
         permanent: true,
       },
       {
@@ -118,53 +145,74 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: "/wp-content/uploads/2025/02/Tsum-Valley-and-Manaslu-Trek.pdf",
-        destination: "/trek/manaslu-circuit",
-        permanent: true,
-      },
-      {
         source: "/wp-content/uploads/2025/02/Annapurna-Base-Camp.pdf",
-        destination: "/destinations",
+        destination: "/trek/annapurna-base-camp",
         permanent: true,
       },
       {
         source: "/wp-content/uploads/2025/02/Langtang-Trek-.pdf",
-        destination: "/trek/langtang-valley",
+        destination: "/trek/new-langtang-trek",
         permanent: true,
       },
       {
         source: "/wp-content/uploads/2025/02/Peake-Peak-Trekking.pdf",
-        destination: "/activities",
+        destination: "/trek/pikey-peak",
         permanent: true,
       },
       {
         source: "/wp-content/uploads/2025/02/Sagarmatha-Base-Camp.pdf",
-        destination: "/trek/everest-base-camp",
+        destination: "/trek/everest-base-camp-trek",
         permanent: true,
       },
       {
         source: "/wp-content/uploads/2025/02/Island-Peak.pdf",
-        destination: "/activities",
+        destination: "/trek/island-peak-climbing",
         permanent: true,
       },
       {
-        source: "/trekking-packages-destinations/island-park",
-        destination: "/activities",
+        source: "/wp-content/uploads/2025/02/Combined-Classic-Adventure.pdf",
+        destination: "/destinations",
         permanent: true,
       },
       {
-        source: "/optional-activities/peake-peak-trek",
-        destination: "/activities",
+        source: "/wp-content/uploads/2025/06/Mustang-Trek.pdf",
+        destination: "/trek/upper-mustang",
+        permanent: true,
+      },
+      // Old trek addresses from the previous site.
+      {
+        source: "/trek/sagarmatha-everest-base-camp-trek",
+        destination: "/trek/everest-base-camp-trek",
         permanent: true,
       },
       {
-        source: "/optional-activities/valley-rim-trek",
-        destination: "/activities",
+        source: "/trek/annapurna-circuit-trek",
+        destination: "/trek/annapurna-circuit",
         permanent: true,
       },
       {
-        source: "/manaslu-and-tsum-valley",
-        destination: "/trek/manaslu-circuit",
+        source: "/trek/valley-rim-trek",
+        destination: "/trek/kathmandu-valley-rim",
+        permanent: true,
+      },
+      {
+        source: "/trek/annapurna-base-camp-trek",
+        destination: "/trek/annapurna-base-camp",
+        permanent: true,
+      },
+      {
+        source: "/trek/pikey-peak-trekking",
+        destination: "/trek/pikey-peak",
+        permanent: true,
+      },
+      {
+        source: "/trek/cho-la-pass-via-everest-base-camp-trek",
+        destination: "/trek/gokyo-cho-la-pass-via-everest-base-camp-trek",
+        permanent: true,
+      },
+      {
+        source: "/trek/annapurna-thorong-la-via-upper-mustang-circuit",
+        destination: "/trek/upper-mustang-and-annapurna-circuit",
         permanent: true,
       },
       {
