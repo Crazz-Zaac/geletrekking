@@ -1,4 +1,5 @@
 const Activity = require("../models/Activity");
+const { notifyIndexNow, pagePaths } = require("../utils/indexNow");
 const mongoose = require("mongoose");
 
 const allowedFields = [
@@ -196,6 +197,7 @@ const createActivity = async (req, res) => {
     const newActivity = new Activity(mappedPayload);
 
     await newActivity.save();
+    if (newActivity.isActive) notifyIndexNow(pagePaths("/activities", newActivity, "/activities"));
 
     res.status(201).json({
       message: "✅ Activity created successfully",
@@ -227,6 +229,7 @@ const updateActivity = async (req, res) => {
       }
     }
 
+    const before = await Activity.findById(id).select("slug isActive").lean();
     const updatedActivity = await Activity.findByIdAndUpdate(id, mappedPayload, {
       new: true,
       runValidators: true,
@@ -234,6 +237,11 @@ const updateActivity = async (req, res) => {
 
     if (!updatedActivity) {
       return res.status(404).json({ message: "Activity not found" });
+    }
+
+    if (before?.isActive || updatedActivity.isActive) {
+      const previousSlugs = before?.slug ? [before.slug] : [];
+      notifyIndexNow(pagePaths("/activities", { slug: updatedActivity.slug, previousSlugs }, "/activities"));
     }
 
     res.status(200).json({
@@ -262,6 +270,7 @@ const deleteActivity = async (req, res) => {
       return res.status(404).json({ message: "Activity not found" });
     }
 
+    if (deletedActivity.isActive) notifyIndexNow(pagePaths("/activities", deletedActivity, "/activities"));
     res.status(200).json({ message: "🗑️ Activity deleted successfully" });
   } catch (error) {
     console.error("❌ Delete Activity Error:", error.message);

@@ -1,6 +1,7 @@
 const GalleryItem = require("../models/GalleryItem");
 const GallerySettings = require("../models/GallerySettings");
 const mongoose = require("mongoose");
+const { notifyIndexNow } = require("../utils/indexNow");
 
 // Allowed fields for gallery item creates/updates (prevents mass-assignment).
 const ALLOWED_ITEM_FIELDS = new Set(["title", "imageUrl", "category", "isFeatured"]);
@@ -31,6 +32,7 @@ exports.createGalleryItem = async (req, res) => {
     if (!imageUrl) return res.status(400).json({ message: "Image URL is required" });
     // Only the allowed fields are written — prevents mass-assignment.
     const item = await GalleryItem.create({ title, imageUrl, category, isFeatured });
+    notifyIndexNow("/gallery");
     res.status(201).json(item);
   } catch (err) {
     res.status(500).json({ message: "Server error" });
@@ -55,6 +57,7 @@ exports.updateGalleryItem = async (req, res) => {
     }
     const updated = await GalleryItem.findByIdAndUpdate(id, updates, { new: true });
     if (!updated) return res.status(404).json({ message: "Item not found" });
+    notifyIndexNow("/gallery");
     res.json(updated);
   } catch (err) {
     res.status(500).json({ message: "Server error" });
@@ -70,6 +73,7 @@ exports.deleteGalleryItem = async (req, res) => {
     }
     const item = await GalleryItem.findByIdAndDelete(id);
     if (!item) return res.status(404).json({ message: "Item not found" });
+    notifyIndexNow("/gallery");
     res.json({ message: "Gallery item deleted" });
   } catch (err) {
     res.status(500).json({ message: "Server error" });
@@ -109,6 +113,7 @@ exports.updateHeroImage = async (req, res) => {
       settings = await GallerySettings.create({ heroImageUrl });
     }
     
+    notifyIndexNow("/gallery");
     res.json({ heroImageUrl: settings.heroImageUrl });
   } catch (err) {
     res.status(500).json({ message: "Server error" });
@@ -129,6 +134,7 @@ exports.renameGalleryCategory = async (req, res) => {
       return res.status(409).json({ message: "A category with that name already exists. Choose another name." });
     }
     const result = await GalleryItem.updateMany({ category }, { $set: { category: name } }, { runValidators: true });
+    notifyIndexNow("/gallery");
     res.json({ category: name, updatedCount: result.modifiedCount });
   } catch (err) {
     res.status(500).json({ message: "Failed to rename gallery category" });

@@ -16,7 +16,7 @@ async function rename(body, existing, failure = false) {
   };
   const exports = {};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../controllers/galleryController.js'), 'utf8'), {
-    exports, require: (name) => name.endsWith('/GalleryItem') ? GalleryItem : {},
+    exports, require: (name) => name.endsWith('/GalleryItem') ? GalleryItem : name.endsWith('/indexNow') ? { notifyIndexNow() {} } : {},
   });
   const res = { code: 200, status(code) { this.code = code; return this; }, json(value) { this.body = value; } };
   await exports.renameGalleryCategory({ body }, res);

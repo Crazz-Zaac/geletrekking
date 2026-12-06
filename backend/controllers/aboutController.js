@@ -1,4 +1,5 @@
 const AboutPage = require("../models/AboutPage");
+const { notifyIndexNow } = require("../utils/indexNow");
 
 // GET /api/about  (Public)
 exports.getAboutPage = async (req, res) => {
@@ -53,6 +54,7 @@ exports.updateAboutPage = async (req, res) => {
     }
 
     await about.save();
+    notifyIndexNow("/about");
 
     res.json(about);
   } catch (err) {

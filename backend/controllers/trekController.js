@@ -1,5 +1,6 @@
 // controllers/trekController.js
 const { normalizeGalleryAlts } = require("../utils/galleryAlts");
+const { notifyIndexNow, pagePaths } = require("../utils/indexNow");
 const TrekPackage = require("../models/TrekPackage");
 const mongoose = require("mongoose");
 
@@ -53,6 +54,7 @@ const createTrek = async (req, res) => {
 
     const newTrek = new TrekPackage(trekData);
     await newTrek.save();
+    if (newTrek.is_active) notifyIndexNow(pagePaths("/trek", newTrek, "/destinations"));
 
     res.status(201).json({
       message: "Trek package created successfully",
@@ -188,8 +190,8 @@ const updateTrek = async (req, res) => {
 
     // Keep old addresses working: remember the slug this trek is moving away from.
     delete payload.previousSlugs;
+    const current = await TrekPackage.findById(id).select("slug previousSlugs is_active").lean();
     if (payload.slug) {
-      const current = await TrekPackage.findById(id).select("slug previousSlugs").lean();
       if (current) {
         const history = (current.previousSlugs || []).filter((slug) => slug && slug !== payload.slug);
         if (current.slug && current.slug !== payload.slug && !history.includes(current.slug)) history.push(current.slug);
@@ -204,6 +206,10 @@ const updateTrek = async (req, res) => {
 
     if (!updatedTrek) {
       return res.status(404).json({ message: "Trek not found" });
+    }
+
+    if (current?.is_active || updatedTrek.is_active) {
+      notifyIndexNow(pagePaths("/trek", updatedTrek, "/destinations"));
     }
 
     res.status(200).json({
@@ -226,6 +232,7 @@ const deleteTrek = async (req, res) => {
     if (!deletedTrek) {
       return res.status(404).json({ message: "Trek not found" });
     }
+    if (deletedTrek.is_active) notifyIndexNow(pagePaths("/trek", deletedTrek, "/destinations"));
     res.status(200).json({ message: "Trek deleted successfully" });
   } catch (error) {
     console.error("Delete Trek Error:", error.message);
