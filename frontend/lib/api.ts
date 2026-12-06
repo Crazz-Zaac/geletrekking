@@ -845,7 +845,8 @@ function mapTrek(trek: BackendTrek): Trek {
       description: day.description || '',
       altitude: parseAltitude(day.altitude),
       distance: day.distance,
-      accommodation: day.accommodation || 'Teahouse',
+      // No default: last days and transfer days have no overnight to show.
+      accommodation: day.accommodation?.trim() || '',
     })),
     includes: normalizeListItems(trek.includes),
     excludes: normalizeListItems(trek.excludes),
