@@ -17,7 +17,7 @@ import { PackingListCta } from '@/components/packing-list-cta'
 import { useBlogEngagement } from '@/hooks/use-blog-engagement'
 import { cn } from '@/lib/utils'
 import { withDefaultImageAlt } from '@/lib/markdown-alt'
-import { renderBlogMarkdown } from '@/lib/blog-markdown'
+import { renderBlogMarkdown, wrapBlogTables } from '@/lib/blog-markdown'
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -116,7 +116,7 @@ function formatDisplayDate(value: string) {
 
 export default function BlogPostClient({ post, allPosts }: BlogPostClientProps) {
   const { externalMedia } = useCookieConsent();
-  const renderedContent = useMemo(() => sanitizeHtml(marked.parse(renderBlogMarkdown(withDefaultImageAlt(post.content || '', post.title || ''), externalMedia), { async: false }) as string), [post.content, post.title, externalMedia]);
+  const renderedContent = useMemo(() => sanitizeHtml(wrapBlogTables(marked.parse(renderBlogMarkdown(withDefaultImageAlt(post.content || '', post.title || ''), externalMedia), { async: false }) as string)), [post.content, post.title, externalMedia]);
   const { views, likes, liked, toggleLike } = useBlogEngagement(post);
   const [shareUrl, setShareUrl] = useState('');
   const [showCopiedToast, setShowCopiedToast] = useState(false);
