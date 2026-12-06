@@ -1,4 +1,5 @@
 const FaqPage = require("../models/FaqPage");
+const { notifyIndexNow } = require("../utils/indexNow");
 const { generalFAQ } = require("../data/faq-data");
 
 const FAQ_CATEGORIES = ["", "before", "booking", "trail", "health", "team"];
@@ -68,6 +69,7 @@ exports.updateFaqPage = async (req, res) => {
     }
 
     await faq.save();
+    notifyIndexNow("/faq");
 
     res.json(faq);
   } catch (err) {

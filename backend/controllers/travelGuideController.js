@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { notifyIndexNow, pagePaths } = require('../utils/indexNow');
 const TravelGuide = require('../models/TravelGuide');
 const { planYourTripGuides } = require('../data/plan-your-trip-data');
 
@@ -170,6 +171,7 @@ exports.createGuide = async (req, res) => {
     if (req.user && req.user._id) data.updatedBy = req.user._id;
 
     const guide = await TravelGuide.create(data);
+    if (guide.isActive !== false) notifyIndexNow(pagePaths('/guides', guide, '/guides'));
     res.status(201).json(guideResponse(guide));
   } catch (err) {
     console.error('createGuide error:', err);
@@ -196,8 +198,12 @@ exports.updateGuide = async (req, res) => {
 
     if (req.user && req.user._id) data.updatedBy = req.user._id;
 
+    const before = await TravelGuide.findById(id).select('slug isActive').lean();
     const guide = await TravelGuide.findByIdAndUpdate(id, data, { new: true, runValidators: true });
     if (!guide) return res.status(404).json({ message: 'Guide not found' });
+    if (before?.isActive !== false || guide.isActive !== false) {
+      notifyIndexNow(pagePaths('/guides', { slug: guide.slug, previousSlugs: before?.slug ? [before.slug] : [] }, '/guides'));
+    }
 
     res.json(guideResponse(guide));
   } catch (err) {
@@ -216,6 +222,7 @@ exports.deleteGuide = async (req, res) => {
   try {
     const deletedGuide = await TravelGuide.findByIdAndDelete(id);
     if (!deletedGuide) return res.status(404).json({ message: 'Guide not found' });
+    if (deletedGuide.isActive !== false) notifyIndexNow(pagePaths('/guides', deletedGuide, '/guides'));
     res.json({ message: 'Guide deleted successfully' });
   } catch (err) {
     console.error('deleteGuide error:', err);
