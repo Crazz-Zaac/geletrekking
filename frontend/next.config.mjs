@@ -115,6 +115,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/what-pack-is-in-your-bag-check-the-equipment-list/feed",
+        destination: "/guides/gear-and-equipment",
+        permanent: true,
+      },
+      {
         source: "/what-pack-is-in-your-bag-check-the-equipment-list",
         destination: "/guides/gear-and-equipment",
         permanent: true,
@@ -180,6 +185,21 @@ const nextConfig = {
         permanent: true,
       },
       // Old trek addresses from the previous site.
+      {
+        source: "/blog/everest-base-camp-complete-guide",
+        destination: "/blog/everest-base-camp-trek-the-complete-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/nepali-culture-sherpa-traditions",
+        destination: "/blog",
+        permanent: true,
+      },
+      {
+        source: "/trek/langtang-valley",
+        destination: "/trek/new-langtang-trek",
+        permanent: true,
+      },
       {
         source: "/trek/sagarmatha-everest-base-camp-trek",
         destination: "/trek/everest-base-camp-trek",

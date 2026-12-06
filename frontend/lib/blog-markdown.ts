@@ -96,3 +96,8 @@ export function renderBlogMarkdown(content: string, allowExternalMedia: boolean)
     : content.replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi, '<p>Embedded media is off. Allow “Maps &amp; videos” in Cookie settings to show it.</p>')
   return renderYouTubeEmbeds(renderSizedImages(renderCaptionedImages(safeContent)), allowExternalMedia)
 }
+
+/** Wraps each rendered table so wide tables scroll sideways instead of squeezing the page. */
+export function wrapBlogTables(html: string) {
+  return html.replace(/<table\b/g, '<div class="blog-table-wrap"><table').replace(/<\/table>/g, '</table></div>')
+}

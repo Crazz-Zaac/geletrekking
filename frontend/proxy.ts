@@ -25,16 +25,20 @@ const notFound = (request: NextRequest) => {
 }
 
 /**
- * Old Manaslu addresses. The Manaslu trek is switched off (its page is
- * /trek/manaslu-circuit-trek, trek id 6a54b43ad5a65be18a32832a), so these answer
- * 410 Gone and search engines drop them. If the trek is switched back on,
- * replace these with redirects to /trek/manaslu-circuit-trek in next.config.mjs.
+ * Manaslu addresses. The Manaslu trek is switched off (trek id
+ * 6a54b43ad5a65be18a32832a), so these answer 410 Gone and search engines drop
+ * them. This includes the trek's own page, /trek/manaslu-circuit-trek: if the
+ * trek is switched back on, remove that line, and replace the others with
+ * redirects to /trek/manaslu-circuit-trek in next.config.mjs.
  */
 const GONE_PATHS = new Set([
   '/trekking-packages-destinations/manaslu',
   '/manaslu-and-tsum-valley',
   '/wp-content/uploads/2025/02/Tsum-Valley-and-Manaslu-Trek.pdf',
   '/trek/6a54b43ad5a65be18a32832a',
+  '/trek/manaslu-circuit',
+  '/trek/manaslu-circuit-trek',
+  '/wp-content/uploads/2025/02/Manaslu-Circuit-.pdf',
 ])
 
 const gone = () =>
