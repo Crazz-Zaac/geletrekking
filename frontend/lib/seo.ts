@@ -5,6 +5,8 @@ import { addressParts, openingHoursSpecification } from '@/lib/office-details'
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://geletrekking.com').replace(/\/+$/, '')
 export const SITE_NAME = 'Gele Trekking'
+/** Other spellings people search for, so search engines treat them as this company. */
+export const SITE_ALTERNATE_NAMES = ['GeleTrekking']
 export const DEFAULT_OG_IMAGE = '/images/hero-himalaya.jpg'
 
 export function absoluteUrl(path = '/') {
@@ -158,6 +160,7 @@ export function organizationJsonLd(settings?: OrganizationSettings) {
     '@type': 'TravelAgency',
     '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAMES,
     url: SITE_URL,
     logo: absoluteUrl('/icons/icon-512.png'),
     image: absoluteUrl(DEFAULT_OG_IMAGE),
@@ -200,6 +203,7 @@ export function websiteJsonLd() {
     '@id': `${SITE_URL}/#website`,
     url: SITE_URL,
     name: SITE_NAME,
+    alternateName: SITE_ALTERNATE_NAMES,
     publisher: { '@id': `${SITE_URL}/#organization` },
     inLanguage: 'en',
   }
