@@ -1,5 +1,6 @@
 'use client';
 
+import { DEFAULT_OFFICE_HOURS_WEEKDAYS, DEFAULT_OFFICE_HOURS_WEEKEND } from '@/lib/office-details';
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -36,8 +37,8 @@ export default function ContactPage() {
   const { settings, social } = useSiteSettings();
   const contactEmail = settings.email.trim();
   const heroImageUrl = settings.contactHeroImageUrl.trim();
-  const officeHoursWeekdays = settings.officeHoursWeekdays || 'Sunday – Friday: 9:00 AM – 6:00 PM';
-  const officeHoursWeekend = settings.officeHoursWeekend || 'Saturday: By appointment only';
+  const officeHoursWeekdays = settings.officeHoursWeekdays || DEFAULT_OFFICE_HOURS_WEEKDAYS;
+  const officeHoursWeekend = settings.officeHoursWeekend || DEFAULT_OFFICE_HOURS_WEEKEND;
 
   const links = getContactLinks(settings.email, social.whatsapp, settings.phone);
   // Same three options as the floating contact button, shown up front.
