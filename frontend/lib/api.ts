@@ -1,4 +1,5 @@
 import type { TeamSocialLinks } from '@/lib/team-social-links'
+import { cleanTags } from '@/lib/blog-tags'
 import { getTrekPath } from '@/lib/trek-path'
 import type { Trek } from '@/lib/data'
 import { parseAltitude } from '@/lib/trek-itinerary'
@@ -895,7 +896,7 @@ function mapBlog(post: BackendBlogPost): UiBlogPost {
     excerpt: post.excerpt || '',
     image: post.coverImage || '/images/blog-guide.jpg',
     category: 'Blog',
-    hashtags: post.hashtags || [],
+    hashtags: cleanTags(post.hashtags),
     author: post.author || 'Gele Trek Team',
     date: formatDate(post.createdAt),
     readTime: estimateReadTime(post.content || ''),

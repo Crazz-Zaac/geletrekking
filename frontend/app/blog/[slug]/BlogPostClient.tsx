@@ -7,6 +7,7 @@ import { Footer } from '@/components/footer';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import Link from 'next/link';
+import { tagHref } from '@/lib/blog-tags'
 import { ArrowRight, CalendarDays, ChevronLeft, Clock3, Eye, Heart, Link as LinkIcon, Mail, Tag, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
@@ -276,7 +277,7 @@ export default function BlogPostClient({ post, allPosts }: BlogPostClientProps) 
                     {post.hashtags?.map((hashtag) => (
                       <Link
                         key={hashtag}
-                        href={`/blog?tag=${encodeURIComponent(hashtag)}`}
+                        href={tagHref(hashtag)}
                         className="rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary hover:text-primary"
                       >
                         {hashtag}

@@ -44,17 +44,16 @@ function normalizeHashtags(input) {
   const values = Array.isArray(input)
     ? input
     : typeof input === 'string'
-      ? input.split(/[\s,]+/)
+      ? input.split(/[,\n]+/)
       : [];
 
+  // Plain lowercase text, no "#": a tag can have several words ("high altitude").
   return Array.from(
     new Set(
       values
-        .map((value) => String(value || '').trim())
+        .map((value) => String(value || '').replace(/^#+/, '').replace(/\s+/g, ' ').trim().toLowerCase())
         .filter(Boolean)
-        .map((value) => value.replace(/^#+/, ''))
-        .filter(Boolean)
-        .map((value) => `#${value.toLowerCase()}`)
+        .slice(0, 30)
     )
   );
 }

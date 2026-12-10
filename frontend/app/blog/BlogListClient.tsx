@@ -10,6 +10,7 @@ import { Footer } from '@/components/footer';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getBlogs, type UiBlogPost } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { tagSlug } from '@/lib/blog-tags';
 
 type BlogSortOption = 'latest' | 'oldest' | 'readTime' | 'az';
 
@@ -72,18 +73,23 @@ function BlogContent({ initialPosts }: { initialPosts: UiBlogPost[] }) {
 
   useEffect(() => {
     const sortParam = searchParams?.get('sort');
-    setSelectedHashtag(searchParams?.get('tag') || ALL);
+    // Old links carried "#tag" or the raw tag text; both reduce to the same slug.
+    setSelectedHashtag(tagSlug(searchParams?.get('tag') || '') || ALL);
     setSearchQuery(searchParams?.get('q') || '');
     setSortBy(isSortOption(sortParam) ? sortParam : 'latest');
   }, [searchParams]);
 
-  // Topics: hashtags used by at least two posts (single-use tags are noise),
+  // Topics: tags used by at least two posts (single-use tags are noise),
   // plus the selected one so a ?tag= link from an article still shows as active.
+  // The URL and selection hold the tag's slug; the buttons show its text.
   const topics = useMemo(() => {
     const counts = new Map<string, number>();
     for (const post of posts) for (const tag of post.hashtags || []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
     const list = [...counts.entries()].filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1]).map(([tag]) => tag);
-    if (selectedHashtag !== ALL && !list.includes(selectedHashtag)) list.push(selectedHashtag);
+    if (selectedHashtag !== ALL && !list.some((tag) => tagSlug(tag) === selectedHashtag)) {
+      const selected = [...counts.keys()].find((tag) => tagSlug(tag) === selectedHashtag);
+      if (selected) list.push(selected);
+    }
     return list;
   }, [posts, selectedHashtag]);
 
@@ -100,8 +106,9 @@ function BlogContent({ initialPosts }: { initialPosts: UiBlogPost[] }) {
   };
 
   const handleTagChange = (tag: string) => {
-    setSelectedHashtag(tag);
-    updateUrl(tag, searchQuery, sortBy);
+    const slug = tag === ALL ? ALL : tagSlug(tag);
+    setSelectedHashtag(slug);
+    updateUrl(slug, searchQuery, sortBy);
   };
   const handleSearchChange = (query: string) => {
     setSearchQuery(query);
@@ -121,7 +128,7 @@ function BlogContent({ initialPosts }: { initialPosts: UiBlogPost[] }) {
   const filteredPosts = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     const list = posts
-      .filter((post) => selectedHashtag === ALL || (post.hashtags || []).includes(selectedHashtag))
+      .filter((post) => selectedHashtag === ALL || (post.hashtags || []).some((tag) => tagSlug(tag) === selectedHashtag))
       .filter((post) =>
         !q ||
         post.title.toLowerCase().includes(q) ||
@@ -196,7 +203,7 @@ function BlogContent({ initialPosts }: { initialPosts: UiBlogPost[] }) {
           <div className="mb-8 flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="-mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by topic">
               {[ALL, ...topics].map((tag) => {
-                const active = selectedHashtag === tag;
+                const active = tag === ALL ? selectedHashtag === ALL : tagSlug(tag) === selectedHashtag;
                 return (
                   <button
                     key={tag}
