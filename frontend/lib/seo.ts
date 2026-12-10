@@ -230,7 +230,7 @@ export function articleJsonLd(post: UiBlogPost, path: string) {
     author: { '@type': 'Person', name: post.author },
     publisher: { '@id': `${SITE_URL}/#organization` },
     mainEntityOfPage: absoluteUrl(path),
-    keywords: post.hashtags?.map((tag) => tag.replace(/^#/, '')).join(', '),
+    keywords: post.hashtags?.join(', '),
   }
 }
 

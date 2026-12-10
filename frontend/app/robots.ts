@@ -12,6 +12,8 @@ export default function robots(): MetadataRoute.Robots {
           '/private-booking/',
           '/maintenance',
           '/wp-content/plugins/',
+          // Tag filters only re-sort the blog list; keep crawlers on the articles.
+          '/blog?*tag=',
         ],
       },
     ],

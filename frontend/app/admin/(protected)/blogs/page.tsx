@@ -27,6 +27,7 @@ import {
   slugify,
   updateAdminBlog,
 } from '@/lib/api'
+import { cleanTags, parseTagInput } from '@/lib/blog-tags'
 import { getAdminToken } from '@/lib/admin-auth'
 
 type BlogForm = {
@@ -111,7 +112,7 @@ export default function AdminBlogsPage() {
       content: item.content || '',
       coverImage: item.coverImage || '',
       author: item.author || '',
-      hashtags: (item.hashtags || []).join(', '),
+      hashtags: cleanTags(item.hashtags).join(', '),
       isPublished: !!item.isPublished,
       slug: item.slug || '',
     }
@@ -159,10 +160,7 @@ export default function AdminBlogsPage() {
     setMessage('')
 
     try {
-      const parsedHashtags = form.hashtags
-        .split(/[\s,]+/)
-        .map((tag) => tag.trim())
-        .filter(Boolean)
+      const parsedHashtags = parseTagInput(form.hashtags)
 
       const payload = {
         ...form,
@@ -227,7 +225,7 @@ export default function AdminBlogsPage() {
 
   const editingItem = editingId ? items.find((item) => item._id === editingId) : null
   const isLive = !!editingItem?.isPublished
-  const tags = form.hashtags.split(/[\s,]+/).map((tag) => tag.trim()).filter(Boolean)
+  const tags = parseTagInput(form.hashtags)
   const slugPreview = slugify(form.slug) || (editingItem?.slug ?? slugify(form.title)) || 'new-post'
   const slugChangedOnLivePost = !!editingItem && (editingItem.isPublished || !!editingItem.publishedAt) && !!slugify(form.slug) && slugify(form.slug) !== editingItem.slug
   const seoDescription = (form.excerpt || form.content).replace(/[#*_>`~\[\]()!-]/g, '').replace(/\s+/g, ' ').trim()
@@ -292,12 +290,12 @@ export default function AdminBlogsPage() {
                 <Input className="h-10" placeholder="e.g. Gele Bishokarma" value={form.author} onChange={(e) => setForm((prev) => ({ ...prev, author: e.target.value }))} />
               </Field>
               <Field label="Tags" hint="Separate with commas.">
-                <Input className="h-10" placeholder="everest, autumn, packing" value={form.hashtags} onChange={(e) => setForm((prev) => ({ ...prev, hashtags: e.target.value }))} />
+                <Input className="h-10" placeholder="everest, high altitude, packing list" value={form.hashtags} onChange={(e) => setForm((prev) => ({ ...prev, hashtags: e.target.value }))} />
               </Field>
               {tags.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {tags.map((tag) => (
-                    <Badge key={tag} variant="secondary" className="font-normal">#{tag.replace(/^#/, '')}</Badge>
+                    <Badge key={tag} variant="secondary" className="font-normal">{tag}</Badge>
                   ))}
                 </div>
               )}
@@ -419,7 +417,7 @@ export default function AdminBlogsPage() {
                   /blog/{item.slug}
                   {item.createdAt ? ` · ${new Date(item.createdAt).toLocaleDateString()}` : ''}
                   {item.isPublished ? ` · ${(item.views || 0).toLocaleString()} views · ${(item.likes || 0).toLocaleString()} likes` : ''}
-                  {item.hashtags?.length ? ` · ${item.hashtags.slice(0, 3).map((tag) => `#${tag.replace(/^#/, '')}`).join(' ')}` : ''}
+                  {item.hashtags?.length ? ` · ${cleanTags(item.hashtags).slice(0, 3).join(', ')}` : ''}
                 </p>
               </button>
               <div className="flex shrink-0 items-center gap-1">
