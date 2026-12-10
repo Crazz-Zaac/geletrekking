@@ -2,8 +2,9 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { useState } from 'react'
 import { m } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 
 interface BlogPost {
   id: string;
@@ -37,8 +38,16 @@ const cardVariants = {
   },
 };
 
+// One row of the three-column grid per page; the full list lives on /blog.
+const PAGE_SIZE = 3;
+
 export function BlogHighlights({ posts }: BlogHighlightsProps) {
+  const [page, setPage] = useState(0);
   if (posts.length === 0) return null;
+
+  const pageCount = Math.ceil(posts.length / PAGE_SIZE);
+  const current = Math.min(page, pageCount - 1);
+  const visiblePosts = posts.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
 
   return (
     <section className="py-24 bg-background">
@@ -62,13 +71,14 @@ export function BlogHighlights({ posts }: BlogHighlightsProps) {
         </div>
 
         <m.div
+          key={current}
           initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
+          // First page fades in on scroll; later pages animate as soon as they are chosen.
+          {...(current === 0 ? { whileInView: 'visible', viewport: { once: true, margin: '-100px' } } : { animate: 'visible' })}
           variants={containerVariants}
           className="grid grid-cols-1 md:grid-cols-3 gap-8"
         >
-          {posts.map((post) => (
+          {visiblePosts.map((post) => (
             <m.article key={post.id} variants={cardVariants}>
               <Link href={`/blog/${post.slug}`} className="group block">
                 <div className="relative aspect-[16/10] rounded-xl overflow-hidden mb-4">
@@ -101,6 +111,32 @@ export function BlogHighlights({ posts }: BlogHighlightsProps) {
             </m.article>
           ))}
         </m.div>
+
+        {pageCount > 1 && (
+          <nav aria-label="Blog pages" className="mt-10 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => setPage(current - 1)}
+              disabled={current === 0}
+              aria-label="Previous articles"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <p className="min-w-24 text-center text-sm text-muted-foreground" aria-live="polite">
+              Page {current + 1} of {pageCount}
+            </p>
+            <button
+              type="button"
+              onClick={() => setPage(current + 1)}
+              disabled={current === pageCount - 1}
+              aria-label="Next articles"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-40"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </nav>
+        )}
       </div>
     </section>
   );
