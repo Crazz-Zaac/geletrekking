@@ -23,7 +23,11 @@ const siteSettingsSchema = new mongoose.Schema(
       ],
       default: undefined,
     },
+    // One-line address shown on the site, plus its parts for search engines' structured data.
     address: { type: String, default: "" },
+    addressStreet: { type: String, default: "" },
+    addressCity: { type: String, default: "" },
+    addressPostcode: { type: String, default: "" },
     officeHoursWeekdays: { type: String, default: "" },
     officeHoursWeekend: { type: String, default: "" },
     mapEmbedUrl: { type: String, default: "" },

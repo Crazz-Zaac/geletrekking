@@ -269,7 +269,11 @@ export interface AdminSiteSettings {
   /** 24-hour emergency number for the Safety page; empty hides it. */
   emergencyPhone?: string
   email?: string
+  /** One-line address shown on the site; built from the three parts below when they are saved. */
   address?: string
+  addressStreet?: string
+  addressCity?: string
+  addressPostcode?: string
   officeHoursWeekdays?: string
   officeHoursWeekend?: string
   mapEmbedUrl?: string

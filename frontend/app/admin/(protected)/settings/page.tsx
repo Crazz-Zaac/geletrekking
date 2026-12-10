@@ -16,6 +16,7 @@ import {
 } from '@/components/admin/form-kit'
 import { AdminSiteSettings, getAdminSettings, updateAdminSettings, type ContactEmail } from '@/lib/api'
 import { DEFAULT_CONTACT_EMAILS } from '@/lib/contact-links'
+import { addressParts, joinAddress, type AddressParts } from '@/lib/office-details'
 import { Button } from '@/components/ui/button'
 import { Plus, Trash2 } from 'lucide-react'
 import { getAdminToken } from '@/lib/admin-auth'
@@ -29,6 +30,9 @@ const defaultSettings: AdminSiteSettings = {
   emergencyPhone: '',
   email: '',
   address: '',
+  addressStreet: '',
+  addressCity: '',
+  addressPostcode: '',
   officeHoursWeekdays: '',
   officeHoursWeekend: '',
   mapEmbedUrl: '',
@@ -101,6 +105,9 @@ export default function AdminSettingsPage() {
         // Show what the website currently displays until a list is saved.
         contactEmails: Array.isArray(data.contactEmails) ? data.contactEmails : DEFAULT_CONTACT_EMAILS,
       }
+      // Older records only have the one-line address: start the three fields from it.
+      const parts = addressParts(data)
+      if (parts) Object.assign(next, { addressStreet: parts.street, addressCity: parts.city, addressPostcode: parts.postcode })
       setForm(next)
       markSaved(next)
     } catch (err) {
@@ -131,6 +138,13 @@ export default function AdminSettingsPage() {
 
   const set = <K extends keyof AdminSiteSettings>(key: K, value: AdminSiteSettings[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }))
+
+  // The one-line address on the Contact page is always built from the three parts.
+  const setAddressPart = (key: keyof AddressParts, value: string) =>
+    setForm((prev) => {
+      const parts = { street: prev.addressStreet || '', city: prev.addressCity || '', postcode: prev.addressPostcode || '', [key]: value }
+      return { ...prev, addressStreet: parts.street, addressCity: parts.city, addressPostcode: parts.postcode, address: joinAddress(parts) }
+    })
 
   const updateContactEmail = (index: number, patch: Partial<ContactEmail>) =>
     setForm((prev) => ({ ...prev, contactEmails: (prev.contactEmails || []).map((item, i) => (i === index ? { ...item, ...patch } : item)) }))
@@ -259,9 +273,17 @@ export default function AdminSettingsPage() {
                 </Button>
               )}
             </div>
-            <Field label="Office address">
-              <Input className="h-10" placeholder="Street, City, Postal code" value={form.address || ''} onChange={(e) => set('address', e.target.value)} />
-            </Field>
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-foreground">Office address</p>
+              <div className="grid gap-3 sm:grid-cols-[2fr_1.5fr_1fr]">
+                <Input className="h-10" aria-label="Street" placeholder="Street, e.g. Jhamsikhel Road" value={form.addressStreet || ''} onChange={(e) => setAddressPart('street', e.target.value)} />
+                <Input className="h-10" aria-label="City" placeholder="City, e.g. Lalitpur" value={form.addressCity || ''} onChange={(e) => setAddressPart('city', e.target.value)} />
+                <Input className="h-10" aria-label="Postcode" placeholder="Postcode" inputMode="numeric" value={form.addressPostcode || ''} onChange={(e) => setAddressPart('postcode', e.target.value)} />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Shown on the Contact page as “{form.address || '…'}” and sent to search engines as separate fields.
+              </p>
+            </div>
             <FieldGrid>
               <Field label="Office hours: weekdays">
                 <Input className="h-10" placeholder="Sun–Fri: 9:00 AM – 6:00 PM" value={form.officeHoursWeekdays || ''} onChange={(e) => set('officeHoursWeekdays', e.target.value)} />

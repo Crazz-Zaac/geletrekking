@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { Trek } from '@/lib/data'
 import type { TravelGuide, UiBlogPost } from '@/lib/api'
+import { addressParts, openingHoursSpecification } from '@/lib/office-details'
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://geletrekking.com').replace(/\/+$/, '')
 export const SITE_NAME = 'Gele Trekking'
@@ -128,6 +129,11 @@ type OrganizationSettings = {
   phone?: string
   email?: string
   address?: string
+  addressStreet?: string
+  addressCity?: string
+  addressPostcode?: string
+  officeHoursWeekdays?: string
+  officeHoursWeekend?: string
   social?: Record<string, string | undefined>
 } | null | undefined
 
@@ -145,7 +151,8 @@ function companyProfiles(social: Record<string, string | undefined> = {}) {
 export function organizationJsonLd(settings?: OrganizationSettings) {
   const phone = settings?.phone?.trim()
   const email = settings?.email?.trim()
-  const address = settings?.address?.trim()
+  const address = addressParts(settings)
+  const openingHours = openingHoursSpecification(settings)
   return {
     '@context': 'https://schema.org',
     '@type': 'TravelAgency',
@@ -160,8 +167,17 @@ export function organizationJsonLd(settings?: OrganizationSettings) {
     ...(phone ? { telephone: phone } : {}),
     ...(email ? { email } : {}),
     ...(address
-      ? { address: { '@type': 'PostalAddress', streetAddress: address, addressCountry: 'NP' } }
+      ? {
+          address: {
+            '@type': 'PostalAddress',
+            ...(address.street ? { streetAddress: address.street } : {}),
+            ...(address.city ? { addressLocality: address.city } : {}),
+            ...(address.postcode ? { postalCode: address.postcode } : {}),
+            addressCountry: 'NP',
+          },
+        }
       : {}),
+    ...(openingHours.length ? { openingHoursSpecification: openingHours } : {}),
     ...(phone || email
       ? {
           contactPoint: {
