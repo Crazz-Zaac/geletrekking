@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { notifyIndexNow, pagePaths } = require("../utils/indexNow");
+const { notifyBlogChange } = require("../utils/indexNowRelated");
 const BlogPost = require("../models/BlogPost");
 const { isBot, isFirstViewToday } = require("../utils/blogViews");
 
@@ -145,7 +145,7 @@ exports.createBlog = async (req, res) => {
       isPublished: !!isPublished,
       publishedAt: isPublished ? new Date() : undefined,
     });
-    if (post.isPublished) notifyIndexNow(pagePaths("/blog", post, "/blog"));
+    if (post.isPublished) notifyBlogChange(post);
     res.status(201).json(post);
   } catch (err) {
     res.status(500).json({ message: "Server error" });
@@ -171,7 +171,7 @@ exports.updateBlog = async (req, res) => {
       updates.isPublished = !!updates.isPublished;
     }
 
-    const current = await BlogPost.findById(id).select("title slug isPublished publishedAt previousSlugs").lean();
+    const current = await BlogPost.findById(id).select("title slug author isPublished publishedAt previousSlugs").lean();
     if (!current) return res.status(404).json({ message: "Post not found" });
 
     // Posts live before publishedAt existed have none; treat them as published already.
@@ -204,7 +204,7 @@ exports.updateBlog = async (req, res) => {
     const updated = await BlogPost.findByIdAndUpdate(id, updates, { new: true });
     if (!updated) return res.status(404).json({ message: "Post not found" });
     // Publishing, unpublishing, editing a live post or moving its address all change public pages.
-    if (current.isPublished || updated.isPublished) notifyIndexNow(pagePaths("/blog", updated, "/blog"));
+    if (current.isPublished || updated.isPublished) notifyBlogChange(updated, current);
     res.json(updated);
   } catch (err) {
     res.status(500).json({ message: "Server error" });
@@ -220,7 +220,7 @@ exports.deleteBlog = async (req, res) => {
     }
     const post = await BlogPost.findByIdAndDelete(id);
     if (!post) return res.status(404).json({ message: "Post not found" });
-    if (post.isPublished) notifyIndexNow(pagePaths("/blog", post, "/blog"));
+    if (post.isPublished) notifyBlogChange(post);
     res.json({ message: "Post deleted" });
   } catch (err) {
     res.status(500).json({ message: "Server error" });

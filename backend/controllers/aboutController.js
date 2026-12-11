@@ -1,5 +1,5 @@
 const AboutPage = require("../models/AboutPage");
-const { notifyIndexNow } = require("../utils/indexNow");
+const { notifyAboutChange } = require("../utils/indexNowRelated");
 
 // GET /api/about  (Public)
 exports.getAboutPage = async (req, res) => {
@@ -54,6 +54,8 @@ exports.updateAboutPage = async (req, res) => {
       }));
     }
 
+    const previousMembers = (about.teamMembers || []).map((member) => ({ name: member.name }));
+
     allowedFields.forEach((field) => {
       if (data[field] !== undefined) {
         about[field] = data[field];
@@ -65,11 +67,8 @@ exports.updateAboutPage = async (req, res) => {
     }
 
     await about.save();
-    // Team members' author pages (/authors/<name>) show this data too.
-    const authorPaths = (about.teamMembers || []).map(
-      (member) => `/authors/${String(member.name || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`
-    );
-    notifyIndexNow("/about", authorPaths.filter((path) => path !== "/authors/"));
+    // Every save pings /about, the home page and each author page (old names too, if renamed).
+    notifyAboutChange(about.teamMembers, previousMembers);
 
     res.json(about);
   } catch (err) {
