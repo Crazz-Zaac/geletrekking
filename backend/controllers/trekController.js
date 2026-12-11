@@ -1,6 +1,7 @@
 // controllers/trekController.js
 const { normalizeGalleryAlts } = require("../utils/galleryAlts");
 const { notifyIndexNow, pagePaths } = require("../utils/indexNow");
+const { notifyTrekChange } = require("../utils/indexNowRelated");
 const TrekPackage = require("../models/TrekPackage");
 const mongoose = require("mongoose");
 
@@ -54,7 +55,7 @@ const createTrek = async (req, res) => {
 
     const newTrek = new TrekPackage(trekData);
     await newTrek.save();
-    if (newTrek.is_active) notifyIndexNow(pagePaths("/trek", newTrek, "/destinations"));
+    if (newTrek.is_active) notifyTrekChange(newTrek);
 
     res.status(201).json({
       message: "Trek package created successfully",
@@ -209,7 +210,7 @@ const updateTrek = async (req, res) => {
     }
 
     if (current?.is_active || updatedTrek.is_active) {
-      notifyIndexNow(pagePaths("/trek", updatedTrek, "/destinations"));
+      notifyTrekChange(updatedTrek);
     }
 
     res.status(200).json({
@@ -232,7 +233,7 @@ const deleteTrek = async (req, res) => {
     if (!deletedTrek) {
       return res.status(404).json({ message: "Trek not found" });
     }
-    if (deletedTrek.is_active) notifyIndexNow(pagePaths("/trek", deletedTrek, "/destinations"));
+    if (deletedTrek.is_active) notifyTrekChange(deletedTrek);
     res.status(200).json({ message: "Trek deleted successfully" });
   } catch (error) {
     console.error("Delete Trek Error:", error.message);
@@ -287,6 +288,8 @@ const addAvailability = async (req, res) => {
     });
 
     await trek.save();
+    // Departure dates show on the trek page.
+    if (trek.is_active) notifyIndexNow(pagePaths("/trek", trek, "/destinations").slice(0, -1));
 
     const sorted = trek.availability
       .slice()
@@ -326,6 +329,8 @@ const updateAvailability = async (req, res) => {
     }
 
     await trek.save();
+    // Departure dates show on the trek page.
+    if (trek.is_active) notifyIndexNow(pagePaths("/trek", trek, "/destinations").slice(0, -1));
 
     const sorted = trek.availability
       .slice()
@@ -360,6 +365,8 @@ const deleteAvailability = async (req, res) => {
     }
 
     await trek.save();
+    // Departure dates show on the trek page.
+    if (trek.is_active) notifyIndexNow(pagePaths("/trek", trek, "/destinations").slice(0, -1));
 
     res.status(200).json({
       message: "Availability entry deleted",
