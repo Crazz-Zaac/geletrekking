@@ -30,9 +30,8 @@ function isAdminBrowser() {
   }
 }
 
-/** Counts this read once and handles the Like button. */
+/** Counts this read once (the total is admin-only) and handles the Like button. */
 export function useBlogEngagement(post: UiBlogPost) {
-  const [views, setViews] = useState(post.views)
   const [likes, setLikes] = useState(post.likes)
   const [liked, setLiked] = useState(false)
 
@@ -40,15 +39,8 @@ export function useBlogEngagement(post: UiBlogPost) {
     setLiked(readLikedPosts().includes(post.slug))
     // Staff checking their own posts shouldn't inflate the numbers.
     if (isAdminBrowser()) return
-    let cancelled = false
-    recordBlogView(post.slug)
-      .then((counts) => {
-        if (!cancelled) setViews(counts.views)
-      })
-      .catch(() => undefined)
-    return () => {
-      cancelled = true
-    }
+    // The view count itself is only shown in the admin dashboard.
+    recordBlogView(post.slug).catch(() => undefined)
   }, [post.slug])
 
   const toggleLike = () => {
@@ -65,5 +57,5 @@ export function useBlogEngagement(post: UiBlogPost) {
       })
   }
 
-  return { views, likes, liked, toggleLike }
+  return { likes, liked, toggleLike }
 }
