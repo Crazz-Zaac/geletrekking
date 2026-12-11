@@ -52,6 +52,8 @@ export interface Trek {
   whatToPack?: string[]
   tripEssentials?: TripEssential[]
   faqs: FAQ[]
+  /** Blog post slugs chosen for the "Related guides" block. */
+  relatedPosts?: string[]
   gallery: string[]
   /** Optional per-photo descriptions (alt text), same order as `gallery`. */
   galleryAlts?: string[]

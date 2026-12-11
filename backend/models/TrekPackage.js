@@ -184,6 +184,9 @@ const trekPackageSchema = new mongoose.Schema(
 
     // frequently asked questions specific to this trek
     faqs: [faqSchema],
+    // Blog posts chosen for the "Related guides" block, by slug, in display order.
+    // Empty: the website picks posts automatically by matching tags and region.
+    related_posts: { type: [{ type: String, trim: true }], default: [] },
 
     // any additional custom content sections added by the admin
     extra_sections: [extraSectionSchema],

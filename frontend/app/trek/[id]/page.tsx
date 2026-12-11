@@ -6,7 +6,8 @@ import { Footer } from '@/components/footer';
 import { getTrekByIdentifier } from '@/lib/api';
 import { getTrekPath } from '@/lib/trek-path';
 import TrekDetailClient from './TrekDetailClient';
-import { getSiteReviews, getTrustSummary } from '@/lib/api';
+import { getBlogs, getSiteReviews, getTrustSummary } from '@/lib/api';
+import { pickRelatedGuides } from '@/lib/related-guides';
 import { JsonLd } from '@/components/json-ld';
 import { breadcrumbJsonLd, buildMetadata, faqJsonLd, trekJsonLd, trekSeoDescription, trekSeoTitle } from '@/lib/seo';
 
@@ -46,7 +47,8 @@ export default async function TrekDetailPage({ params }: TrekDetailPageProps) {
   }
 
   const canonicalPath = getTrekPath(trek);
-  const [trust, reviews] = await Promise.all([getTrustSummary(), getSiteReviews()]);
+  const [trust, reviews, posts] = await Promise.all([getTrustSummary(), getSiteReviews(), getBlogs().catch(() => [])]);
+  const relatedGuides = pickRelatedGuides(trek, posts);
 
   if (`/trek/${encodeURIComponent(trekId)}` !== canonicalPath) {
     permanentRedirect(canonicalPath);
@@ -64,7 +66,7 @@ export default async function TrekDetailPage({ params }: TrekDetailPageProps) {
         ]),
       ].filter(Boolean) as Record<string, unknown>[]} />
       <Navbar />
-      <TrekDetailClient trek={trek} trust={trust} reviews={reviews} />
+      <TrekDetailClient trek={trek} trust={trust} reviews={reviews} relatedGuides={relatedGuides} />
       <Footer />
     </>
   );

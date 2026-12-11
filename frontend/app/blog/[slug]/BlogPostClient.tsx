@@ -107,6 +107,8 @@ function RedditShareIcon({ className }: ShareIconProps) {
 interface BlogPostClientProps {
   post: UiBlogPost;
   allPosts: UiBlogPost[];
+  /** The author's page, when the byline matches a team member. */
+  authorHref?: string;
 }
 
 function formatDisplayDate(value: string) {
@@ -115,7 +117,16 @@ function formatDisplayDate(value: string) {
   return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 }
 
-export default function BlogPostClient({ post, allPosts }: BlogPostClientProps) {
+export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostClientProps) {
+  // Shown only when the post was saved on a later day than it was published.
+  const updatedOn = post.updatedAt && post.updatedAt.slice(0, 10) > post.date.slice(0, 10) ? post.updatedAt : null;
+  const byline = authorHref ? (
+    <Link href={authorHref} rel="author" className="underline-offset-4 hover:underline">
+      {post.author}
+    </Link>
+  ) : (
+    post.author
+  );
   const { externalMedia } = useCookieConsent();
   const renderedContent = useMemo(() => sanitizeHtml(wrapBlogTables(marked.parse(renderBlogMarkdown(withDefaultImageAlt(post.content || '', post.title || ''), externalMedia), { async: false }) as string)), [post.content, post.title, externalMedia]);
   const { views, likes, liked, toggleLike } = useBlogEngagement(post);
@@ -225,16 +236,21 @@ export default function BlogPostClient({ post, allPosts }: BlogPostClientProps) 
               <m.div variants={itemVariants} className="flex flex-wrap items-center gap-4 text-sm text-white/85">
                 <span className="inline-flex items-center gap-2">
                   <UserRound className="h-4 w-4" />
-                  {post.author}
+                  {byline}
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <CalendarDays className="h-4 w-4" />
-                  {formatDisplayDate(post.date)}
+                  <time dateTime={post.date}>{formatDisplayDate(post.date)}</time>
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <Clock3 className="h-4 w-4" />
                   {post.readTime} read
                 </span>
+                {updatedOn ? (
+                  <span className="basis-full text-white/75">
+                    Updated on <time dateTime={updatedOn}>{formatDisplayDate(updatedOn)}</time>
+                  </span>
+                ) : null}
                 {views > 0 ? (
                   <span className="inline-flex items-center gap-2">
                     <Eye className="h-4 w-4" aria-hidden="true" />
@@ -298,11 +314,18 @@ export default function BlogPostClient({ post, allPosts }: BlogPostClientProps) 
                 <div className="mt-4 space-y-3 text-sm text-muted-foreground">
                   <div className="flex items-center gap-3">
                     <UserRound className="h-4 w-4 text-primary" />
-                    <span>{post.author}</span>
+                    <span>{byline}</span>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <CalendarDays className="h-4 w-4 text-primary" />
-                    <span>{formatDisplayDate(post.date)}</span>
+                  <div className="flex items-start gap-3">
+                    <CalendarDays className="mt-0.5 h-4 w-4 text-primary" />
+                    <span>
+                      Published <time dateTime={post.date}>{formatDisplayDate(post.date)}</time>
+                      {updatedOn ? (
+                        <span className="block">
+                          Updated on <time dateTime={updatedOn}>{formatDisplayDate(updatedOn)}</time>
+                        </span>
+                      ) : null}
+                    </span>
                   </div>
                   <div className="flex items-center gap-3">
                     <Clock3 className="h-4 w-4 text-primary" />

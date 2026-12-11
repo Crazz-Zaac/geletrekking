@@ -148,6 +148,8 @@ export interface AdminTrek {
   latitude?: number
   longitude?: number
   location_name?: string
+  /** Blog post slugs for the trek page's "Related guides" block; empty = automatic. */
+  related_posts?: string[]
 }
 export interface AdminBlog {
   _id: string
@@ -356,6 +358,10 @@ export interface AdminAboutTeamMember {
   imageUrl: string
   licenceNumber?: string
   guidingSince?: number | null
+  /** Licences, certificates and awards shown on the author page. */
+  credentials?: string[]
+  /** Slugs of treks this person has led. */
+  treksLed?: string[]
 }
 export interface AdminAboutAssociation {
   name: string
@@ -618,6 +624,7 @@ interface BackendTrek {
   original_price_gbp?: number
   original_price_usd?: number
   faqs?: Array<{ question: string; answer: string }>
+  related_posts?: string[]
   is_optional?: boolean
   tour_type?: string
   transportation?: string
@@ -864,6 +871,7 @@ function mapTrek(trek: BackendTrek): Trek {
       }))
       .filter((item) => item.title && item.summary && item.detail && !item.title.toLowerCase().includes('tip')),
     faqs: trek.faqs || [],
+    relatedPosts: trek.related_posts || [],
     gallery:
       trek.gallery_images && trek.gallery_images.length > 0
         ? trek.gallery_images

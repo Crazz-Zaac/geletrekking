@@ -17,7 +17,7 @@ export function absoluteUrl(path = '/') {
 export function stripMarkdown(value = '') {
   return value
     .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/!\[[^\]]*\]\([^)]*\)(?:\{[^}]*\})?/g, ' ')
+    .replace(/!\[[^\]]*\]\((?:<[^>]*>[^)]*|[^)]*)\)(?:\{[^}]*\})?/g, ' ')
     .replace(/\[[^\]]+\]\([^)]*\)/g, (match) => match.replace(/^\[([^\]]+)\].*$/, '$1'))
     // List bullets and horizontal rules; keep hyphens inside words ("15-day").
     .replace(/^\s*(?:[-*+]|\d+\.)\s+/gm, ' ')
@@ -222,7 +222,7 @@ export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>) {
   }
 }
 
-export function articleJsonLd(post: UiBlogPost, path: string) {
+export function articleJsonLd(post: UiBlogPost, path: string, authorUrl?: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -230,8 +230,9 @@ export function articleJsonLd(post: UiBlogPost, path: string) {
     description: truncateDescription(post.excerpt || post.content, `Read ${post.title} from Gele Trekking.`),
     image: [absoluteUrl(post.image)],
     datePublished: post.date,
-    dateModified: post.date,
-    author: { '@type': 'Person', name: post.author },
+    // The last time the post was saved in the admin; views and likes don't change it.
+    dateModified: post.updatedAt || post.date,
+    author: { '@type': 'Person', name: post.author, ...(authorUrl ? { url: absoluteUrl(authorUrl) } : {}) },
     publisher: { '@id': `${SITE_URL}/#organization` },
     mainEntityOfPage: absoluteUrl(path),
     keywords: post.hashtags?.join(', '),

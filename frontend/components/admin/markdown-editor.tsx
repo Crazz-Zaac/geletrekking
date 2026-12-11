@@ -54,6 +54,17 @@ type MarkdownEditorProps = {
  * Markdown textarea with a formatting toolbar, keyboard shortcuts and a
  * Write / Preview toggle. Preview is sanitized the same way as the public site.
  */
+/**
+ * An address with spaces or brackets (e.g. "WhatsApp Image … (3).jpeg") would end
+ * `![alt](url "caption")` early and lose the caption. Spaces become %20 and the
+ * address is wrapped in <…>, which markdown reads as one address. Brackets stay
+ * as they are: image hosts such as ImageKit don't accept %28/%29 for them.
+ */
+export function safeMediaUrl(url: string) {
+  const clean = url.trim().replace(/\s+/g, '%20').replace(/[<>"]/g, encodeURIComponent)
+  return /[()[\]]/.test(clean) ? `<${clean}>` : clean
+}
+
 export function MarkdownEditor({ value, onChange, id, rows = 8, placeholder, previewClassName, extended = false, defaultAlt, ...aria }: MarkdownEditorProps) {
   const autoId = useId()
   const textareaId = id || autoId
@@ -114,7 +125,8 @@ export function MarkdownEditor({ value, onChange, id, rows = 8, placeholder, pre
       const size = media.width.trim() ? `{width=${media.width.trim()}}` : ''
       const caption = media.caption.trim().replace(/"/g, '”').replace(/\s+/g, ' ')
       const alt = (media.alt.trim() || caption || defaultAlt?.trim() || 'Image').replace(/[[\]"]/g, '')
-      insertRaw(`![${alt}](${url}${caption ? ` "${caption}"` : ''})${size}`)
+      // Spaces and brackets in a pasted file address (e.g. "WhatsApp Image … (3).jpeg") need the <…> form.
+      insertRaw(`![${alt}](${safeMediaUrl(url)}${caption ? ` "${caption}"` : ''})${size}`)
     } else {
       insertRaw(`::youtube${media.title.trim() ? `[${media.title.trim()}]` : ''}(${url})`)
     }
