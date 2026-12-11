@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/json-ld';
 import type { Metadata } from 'next';
 import { breadcrumbJsonLd, buildMetadata, SITE_URL } from '@/lib/seo';
 import { getAdminAbout, getSiteReviews, getTrustSummary, type AdminAbout } from '@/lib/api';
-import { FOUNDER_SINCE_YEAR, SITE_METRICS } from '@/lib/site-metrics';
+import { FOUNDER_SINCE_YEAR } from '@/lib/site-metrics';
 import { AboutContent } from './AboutContent';
 
 export const dynamic = 'force-dynamic';
@@ -24,8 +24,6 @@ export default async function AboutPage() {
     getTrustSummary(),
   ]);
 
-  const founder = about?.teamMembers?.find((member) => /founder/i.test(member.role)) ?? about?.teamMembers?.[0];
-
   return (
     <>
       <JsonLd
@@ -39,18 +37,8 @@ export default async function AboutPage() {
             '@type': 'AboutPage',
             url: `${SITE_URL}/about`,
             name: 'About Gele Trekking',
-            about: {
-              '@type': 'TravelAgency',
-              '@id': `${SITE_URL}/#organization`,
-              name: 'Gele Trekking',
-              founder: {
-                '@type': 'Person',
-                name: founder?.name || 'Gele Bishokarma',
-                jobTitle: founder?.role || 'Founder & Lead Guide',
-                ...(founder?.imageUrl ? { image: founder.imageUrl } : {}),
-                description: `Trekking professional in the Nepal Himalaya since ${FOUNDER_SINCE_YEAR} (${SITE_METRICS.founderYearsGuiding} years).`,
-              },
-            },
+            // A reference only: the full business entry (with address and founder) is in the root layout.
+            about: { '@id': `${SITE_URL}/#organization` },
           },
         ]}
       />
