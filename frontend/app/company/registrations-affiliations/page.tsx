@@ -13,30 +13,11 @@ export const metadata: Metadata = buildMetadata({
   keywords: ['Gele Trekking registration', 'Nepal trekking company licence', 'TAAN member trekking agency', 'Gele Trekking affiliations'],
 })
 
-/** Registration numbers and memberships as structured data on the organisation. */
-function credentialsJsonLd(documents: PublicRegistrationDocument[]) {
-  const identifiers = documents
-    .filter((doc) => doc.kind !== 'membership' && doc.referenceNumber)
-    .map((doc) => ({ '@type': 'PropertyValue', name: doc.title, value: doc.referenceNumber }))
-  const memberships = documents
-    .filter((doc) => doc.kind === 'membership')
-    .map((doc) => ({ '@type': 'Organization', name: doc.issuer || doc.title, ...(doc.verifyUrl ? { url: doc.verifyUrl } : {}) }))
-  if (identifiers.length === 0 && memberships.length === 0) return null
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'TravelAgency',
-    '@id': `${SITE_URL}/#organization`,
-    ...(identifiers.length ? { identifier: identifiers } : {}),
-    ...(memberships.length ? { memberOf: memberships } : {}),
-  }
-}
-
 export default async function RegistrationsAffiliationsPage() {
   const [documents, trust] = await Promise.all([
     getRegistrationsAffiliations().catch(() => [] as PublicRegistrationDocument[]),
     getTrustSummary(),
   ])
-  const credentials = credentialsJsonLd(documents)
   return (
     <>
       <JsonLd
@@ -45,7 +26,14 @@ export default async function RegistrationsAffiliationsPage() {
             { name: 'Home', path: '/' },
             { name: 'Registrations & Affiliations', path: '/company/registrations-affiliations' },
           ]),
-          ...(credentials ? [credentials] : []),
+          // Registration numbers and memberships are on the main business entry (root layout); this only points to it.
+          {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            url: `${SITE_URL}/company/registrations-affiliations`,
+            name: 'Registrations & Affiliations',
+            about: { '@id': `${SITE_URL}/#organization` },
+          },
         ]}
       />
       <Navbar />

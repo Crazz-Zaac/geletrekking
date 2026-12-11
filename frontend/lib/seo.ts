@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { Trek } from '@/lib/data'
-import type { TravelGuide, UiBlogPost } from '@/lib/api'
+import type { AdminAboutTeamMember, PublicRegistrationDocument, TravelGuide, UiBlogPost } from '@/lib/api'
+import { authorPath } from '@/lib/authors'
 import { addressParts, openingHoursSpecification } from '@/lib/office-details'
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://geletrekking.com').replace(/\/+$/, '')
@@ -150,11 +151,43 @@ function companyProfiles(social: Record<string, string | undefined> = {}) {
   return Array.from(new Set([...urls, 'https://www.trustpilot.com/review/geletrekking.com']))
 }
 
-export function organizationJsonLd(settings?: OrganizationSettings) {
+/** Registration numbers (identifier) and association memberships (memberOf) for the business entry. */
+export function organizationCredentials(documents: PublicRegistrationDocument[] = []) {
+  const identifier = documents
+    .filter((doc) => doc.kind !== 'membership' && doc.referenceNumber)
+    .map((doc) => ({ '@type': 'PropertyValue', name: doc.title, value: doc.referenceNumber }))
+  const memberOf = documents
+    .filter((doc) => doc.kind === 'membership')
+    .map((doc) => ({ '@type': 'Organization', name: doc.issuer || doc.title, ...(doc.verifyUrl ? { url: doc.verifyUrl } : {}) }))
+  return {
+    ...(identifier.length ? { identifier } : {}),
+    ...(memberOf.length ? { memberOf } : {}),
+  }
+}
+
+/** The founder as the same Person entity as their author page (/authors/<name>#person). */
+function founderJsonLd(team: AdminAboutTeamMember[] = []) {
+  const founder = team.find((member) => /founder/i.test(member.role || '')) ?? team[0]
+  if (!founder?.name?.trim()) return null
+  const url = absoluteUrl(authorPath(founder.name))
+  return { '@type': 'Person', '@id': `${url}#person`, name: founder.name.trim(), url, ...(founder.role ? { jobTitle: founder.role } : {}) }
+}
+
+type OrganizationExtras = {
+  registrations?: PublicRegistrationDocument[] | null
+  team?: AdminAboutTeamMember[] | null
+}
+
+/**
+ * The one full TravelAgency entry (@id …/#organization), rendered on every page by the root layout.
+ * Other pages refer to it with { '@id': …/#organization } only, so there is never a second, partial copy.
+ */
+export function organizationJsonLd(settings?: OrganizationSettings, extras: OrganizationExtras = {}) {
   const phone = settings?.phone?.trim()
   const email = settings?.email?.trim()
   const address = addressParts(settings)
   const openingHours = openingHoursSpecification(settings)
+  const founder = founderJsonLd(extras.team || [])
   return {
     '@context': 'https://schema.org',
     '@type': 'TravelAgency',
@@ -193,6 +226,8 @@ export function organizationJsonLd(settings?: OrganizationSettings) {
         }
       : {}),
     sameAs: companyProfiles(settings?.social),
+    ...organizationCredentials(extras.registrations || []),
+    ...(founder ? { founder } : {}),
   }
 }
 

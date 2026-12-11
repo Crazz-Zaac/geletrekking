@@ -5,7 +5,7 @@ import { FloatingContact } from '@/components/floating-contact'
 import { ScrollToTop } from '@/components/scroll-to-top'
 import { JsonLd } from '@/components/json-ld'
 import { absoluteUrl, organizationJsonLd, SITE_URL, websiteJsonLd } from '@/lib/seo'
-import { getCachedPublicSettings, getCachedTrekLinks } from '@/lib/api'
+import { getCachedAbout, getCachedPublicSettings, getCachedRegistrationsAffiliations, getCachedTrekLinks } from '@/lib/api'
 import { TrekLinksProvider } from '@/components/trek-links'
 import { MotionProvider } from '@/components/motion-provider'
 import './globals.css'
@@ -79,7 +79,12 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   // Company contact details for structured data; the page still renders if this fails.
-  const [settings, trekLinks] = await Promise.all([getCachedPublicSettings(), getCachedTrekLinks()])
+  const [settings, trekLinks, registrations, about] = await Promise.all([
+    getCachedPublicSettings(),
+    getCachedTrekLinks(),
+    getCachedRegistrationsAffiliations(),
+    getCachedAbout(),
+  ])
 
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
@@ -87,7 +92,7 @@ export default async function RootLayout({
         <MotionProvider>
         <CookieConsentProvider>
         <TrekLinksProvider links={trekLinks}>
-        <JsonLd data={[organizationJsonLd(settings), websiteJsonLd()]} />
+        <JsonLd data={[organizationJsonLd(settings, { registrations, team: about?.teamMembers }), websiteJsonLd()]} />
         {children}
         <FloatingContact />
         <ScrollToTop />

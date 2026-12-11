@@ -1281,6 +1281,26 @@ export async function getCachedPublicSettings(): Promise<AdminSiteSettings | nul
     return null
   }
 }
+/** Small public JSON reads for site-wide structured data, cached for 5 minutes; null if unavailable. */
+async function getCachedPublicJson<T>(path: string): Promise<T | null> {
+  try {
+    const internalToken = typeof window === 'undefined' ? process.env.INTERNAL_API_TOKEN : undefined
+    const response = await fetch(getApiUrl(path), {
+      headers: internalToken ? { 'x-internal-api-token': internalToken } : {},
+      next: { revalidate: 300 },
+    })
+    if (!response.ok) return null
+    return (await response.json()) as T
+  } catch {
+    return null
+  }
+}
+export function getCachedRegistrationsAffiliations() {
+  return getCachedPublicJson<PublicRegistrationDocument[]>('/api/settings/registrations-affiliations')
+}
+export function getCachedAbout() {
+  return getCachedPublicJson<AdminAbout>('/api/about')
+}
 export interface AdminLead {
   _id: string
   email: string
