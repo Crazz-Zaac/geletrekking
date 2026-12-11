@@ -31,11 +31,13 @@ import {
   createAdminTrek,
   deleteAdminTrek,
   getAdminTreks,
+  getBlogs,
   updateAdminTrek,
+  type UiBlogPost,
 } from '@/lib/api'
 import { getAdminToken } from '@/lib/admin-auth'
 
-type TabKey = 'basic' | 'details' | 'itinerary' | 'essentials' | 'includes' | 'packing' | 'faqs' | 'offers' | 'media'
+type TabKey = 'basic' | 'details' | 'itinerary' | 'essentials' | 'includes' | 'packing' | 'faqs' | 'related' | 'offers' | 'media'
 
 type ItineraryDay = {
   day: number
@@ -114,6 +116,7 @@ type TrekForm = {
   trip_essentials: TripEssentialForm[]
   itinerary: ItineraryDay[]
   faqs: FaqItem[]
+  related_posts: string[]
   has_offer: boolean
   offer_type: string
   offer_description: string
@@ -230,6 +233,7 @@ const initialForm: TrekForm = {
   trip_essentials: defaultTripEssentials(),
   itinerary: [emptyDay()],
   faqs: [emptyFaq()],
+  related_posts: [],
   has_offer: false,
   offer_type: '',
   offer_description: '',
@@ -305,6 +309,7 @@ function formToPayload(form: TrekForm): Partial<AdminTrek> {
       .filter((item) => item.title && item.summary && item.detail),
     itinerary: form.itinerary.filter((d) => d.title.trim()),
     faqs: form.faqs.filter((f) => f.question.trim() && f.answer.trim()),
+    related_posts: form.related_posts,
     has_offer: form.has_offer,
     offer_type: form.offer_type.trim() || undefined,
     offer_title: form.offer_type.trim() || undefined,
@@ -398,6 +403,7 @@ function trekToForm(item: AdminTrek): TrekForm {
       item.faqs && item.faqs.length > 0
         ? item.faqs.map((f) => ({ question: f.question, answer: f.answer }))
         : [emptyFaq()],
+    related_posts: item.related_posts || [],
     has_offer: item.has_offer || false,
     offer_type: item.offer_type || item.offer_title || '',
     offer_description: item.offer_description || '',
@@ -418,6 +424,67 @@ function trekToForm(item: AdminTrek): TrekForm {
 const linesToList = (value: string) => (value || '').split(/\r?\n/).map((line) => line.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, '')).filter((line) => line.trim() !== '')
 const listToLines = (items: string[]) => items.join('\n')
 
+type RelatedGuidesPickerProps = {
+  posts: UiBlogPost[]
+  value: string[]
+  onChange: (slugs: string[]) => void
+}
+
+/** Choose and order the blog posts shown under "Related guides" on the trek page. */
+function RelatedGuidesPicker({ posts, value, onChange }: RelatedGuidesPickerProps) {
+  const bySlug = new Map(posts.map((post) => [post.slug, post]))
+  const available = posts.filter((post) => !value.includes(post.slug))
+  const move = (index: number, step: number) => {
+    const next = [...value]
+    const [item] = next.splice(index, 1)
+    next.splice(index + step, 0, item)
+    onChange(next)
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">
+        Blog posts shown under “Related guides” on this trek page, in this order. If you choose fewer than three, the rest are
+        filled automatically with posts whose titles or tags mention this trek’s places or region.
+      </p>
+      {value.length > 0 ? (
+        <ol className="space-y-2">
+          {value.map((slug, index) => {
+            const post = bySlug.get(slug)
+            return (
+              <li key={slug} className="flex items-center gap-2 rounded-md border border-border p-3">
+                <span className="w-6 shrink-0 text-sm font-semibold text-primary">{index + 1}.</span>
+                <span className="min-w-0 flex-1 truncate text-sm">
+                  {post ? post.title : <span className="text-destructive">{slug} (not published; hidden on the site)</span>}
+                </span>
+                <Button type="button" variant="ghost" size="sm" disabled={index === 0} onClick={() => move(index, -1)} aria-label="Move up">↑</Button>
+                <Button type="button" variant="ghost" size="sm" disabled={index === value.length - 1} onClick={() => move(index, 1)} aria-label="Move down">↓</Button>
+                <Button type="button" variant="ghost" size="icon" onClick={() => onChange(value.filter((item) => item !== slug))} aria-label={`Remove ${post?.title || slug}`}>
+                  <X className="h-4 w-4" />
+                </Button>
+              </li>
+            )
+          })}
+        </ol>
+      ) : (
+        <p className="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">No posts chosen: up to three are picked automatically.</p>
+      )}
+      <Field label="Add a post">
+        <select
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+          value=""
+          onChange={(e) => e.target.value && onChange([...value, e.target.value])}
+        >
+          <option value="">Choose a published post…</option>
+          {available.map((post) => (
+            <option key={post.slug} value={post.slug}>{post.title}</option>
+          ))}
+        </select>
+      </Field>
+    </div>
+  )
+}
+
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'basic', label: 'Basic Info' },
   { key: 'details', label: 'Trek Details' },
@@ -427,6 +494,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'includes', label: 'Includes / Excludes' },
   { key: 'packing', label: 'Special Equipment' },
   { key: 'faqs', label: 'FAQs' },
+  { key: 'related', label: 'Related guides' },
   { key: 'offers', label: 'Offers' },
 ]
 
@@ -533,6 +601,12 @@ export default function AdminTreksPage() {
 
   useEffect(() => {
     void refresh()
+  }, [])
+
+  // Published posts, for the "Related guides" tab.
+  const [blogPosts, setBlogPosts] = useState<UiBlogPost[]>([])
+  useEffect(() => {
+    getBlogs().then(setBlogPosts).catch(() => setBlogPosts([]))
   }, [])
 
   const onEdit = (item: AdminTrek) => {
@@ -1186,6 +1260,15 @@ export default function AdminTreksPage() {
                   + Add FAQ
                 </Button>
               </div>
+            )}
+
+            {/* related guides tab */}
+            {activeTab === 'related' && (
+              <RelatedGuidesPicker
+                posts={blogPosts}
+                value={form.related_posts}
+                onChange={(related_posts) => setForm((p) => ({ ...p, related_posts }))}
+              />
             )}
 
             {/* offers tab */}

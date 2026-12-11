@@ -63,6 +63,10 @@ const teamMemberSchema = new mongoose.Schema(
     licenceNumber: { type: String, default: "", trim: true, maxlength: 60 },
     // year this person started guiding; years of experience are worked out from it
     guidingSince: { type: Number, default: null, min: 1950, max: 2100 },
+    // Shown on this person's author page: licences, certificates and awards, one per item.
+    credentials: { type: [{ type: String, trim: true, maxlength: 160 }], default: [] },
+    // Trek slugs this person has led, linked from their author page.
+    treksLed: { type: [{ type: String, trim: true }], default: [] },
     social: { type: teamSocialSchema, default: () => ({}) },
   },
   { _id: false }

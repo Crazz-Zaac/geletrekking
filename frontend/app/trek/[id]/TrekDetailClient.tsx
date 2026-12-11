@@ -6,8 +6,8 @@ import { ShareTrek } from '@/components/share-trek';
 import { getTrekPath } from '@/lib/trek-path';
 import { applyOfferToTier } from '@/lib/trek-offer'
 import { PackingListCta } from '@/components/packing-list-cta';
-import type { SiteReviews, TrustSummary } from '@/lib/api';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import type { SiteReviews, TrustSummary, UiBlogPost } from '@/lib/api';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { m } from 'framer-motion';
@@ -56,12 +56,15 @@ import {
   Activity,
   Users,
   Wifi,
+  BookOpen,
 } from 'lucide-react';
 
 interface TrekDetailClientProps {
   trek: Trek;
   trust?: TrustSummary | null;
   reviews?: SiteReviews | null;
+  /** Blog posts for the "Related guides" block (chosen in the trek editor or matched automatically). */
+  relatedGuides?: UiBlogPost[];
 }
 
 function getAltitudeLabel(maxAltitude: number) {
@@ -152,6 +155,30 @@ function getFormattedTextBlocks(value: string): FormattedTextBlock[] {
   return blocks
 }
 
+// [text](/path) or [text](https://…) in trek text becomes a link; anything else stays plain text.
+const INLINE_LINK = /\[([^\]\n]+)\]\((\/[^\s)]*|https?:\/\/[^\s)]+)\)/g
+
+function InlineText({ text }: { text: string }) {
+  const parts: ReactNode[] = []
+  let last = 0
+  for (const match of text.matchAll(INLINE_LINK)) {
+    const [whole, label, href] = match
+    const index = match.index ?? 0
+    if (index > last) parts.push(text.slice(last, index))
+    parts.push(
+      href.startsWith('/') ? (
+        <Link key={index} href={href} className="font-medium text-primary underline underline-offset-4 hover:text-primary/80">{label}</Link>
+      ) : (
+        <a key={index} href={href} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4 hover:text-primary/80">{label}</a>
+      )
+    )
+    last = index + whole.length
+  }
+  if (last === 0) return <>{text}</>
+  if (last < text.length) parts.push(text.slice(last))
+  return <>{parts}</>
+}
+
 function FormattedText({ value }: { value: string }) {
   const blocks = getFormattedTextBlocks(value)
 
@@ -161,14 +188,14 @@ function FormattedText({ value }: { value: string }) {
     <div className="space-y-3 text-muted-foreground">
       {blocks.map((block, blockIndex) => {
         if (block.type === "paragraph") {
-          return <p key={block.type + "-" + blockIndex}>{block.text}</p>
+          return <p key={block.type + "-" + blockIndex}><InlineText text={block.text} /></p>
         }
 
         const ListTag = block.type
         return (
           <ListTag key={block.type + "-" + blockIndex} className={block.type === "ol" ? "list-decimal space-y-1 pl-5" : "list-disc space-y-1 pl-5"}>
             {block.items.map((item, itemIndex) => (
-              <li key={item + "-" + itemIndex}>{item}</li>
+              <li key={item + "-" + itemIndex}><InlineText text={item} /></li>
             ))}
           </ListTag>
         )
@@ -181,6 +208,7 @@ export default function TrekDetailClient({
   trek,
   trust = null,
   reviews = null,
+  relatedGuides = [],
 }: TrekDetailClientProps) {
   const [downloadingItinerary, setDownloadingItinerary] = useState(false);
   const [expandedPricingTier, setExpandedPricingTier] = useState<string | null>(null);
@@ -619,7 +647,9 @@ export default function TrekDetailClient({
 
               <m.div id="trek-overview" variants={itemVariants} className="space-y-4 scroll-mt-36">
                 <SectionHeader title="About The Trek" icon={Info} />
-                <p className="text-base md:text-[17px] text-muted-foreground leading-relaxed">{trek.fullDescription}</p>
+                <div className="text-base md:text-[17px] leading-relaxed">
+                  <FormattedText value={trek.fullDescription} />
+                </div>
               </m.div>
 
               <m.div id="trek-itinerary" variants={itemVariants} className="space-y-5 scroll-mt-36">
@@ -795,6 +825,28 @@ export default function TrekDetailClient({
                   </Card>
                 )}
               </m.div>
+
+              {relatedGuides.length > 0 ? (
+                <m.div id="trek-related-guides" variants={itemVariants} className="space-y-4 scroll-mt-36">
+                  <SectionHeader title="Related guides" icon={BookOpen} />
+                  <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {relatedGuides.map((post) => (
+                      <li key={post.id}>
+                        <Link href={`/blog/${post.slug}`} className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary">
+                          <span className="relative block aspect-[16/9] overflow-hidden bg-muted">
+                            <Image src={post.image} alt="" fill sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 260px" quality={60} className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                          </span>
+                          <span className="flex flex-1 flex-col gap-2 p-4">
+                            <span className="font-semibold leading-snug text-foreground group-hover:text-primary">{post.title}</span>
+                            {post.excerpt ? <span className="line-clamp-2 text-sm text-muted-foreground">{post.excerpt}</span> : null}
+                            <span className="mt-auto pt-1 text-xs text-muted-foreground">{post.readTime} read</span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </m.div>
+              ) : null}
 
               {reviews?.available && reviews.reviews.length > 0 ? (
                 <m.div variants={itemVariants} className="space-y-4">

@@ -24,8 +24,11 @@ import {
   AdminAboutHighlight,
   AdminAboutTeamMember,
   getAdminAbout,
+  getTreks,
   updateAdminAbout,
 } from '@/lib/api'
+import type { Trek } from '@/lib/data'
+import { authorPath } from '@/lib/authors'
 import { TEAM_SOCIAL_FIELDS, isValidSocialUrl } from '@/lib/team-social-links'
 import { getAdminToken } from '@/lib/admin-auth'
 import {
@@ -209,6 +212,12 @@ export default function AdminAboutPage() {
 
   useEffect(() => {
     void refresh()
+  }, [])
+
+  // Live treks, for each team member's "Treks led" list on their author page.
+  const [treks, setTreks] = useState<Trek[]>([])
+  useEffect(() => {
+    getTreks().then(setTreks).catch(() => setTreks([]))
   }, [])
 
   useEffect(() => {
@@ -639,7 +648,18 @@ export default function AdminAboutPage() {
             <>
               <SheetHeader className="border-b border-border px-6 py-5">
                 <SheetTitle>{editingMember.name || 'New team member'}</SheetTitle>
-                <SheetDescription>Profile shown in the team section of the About page.</SheetDescription>
+                <SheetDescription>
+                  Profile shown in the team section of the About page
+                  {editingMember.name.trim() ? (
+                    <>
+                      {' '}and on the author page{' '}
+                      <a href={authorPath(editingMember.name)} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                        {authorPath(editingMember.name)}
+                      </a>
+                    </>
+                  ) : null}
+                  .
+                </SheetDescription>
               </SheetHeader>
               <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
                 <FieldGrid>
@@ -667,6 +687,37 @@ export default function AdminAboutPage() {
                     />
                   </Field>
                 </FieldGrid>
+                <Field label="Licences and awards" hint="One per line, e.g. “Recommended Trip Leader Award, 2016”. Shown on the author page.">
+                  <TextArea
+                    rows={3}
+                    value={(editingMember.credentials || []).join('\n')}
+                    onChange={(e) => updateTeamMember(editing.index, { credentials: e.target.value.split('\n') })}
+                  />
+                </Field>
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium text-foreground">Treks led <span className="font-normal text-muted-foreground">(shown on the author page)</span></legend>
+                  <div className="grid gap-1.5 sm:grid-cols-2">
+                    {treks.map((trek) => {
+                      const selected = (editingMember.treksLed || []).includes(trek.slug)
+                      return (
+                        <label key={trek.slug} className="flex items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            checked={selected}
+                            onChange={() =>
+                              updateTeamMember(editing.index, {
+                                treksLed: selected
+                                  ? (editingMember.treksLed || []).filter((slug) => slug !== trek.slug)
+                                  : [...(editingMember.treksLed || []), trek.slug],
+                              })
+                            }
+                          />
+                          {trek.title}
+                        </label>
+                      )
+                    })}
+                  </div>
+                </fieldset>
                 <fieldset className="space-y-3">
                   <legend className="text-sm font-medium text-foreground">Social profiles <span className="font-normal text-muted-foreground">(optional)</span></legend>
                   {TEAM_SOCIAL_FIELDS.map(({ key, label, placeholder }) => {

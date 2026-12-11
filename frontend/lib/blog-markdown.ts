@@ -5,6 +5,7 @@
  * Extensions on top of standard markdown:
  * - `![alt](url){width=600}` (optionally `height=400`): sized image
  * - `![alt](url "Caption")` on its own line: image with a visible caption
+ * - `![alt](<url>)`: an address with spaces or brackets, e.g. "WhatsApp Image (3).jpeg"
  * - `::youtube[Title](url)`: YouTube embed
  *
  * The output still goes through `marked` and then `sanitizeHtml`.
@@ -20,13 +21,16 @@ export function escapeHtml(value: string) {
 }
 
 const SIZE = String.raw`\{\s*(?:width|w)=(\d{1,4})(?:px)?(?:\s+(?:height|h)=(\d{1,4})(?:px)?)?\s*\}`
-const IMAGE = String.raw`!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)`
+// The address is either plain or wrapped in <…> (standard markdown for addresses with spaces or brackets).
+const IMAGE = String.raw`!\[([^\]]*)\]\((<[^<>\n]+>|[^)\s]+)(?:\s+"([^"]*)")?\)`
+
+const unwrap = (src: string) => (src.startsWith('<') && src.endsWith('>') ? src.slice(1, -1).trim().replace(/ /g, '%20') : src)
 
 function imageTag(alt: string, src: string, opts: { title?: string; width?: string; height?: string } = {}) {
   const width = opts.width ? Number(opts.width) : undefined
   const height = opts.height ? Number(opts.height) : undefined
   const attrs = [
-    `src="${escapeHtml(src)}"`,
+    `src="${escapeHtml(unwrap(src))}"`,
     `alt="${escapeHtml(alt)}"`,
     opts.title ? `title="${escapeHtml(opts.title)}"` : '',
     width ? `width="${width}"` : '',

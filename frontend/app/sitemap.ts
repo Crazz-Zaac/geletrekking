@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
-import { getActivities, getBlogs, getGuides, getTreks } from '@/lib/api'
+import { getActivities, getAdminAbout, getBlogs, getGuides, getTreks } from '@/lib/api'
+import { authorPath } from '@/lib/authors'
 import { SITE_URL } from '@/lib/seo'
 import { getTrekPath } from '@/lib/trek-path'
 
@@ -35,11 +36,12 @@ function route(path: string, updatedAt?: string) {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [treks, blogs, guidesData, activities] = await Promise.all([
+  const [treks, blogs, guidesData, activities, about] = await Promise.all([
     getTreks().catch(() => []),
     getBlogs().catch(() => []),
     getGuides().catch(() => ({ guides: [] })),
     getActivities().catch(() => []),
+    getAdminAbout().catch(() => null),
   ])
 
   return [
@@ -48,5 +50,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...blogs.map((post) => route(`/blog/${post.slug}`, post.updatedAt)),
     ...(guidesData.guides || []).map((guide) => route(`/guides/${guide.slug}`, guide.updatedAt)),
     ...activities.map((activity) => route(`/activities/${activity.slug}`, activity.updatedAt)),
+    ...(about?.teamMembers || []).map((member) => route(authorPath(member.name), about?.updatedAt)),
   ]
 }

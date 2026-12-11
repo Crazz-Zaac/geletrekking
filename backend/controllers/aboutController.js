@@ -43,6 +43,17 @@ exports.updateAboutPage = async (req, res) => {
       "associations",
     ];
 
+    // The admin edits licences as lines of text; drop the blank ones.
+    if (Array.isArray(data.teamMembers)) {
+      data.teamMembers = data.teamMembers.map((member) => ({
+        ...member,
+        credentials: Array.isArray(member?.credentials)
+          ? member.credentials.map((item) => String(item || "").trim()).filter(Boolean)
+          : [],
+        treksLed: Array.isArray(member?.treksLed) ? member.treksLed.filter((slug) => typeof slug === "string" && slug.trim()) : [],
+      }));
+    }
+
     allowedFields.forEach((field) => {
       if (data[field] !== undefined) {
         about[field] = data[field];
@@ -54,7 +65,11 @@ exports.updateAboutPage = async (req, res) => {
     }
 
     await about.save();
-    notifyIndexNow("/about");
+    // Team members' author pages (/authors/<name>) show this data too.
+    const authorPaths = (about.teamMembers || []).map(
+      (member) => `/authors/${String(member.name || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`
+    );
+    notifyIndexNow("/about", authorPaths.filter((path) => path !== "/authors/"));
 
     res.json(about);
   } catch (err) {
