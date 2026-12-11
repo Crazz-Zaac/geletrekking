@@ -61,7 +61,7 @@ function normalizeHashtags(input) {
 // Get all published blog posts (public)
 exports.getAllBlogs = async (req, res) => {
   try {
-    const posts = await BlogPost.find({ isPublished: true }).sort({ createdAt: -1 });
+    const posts = await BlogPost.find({ isPublished: true }).select(PUBLIC_FIELDS).sort({ createdAt: -1 });
     res.json(posts);
   } catch (err) {
     res.status(500).json({ message: "Server error" });
@@ -74,8 +74,8 @@ exports.getBlogBySlug = async (req, res) => {
     const { slug } = req.params;
     // An old address returns the post too; the site then redirects to post.slug.
     const post =
-      (await BlogPost.findOne({ slug, isPublished: true })) ||
-      (await BlogPost.findOne({ previousSlugs: slug, isPublished: true }));
+      (await BlogPost.findOne({ slug, isPublished: true }).select(PUBLIC_FIELDS)) ||
+      (await BlogPost.findOne({ previousSlugs: slug, isPublished: true }).select(PUBLIC_FIELDS));
     if (!post) return res.status(404).json({ message: "Post not found" });
     res.json(post);
   } catch (err) {
@@ -83,7 +83,9 @@ exports.getBlogBySlug = async (req, res) => {
   }
 };
 
-const counts = (post) => ({ views: post.views || 0, likes: post.likes || 0 });
+// View totals are admin-only (GET /api/blogs/admin); public responses carry likes only.
+const counts = (post) => ({ likes: post.likes || 0 });
+const PUBLIC_FIELDS = "-views";
 // Reader activity isn't an edit, so it must not change the post's "last updated" date.
 const countUpdate = { new: true, timestamps: false, projection: "views likes" };
 

@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import Link from 'next/link';
 import { tagHref } from '@/lib/blog-tags'
-import { ArrowRight, CalendarDays, ChevronLeft, Clock3, Eye, Heart, Link as LinkIcon, Mail, Tag, UserRound } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronLeft, Clock3, Heart, Link as LinkIcon, Mail, Tag, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import type { UiBlogPost } from '@/lib/api';
@@ -129,7 +129,7 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
   );
   const { externalMedia } = useCookieConsent();
   const renderedContent = useMemo(() => sanitizeHtml(wrapBlogTables(marked.parse(renderBlogMarkdown(withDefaultImageAlt(post.content || '', post.title || ''), externalMedia), { async: false }) as string)), [post.content, post.title, externalMedia]);
-  const { views, likes, liked, toggleLike } = useBlogEngagement(post);
+  const { likes, liked, toggleLike } = useBlogEngagement(post);
   const [shareUrl, setShareUrl] = useState('');
   const [showCopiedToast, setShowCopiedToast] = useState(false);
 
@@ -251,12 +251,6 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
                     Updated on <time dateTime={updatedOn}>{formatDisplayDate(updatedOn)}</time>
                   </span>
                 ) : null}
-                {views > 0 ? (
-                  <span className="inline-flex items-center gap-2">
-                    <Eye className="h-4 w-4" aria-hidden="true" />
-                    {compactCount(views)} {views === 1 ? 'view' : 'views'}
-                  </span>
-                ) : null}
               </m.div>
             </m.div>
           </div>
@@ -331,12 +325,6 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
                     <Clock3 className="h-4 w-4 text-primary" />
                     <span>{post.readTime} read</span>
                   </div>
-                  {views > 0 ? (
-                    <div className="flex items-center gap-3">
-                      <Eye className="h-4 w-4 text-primary" aria-hidden="true" />
-                      <span>{compactCount(views)} {views === 1 ? 'view' : 'views'}</span>
-                    </div>
-                  ) : null}
                 </div>
               </div>
 

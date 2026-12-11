@@ -16,7 +16,6 @@ export interface UiBlogPost {
   date: string
   readTime: string
   content: string
-  views: number
   likes: number
 }
 export interface AdminUser {
@@ -909,7 +908,6 @@ function mapBlog(post: BackendBlogPost): UiBlogPost {
     date: formatDate(post.createdAt),
     readTime: estimateReadTime(post.content || ''),
     content: post.content || '',
-    views: post.views || 0,
     likes: post.likes || 0,
   }
 }
@@ -940,7 +938,8 @@ export async function getBlogs(): Promise<UiBlogPost[]> {
     return []
   }
 }
-export type BlogCounts = { views: number; likes: number }
+/** Public engagement counts; view totals are admin-only. */
+export type BlogCounts = { likes: number }
 
 export function recordBlogView(slug: string): Promise<BlogCounts> {
   return fetchJson<BlogCounts>(`/api/blogs/${encodeURIComponent(slug)}/view`, { method: 'POST', body: '{}' })
