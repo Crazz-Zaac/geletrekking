@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   BedDouble,
   Car,
@@ -180,6 +180,23 @@ function DayRow({
 }) {
   const ModeIcon = row.distance?.mode ? MODE_ICONS[row.distance.mode] : null
   const panelId = `itinerary-day-${row.day}-panel`
+  const panelRef = useRef<HTMLDivElement>(null)
+  const latestToggle = useRef(onToggle)
+  latestToggle.current = onToggle
+
+  // React writes a plain `hidden`; "until-found" lets find-in-page (Ctrl+F) search and open collapsed days.
+  useEffect(() => {
+    if (!open) panelRef.current?.setAttribute('hidden', 'until-found')
+  }, [open])
+
+  // A find-in-page match reveals the day; keep the button state in step.
+  useEffect(() => {
+    const panel = panelRef.current
+    if (!panel) return
+    const reveal = () => latestToggle.current()
+    panel.addEventListener('beforematch', reveal)
+    return () => panel.removeEventListener('beforematch', reveal)
+  }, [])
   return (
     <li id={`itinerary-day-${row.day}`} className="scroll-mt-36">
       <h3>
@@ -225,8 +242,8 @@ function DayRow({
         </button>
       </h3>
 
-      {open ? (
-        <div id={panelId} className="px-3 pb-5 md:pl-[4.75rem] md:pr-10">
+      {/* Always in the HTML, so search engines read every day; collapsed days are only hidden visually. */}
+      <div ref={panelRef} id={panelId} hidden={!open} className="px-3 pb-5 md:pl-[4.75rem] md:pr-10">
           {row.facts.length > 0 ? (
             <dl className="mb-4 grid gap-x-6 gap-y-3 rounded-xl bg-muted/50 p-4 sm:grid-cols-2">
               {row.facts.map((fact) => {
@@ -244,8 +261,7 @@ function DayRow({
             </dl>
           ) : null}
           {row.body ? <div className="text-[15px] leading-relaxed">{renderText(row.body)}</div> : null}
-        </div>
-      ) : null}
+      </div>
     </li>
   )
 }
