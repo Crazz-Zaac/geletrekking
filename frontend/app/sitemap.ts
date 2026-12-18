@@ -19,6 +19,7 @@ const staticRoutes = [
   '/safety',
   '/packing-list',
   '/company/registrations-affiliations',
+  '/impressum',
   '/privacy-policy',
   '/terms-and-conditions',
   '/liability-waiver',

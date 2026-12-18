@@ -21,6 +21,7 @@ const footerLinks = {
   ],
   company: [
     { label: 'Registrations & Affiliations', href: '/company/registrations-affiliations' },
+    { label: 'Impressum', href: '/impressum' },
   ],
   usefulLinks: [
     { label: 'Visa Office Nepal', href: 'https://nepaliport.immigration.gov.np/', external: true },
