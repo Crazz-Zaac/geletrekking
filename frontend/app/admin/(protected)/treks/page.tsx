@@ -22,6 +22,8 @@ import {
   useUnsavedChangesWarning,
 } from '@/components/admin/form-kit'
 import { ItineraryEditor } from '@/components/admin/itinerary-editor'
+import { MarkdownEditor } from '@/components/admin/markdown-editor'
+import { renderTrekDescription } from '@/lib/trek-markdown'
 import { DepartureDatesEditor } from '@/components/admin/departure-dates-editor'
 import { OfferEditor } from '@/components/admin/offer-editor'
 import { offerProblem, offerStatus } from '@/lib/trek-offer'
@@ -870,7 +872,18 @@ export default function AdminTreksPage() {
                     onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value }))}
                   />
                 ))}
-                {field('Description', textarea('Write a full description of the trek', form.description, (v) => setForm((p) => ({ ...p, description: v })), 5))}
+                {field(
+                  'Description',
+                  <MarkdownEditor
+                    value={form.description}
+                    onChange={(v) => setForm((p) => ({ ...p, description: v }))}
+                    rows={12}
+                    placeholder="Write a full description of the trek"
+                    renderPreview={renderTrekDescription}
+                    previewClassName="markdown-content trek-description"
+                  />,
+                  'Shown as "About the trek". Each line is a paragraph. Use the toolbar for subheadings, bold, bullet lists and links, e.g. [EBC trek guide](/blog/everest-base-camp-trek-guide).'
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {field('Region', (
                     <Input

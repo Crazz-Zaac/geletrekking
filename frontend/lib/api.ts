@@ -3,6 +3,7 @@ import { cleanTags } from '@/lib/blog-tags'
 import { getTrekPath } from '@/lib/trek-path'
 import type { Trek } from '@/lib/data'
 import { parseAltitude } from '@/lib/trek-itinerary'
+import { stripMarkdown } from '@/lib/seo'
 export interface UiBlogPost {
   id: string
   updatedAt?: string
@@ -770,7 +771,9 @@ function normalizeListItems(items?: string[]) {
 function mapTrek(trek: BackendTrek): Trek {
   const title = trek.name || 'Untitled Trek'
   const fullDescription = (trek.description || trek.overview || 'Explore this amazing Himalayan trek.').trim()
-  const shortDescription = fullDescription.split('.')[0] + '.'
+  // First sentence of the plain text (the description is markdown), for trek cards.
+  const plainDescription = stripMarkdown(fullDescription)
+  const shortDescription = plainDescription.match(/^.+?[.!?](?=\s|$)/)?.[0] || plainDescription
   const knownRegions: Trek['region'][] = ['Everest', 'Annapurna', 'Langtang', 'Mustang', 'Manaslu', 'Other']
   const regionFromDb = trek.region as Trek['region']
   const region: Trek['region'] = knownRegions.includes(regionFromDb)
