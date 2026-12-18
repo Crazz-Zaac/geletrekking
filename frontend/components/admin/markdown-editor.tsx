@@ -46,6 +46,8 @@ type MarkdownEditorProps = {
   extended?: boolean
   /** Alt text for inserted images when the Alt field is left blank (e.g. the post title). */
   defaultAlt?: string
+  /** Turns the text into the HTML the public page shows, so Preview matches it (e.g. trek descriptions). */
+  renderPreview?: (value: string) => string
   'aria-describedby'?: string
   'aria-invalid'?: boolean
 }
@@ -65,7 +67,7 @@ export function safeMediaUrl(url: string) {
   return /[()[\]]/.test(clean) ? `<${clean}>` : clean
 }
 
-export function MarkdownEditor({ value, onChange, id, rows = 8, placeholder, previewClassName, extended = false, defaultAlt, ...aria }: MarkdownEditorProps) {
+export function MarkdownEditor({ value, onChange, id, rows = 8, placeholder, previewClassName, extended = false, defaultAlt, renderPreview, ...aria }: MarkdownEditorProps) {
   const autoId = useId()
   const textareaId = id || autoId
   const ref = useRef<HTMLTextAreaElement>(null)
@@ -78,11 +80,12 @@ export function MarkdownEditor({ value, onChange, id, rows = 8, placeholder, pre
   const previewHtml = useMemo(
     () => {
       if (mode !== 'preview') return ''
+      if (renderPreview) return renderPreview(value || '')
       // Extended (blog) content uses the same image/caption/video syntax as the live post.
       const source = extended ? renderBlogMarkdown(withDefaultImageAlt(value || '', defaultAlt || ''), true) : value || ''
       return sanitizeHtml(marked.parse(source, { async: false }) as string)
     },
-    [mode, value, extended, defaultAlt]
+    [mode, value, extended, defaultAlt, renderPreview]
   )
 
   const apply = (tool: Tool) => {

@@ -22,6 +22,7 @@ import { BookingForm, FAQAccordion, type BookingFormPrefill } from '@/components
 import type { Trek } from '@/lib/data';
 import { TrekAvailabilityCalendar } from '@/components/trek-availability-calendar';
 import { TrekItinerary } from '@/components/trek-itinerary';
+import { renderTrekDescription } from '@/lib/trek-markdown';
 import { getTrekFAQBySlug } from '@/lib/faq-data';
 import {
   BedDouble,
@@ -210,6 +211,7 @@ export default function TrekDetailClient({
   reviews = null,
   relatedGuides = [],
 }: TrekDetailClientProps) {
+  const descriptionHtml = useMemo(() => renderTrekDescription(trek.fullDescription), [trek.fullDescription]);
   const [downloadingItinerary, setDownloadingItinerary] = useState(false);
   const [expandedPricingTier, setExpandedPricingTier] = useState<string | null>(null);
   const [inquiryPrefill, setInquiryPrefill] = useState<BookingFormPrefill | null>(null);
@@ -647,9 +649,11 @@ export default function TrekDetailClient({
 
               <m.div id="trek-overview" variants={itemVariants} className="space-y-4 scroll-mt-36">
                 <SectionHeader title="About The Trek" icon={Info} />
-                <div className="text-base md:text-[17px] leading-relaxed">
-                  <FormattedText value={trek.fullDescription} />
-                </div>
+                {/* Markdown (subheadings, lists, links); rendered on the server so search engines get the full text. */}
+                <div
+                  className="markdown-content trek-description"
+                  dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+                />
               </m.div>
 
               <m.div id="trek-itinerary" variants={itemVariants} className="space-y-5 scroll-mt-36">
