@@ -5,6 +5,9 @@ const BookingFormTemplate = require("../models/BookingFormTemplate");
 const { logAudit } = require("../utils/auditLogger");
 const sendEmail = require("../utils/sendEmail");
 const { sendGuestConfirmation } = require("../utils/guestConfirmation");
+const TrekPackage = require("../models/TrekPackage");
+const { BOOKING_STATUSES } = require("../models/BookingSubmission");
+const { cleanPhone } = require("../utils/phone");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DEFAULT_LINK_TTL_DAYS = 14;
@@ -143,12 +146,37 @@ const linkSummary = (link) => ({
   updatedAt: link.updatedAt,
 });
 
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Bookings saved before statuses existed: a trek that has ended is completed,
+ * anything else still waits for a reply.
+ */
+const statusOf = (submission) => {
+  if (submission.status) return submission.status;
+  const end = String(submission.trekEndDate || "");
+  return /^\d{4}-\d{2}-\d{2}$/.test(end) && end < todayIso() ? "completed" : "new";
+};
+
+const plain = (value) => (value && typeof value.toObject === "function" ? value.toObject() : value || {});
+
 const listSummary = (submission) => ({
   _id: submission._id,
   firstName: submission.firstName,
   lastName: submission.lastName,
   email: submission.email,
-  mobileWhatsapp: submission.mobileWhatsapp,
+  mobileWhatsapp: cleanPhone(submission.mobileWhatsapp),
+  status: statusOf(submission),
+  statusChangedAt: submission.statusChangedAt || null,
+  trip: (({ packageName = "", packagePriceUsd = null, people = null, depositPercent = null }) => ({ packageName, packagePriceUsd, people, depositPercent }))(plain(submission.trip)),
+  departure: {
+    trek: submission.departure?.trek || null,
+    startDate: submission.departure?.startDate || "",
+  },
+  siteReviewRequests: {
+    tripadvisor: { sentAt: submission.siteReviewRequests?.tripadvisor?.sentAt || null, error: submission.siteReviewRequests?.tripadvisor?.error || "" },
+    trustpilot: { sentAt: submission.siteReviewRequests?.trustpilot?.sentAt || null, error: submission.siteReviewRequests?.trustpilot?.error || "" },
+  },
   trekPackage: submission.trekPackage,
   formLink: submission.formLink,
   trekStartDate: submission.trekStartDate,
@@ -322,7 +350,8 @@ exports.submitBooking = async (req, res) => {
     const firstName = normalizeText(formData.firstName);
     const lastName = normalizeText(formData.lastName);
     const email = normalizeText(formData.email).toLowerCase();
-    const mobileWhatsapp = normalizeText(formData.mobileWhatsapp);
+    const mobileWhatsapp = cleanPhone(formData.mobileWhatsapp);
+    if (formData.mobileWhatsapp) formData.mobileWhatsapp = mobileWhatsapp;
     const trekPackage = normalizeText(formData.trekPackage || link.trekPackage);
     const trekStartDate = normalizeText(formData.trekStartDate);
     const trekEndDate = normalizeText(formData.trekEndDate);
@@ -351,6 +380,7 @@ exports.submitBooking = async (req, res) => {
       mobileWhatsapp,
       trekPackage,
       formLink: link._id,
+      status: "new",
       trekStartDate,
       trekEndDate,
       formData,
@@ -456,7 +486,8 @@ exports.submitPreBooking = async (req, res) => {
     const firstName = nameParts[0] || fullName;
     const lastName = nameParts.length > 1 ? nameParts.slice(1).join(" ") : "Pre-booking";
     const email = normalizeText(formData.email).toLowerCase();
-    const mobileWhatsapp = normalizeText(formData.phoneNumber);
+    const mobileWhatsapp = cleanPhone(formData.phoneNumber);
+    if (formData.phoneNumber) formData.phoneNumber = mobileWhatsapp;
     const trekPackage = normalizeText(formData.nameOfTrekRoute);
     const trekStartDate = normalizeText(formData.trekStartDate);
     const trekEndDate = normalizeText(formData.trekEndDate);
@@ -484,6 +515,7 @@ exports.submitPreBooking = async (req, res) => {
       email,
       mobileWhatsapp,
       trekPackage,
+      status: "new",
       trekStartDate,
       trekEndDate,
       formData: {
@@ -572,6 +604,121 @@ exports.deleteBookingSubmission = async (req, res) => {
     if (!submission) return res.status(404).json({ message: "Booking submission not found" });
     await BookingFormLink.updateOne({ submission: submission._id }, { $unset: { submission: "", submittedAt: "" }, isActive: false });
     res.json({ message: "Booking submission deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const auditBooking = (req, action, submission, meta = {}) =>
+  logAudit({ actor: req.user._id, actorEmail: req.user.email, action, outcome: "success", ip: req.ip, targetType: "booking", targetLabel: `${submission.firstName} ${submission.lastName}`.trim(), meta: { bookingId: String(submission._id), ...meta } });
+
+exports.updateBookingStatus = async (req, res) => {
+  try {
+    const { status } = req.body || {};
+    if (!BOOKING_STATUSES.includes(status)) return res.status(400).json({ message: "Unknown status." });
+    const submission = await BookingSubmission.findById(req.params.id).select("-pdf.data");
+    if (!submission) return res.status(404).json({ message: "Booking submission not found" });
+    const previous = statusOf(submission);
+    submission.status = status;
+    if (previous !== status) submission.statusChangedAt = new Date();
+    // Moving a booking on means someone has read it.
+    if (status !== "new") submission.isRead = true;
+    await submission.save();
+    await auditBooking(req, "booking.status", submission, { from: previous, to: status });
+    res.json(listSummary(submission));
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+const numberOrNull = (value, { min, max, integer = false }) => {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < min || parsed > max) return undefined;
+  return integer ? Math.round(parsed) : parsed;
+};
+
+/** Package, people, deposit % and departure, as agreed with the guest. */
+exports.updateBookingTrip = async (req, res) => {
+  try {
+    const body = req.body || {};
+    const trip = body.trip || {};
+    const packagePriceUsd = numberOrNull(trip.packagePriceUsd, { min: 0, max: 1000000 });
+    const people = numberOrNull(trip.people, { min: 1, max: 50, integer: true });
+    const depositPercent = numberOrNull(trip.depositPercent, { min: 0, max: 100 });
+    if ([packagePriceUsd, people, depositPercent].includes(undefined)) {
+      return res.status(400).json({ message: "Check the price, people (1 to 50) and deposit (0 to 100%)." });
+    }
+    const departure = body.departure || {};
+    const startDate = String(departure.startDate || "").trim();
+    if (startDate && !ISO_DATE.test(startDate)) return res.status(400).json({ message: "Pick a departure date." });
+    let trek = null;
+    if (departure.trek) {
+      trek = await TrekPackage.findById(departure.trek).select("_id").lean().catch(() => null);
+      if (!trek) return res.status(400).json({ message: "That trek no longer exists." });
+    }
+
+    const submission = await BookingSubmission.findById(req.params.id).select("-pdf.data");
+    if (!submission) return res.status(404).json({ message: "Booking submission not found" });
+    submission.trip = {
+      packageName: String(trip.packageName || "").trim().slice(0, 80),
+      packagePriceUsd,
+      people,
+      depositPercent,
+    };
+    submission.departure = { trek: trek ? trek._id : null, startDate: trek ? startDate : "" };
+    await submission.save();
+    await auditBooking(req, "booking.trip", submission);
+    res.json(listSummary(submission));
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+const nameKey = (value) => String(value || "").toLowerCase().replace(/\(.*?\)/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * The departure (trek id + start date) each booking belongs to: the one an
+ * admin picked, or else the trek whose name matches on the same start date.
+ */
+const departureOf = (submission, treks) => {
+  if (submission.departure?.trek && submission.departure?.startDate) {
+    return { trek: String(submission.departure.trek), startDate: submission.departure.startDate };
+  }
+  const start = String(submission.trekStartDate || "");
+  if (!ISO_DATE.test(start)) return null;
+  const wanted = nameKey(submission.trekPackage);
+  if (!wanted) return null;
+  const match = treks.find((trek) => {
+    const name = nameKey(trek.name);
+    return name && (name === wanted || wanted.includes(name) || name.includes(wanted)) &&
+      (trek.availability || []).some((range) => range.start_date && new Date(range.start_date).toISOString().slice(0, 10) === start);
+  });
+  return match ? { trek: String(match._id), startDate: start } : null;
+};
+
+// Bookings that hold a place on a departure.
+const HOLDS_A_PLACE = new Set(["deposit_paid", "confirmed", "completed"]);
+
+/** People booked per departure, keyed "trekId:YYYY-MM-DD". */
+exports.getDepartureBookings = async (req, res) => {
+  try {
+    const [submissions, treks] = await Promise.all([
+      BookingSubmission.find().select("firstName lastName trekPackage trekStartDate trekEndDate status departure trip").lean(),
+      TrekPackage.find().select("name availability").lean(),
+    ]);
+    const counts = {};
+    const bookings = {};
+    for (const submission of submissions) {
+      const departure = departureOf(submission, treks);
+      if (!departure) continue;
+      const key = `${departure.trek}:${departure.startDate}`;
+      bookings[String(submission._id)] = departure;
+      if (!HOLDS_A_PLACE.has(statusOf(submission))) continue;
+      counts[key] = (counts[key] || 0) + (submission.trip?.people || 1);
+    }
+    res.json({ counts, bookings });
   } catch (err) {
     res.status(500).json({ message: "Server error" });
   }

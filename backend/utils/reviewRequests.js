@@ -15,6 +15,13 @@ const ReviewEmailTemplate = require('../models/ReviewEmailTemplate');
 const sendEmail = require('./sendEmail');
 
 const WRITE_REVIEW_URL = process.env.GOOGLE_WRITE_REVIEW_URL || 'https://search.google.com/local/writereview?placeid=ChIJR_d6frYf6zkR0HAm4EnYRkI';
+// The other review sites, sent by hand from the booking ("After the trek").
+// The same links as the website footer.
+const REVIEW_SITES = {
+  google: { name: 'Google', url: WRITE_REVIEW_URL },
+  tripadvisor: { name: 'Tripadvisor', url: process.env.TRIPADVISOR_WRITE_REVIEW_URL || 'https://www.tripadvisor.com/UserReviewEdit-d34870816' },
+  trustpilot: { name: 'Trustpilot', url: process.env.TRUSTPILOT_WRITE_REVIEW_URL || 'https://www.trustpilot.com/evaluate/geletrekking.com' },
+};
 const MIN_DAYS_AFTER = 2;
 const MAX_DAYS_AFTER = 14;
 // Review requests always come from (and replies go to) the company inbox.
@@ -39,7 +46,7 @@ const STANDARD_EMAIL = {
     '',
     "Thank you for trekking {trek} with Gele Trekking. We hope you're home safe with wonderful memories of the mountains.",
     '',
-    'Could you spare a minute to share your experience on Google? Your review helps other trekkers choose with confidence, and it means a lot to our small team.',
+    'Could you spare a minute to share your experience on {site}? Your review helps other trekkers choose with confidence, and it means a lot to our small team.',
     '',
     'Leave a review: {reviewLink}',
     '',
@@ -53,22 +60,28 @@ const STANDARD_EMAIL = {
   ].join('\n'),
 };
 
-const PLACEHOLDERS = ['name', 'trek', 'reviewLink'];
+const PLACEHOLDERS = ['name', 'trek', 'reviewLink', 'site'];
 
-const fillPlaceholders = (template, booking) => {
+const fillPlaceholders = (template, booking, siteKey = 'google') => {
+  const site = REVIEW_SITES[siteKey] || REVIEW_SITES.google;
   const trek = String(booking.trekPackage || '').trim();
   const values = new Map([
     ['name', String(booking.firstName || '').trim() || 'there'],
     ['trek', trek ? `the ${trek}` : ''],
-    ['reviewlink', WRITE_REVIEW_URL],
+    ['reviewlink', site.url],
+    ['site', site.name],
   ]);
-  const filled = template.replace(/\{(\w+)\}/g, (match, key) => values.get(key.toLowerCase()) ?? match);
+  let filled = template.replace(/\{(\w+)\}/g, (match, key) => values.get(key.toLowerCase()) ?? match);
+  // Wording saved before {site} existed names Google, and may hold the Google link itself.
+  if (siteKey !== 'google') {
+    filled = filled.split(WRITE_REVIEW_URL).join(site.url).replace(/\bGoogle\b/g, site.name);
+  }
   return trek ? filled : filled.replace(/[ \t]{2,}/g, ' ');
 };
 
-const buildReviewRequestEmail = (booking, template = STANDARD_EMAIL) => ({
-  subject: fillPlaceholders(template.subject, booking),
-  text: fillPlaceholders(template.text, booking),
+const buildReviewRequestEmail = (booking, template = STANDARD_EMAIL, siteKey = 'google') => ({
+  subject: fillPlaceholders(template.subject, booking, siteKey),
+  text: fillPlaceholders(template.text, booking, siteKey),
 });
 
 /** The standard wording now in force, with its placeholders still in it. */
@@ -78,8 +91,10 @@ const getReviewEmailTemplate = async () => {
 };
 
 /** The email this booking will actually receive: its own edit if there is one, otherwise the standard wording. */
-const getReviewRequestEmail = async (booking) => {
-  const standard = buildReviewRequestEmail(booking, await getReviewEmailTemplate());
+const getReviewRequestEmail = async (booking, siteKey = 'google') => {
+  const standard = buildReviewRequestEmail(booking, await getReviewEmailTemplate(), siteKey);
+  // A booking's own edit is written for Google; the other sites get the standard wording.
+  if (siteKey !== 'google') return standard;
   return {
     subject: String(booking.reviewRequestSubject || '').trim() || standard.subject,
     text: String(booking.reviewRequestText || '').trim() || standard.text,
@@ -131,6 +146,27 @@ const sendReviewRequest = async (booking) => {
   }
 };
 
+/** Send the Tripadvisor or Trustpilot request for one booking now (only ever by hand). */
+const sendSiteReviewRequest = async (booking, siteKey) => {
+  if (!['tripadvisor', 'trustpilot'].includes(siteKey)) throw new Error('Unknown review site');
+  const record = (fields) => {
+    booking.set(`siteReviewRequests.${siteKey}`, { ...(booking.siteReviewRequests?.[siteKey]?.toObject?.() || {}), ...fields });
+    return booking.save();
+  };
+  if (!EMAIL_RE.test(String(booking.email || '').trim())) {
+    await record({ error: 'Invalid email address' });
+    throw new Error('Invalid email address');
+  }
+  try {
+    const { subject, text } = await getReviewRequestEmail(booking, siteKey);
+    await sendEmail(booking.email.trim(), subject, text, { from: REVIEW_FROM, replyTo: REVIEW_REPLY_TO });
+    await record({ sentAt: new Date(), error: '' });
+  } catch (error) {
+    await record({ error: String(error.message || error).slice(0, 300) });
+    throw error;
+  }
+};
+
 const findDueBookings = () =>
   BookingSubmission.find({
     reviewRequestStatus: 'pending',
@@ -169,6 +205,8 @@ module.exports = {
   cleanReviewEmailTemplate,
   WRITE_REVIEW_URL,
   sendReviewRequest,
+  sendSiteReviewRequest,
+  REVIEW_SITES,
   runReviewRequests,
   startReviewRequestJob,
   isReviewRequestsEnabled: isEnabled,

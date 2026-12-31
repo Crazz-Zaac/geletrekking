@@ -108,6 +108,13 @@ const trekPackageSchema = new mongoose.Schema(
     // the months or seasons when this trek is recommended
     best_season: { type: String },
 
+    // the best months as numbers 1 to 12, picked in the admin; best_season and
+    // season_tag are written from them there
+    best_months: {
+      type: [{ type: Number, min: 1, max: 12 }],
+      default: undefined,
+    },
+
     // base price kept for sorting and backwards compatibility
     price_gbp: { type: Number, default: 0 },
     price_usd: { type: Number, default: 0 },
@@ -133,6 +140,8 @@ const trekPackageSchema = new mongoose.Schema(
     max_altitude_meters: { type: Number },
     // where that highest point is, e.g. "Kala Patthar", so it isn't confused with the camp's altitude
     max_altitude_place: { type: String, trim: true, maxlength: 60, default: "" },
+    // About 100 characters for trek cards ("15 days to the foot of Everest, highest point 5,545 m").
+    short_summary: { type: String, trim: true, maxlength: 160, default: "" },
 
     // total distance covered in kilometers
     trip_length_km: { type: Number },
@@ -140,8 +149,6 @@ const trekPackageSchema = new mongoose.Schema(
     // number of acclimatization/rest days recommended
     acclimatization_days: { type: Number },
 
-    // About 100 characters for trek cards ("15 days to the foot of Everest, highest point 5,545 m").
-    short_summary: { type: String, trim: true, maxlength: 160, default: "" },
     // typical hours of activity per day, e.g. "5-7 hrs"
     daily_activity_hours: { type: String },
 

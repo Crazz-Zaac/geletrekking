@@ -3,7 +3,7 @@ const mongoose = require('mongoose')
 const adminInviteSchema = new mongoose.Schema(
   {
     email: { type: String, required: true, lowercase: true, trim: true },
-    role: { type: String, enum: ['editor'], default: 'editor' },
+    role: { type: String, enum: ['editor', 'admin'], default: 'editor' },
     tokenHash: { type: String, required: true, index: true },
     expiresAt: { type: Date, required: true },
     usedAt: { type: Date, default: null },

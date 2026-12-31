@@ -52,7 +52,7 @@ export function AdminPageHeader({
   return (
     <div className={cn('flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+        <h1 className="text-2xl font-normal leading-8 text-foreground">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -254,7 +254,7 @@ export function TextArea({ className, rows = 4, ...props }: React.ComponentProps
   return (
     <textarea
       rows={rows}
-      className={cn(controlBase, 'field-sizing-content min-h-24 max-h-[32rem] py-2.5 leading-relaxed', className)}
+      className={cn(controlBase, 'field-sizing-content min-h-24 py-2.5 leading-relaxed', className)}
       {...props}
     />
   )
@@ -570,7 +570,7 @@ export function ImageListField({
 export function SectionNav({ sections }: { sections: Array<{ id: string; label: string; invalid?: boolean }> }) {
   return (
     <nav aria-label="On this page" className="hidden xl:block">
-      <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">On this page</p>
+      <p className="mb-2 px-2 text-xs font-semibold text-muted-foreground">On this page</p>
       <ul className="space-y-0.5">
         {sections.map((section) => (
           <li key={section.id}>

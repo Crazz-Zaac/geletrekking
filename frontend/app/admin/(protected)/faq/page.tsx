@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDateTime } from '@/lib/admin-format'
 import { useEffect, useState } from 'react'
 import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, HelpCircle, Plus, Sparkles, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -282,7 +283,7 @@ export default function AdminFaqPage() {
             onSave={onSave}
             onDiscard={dirty ? onDiscard : undefined}
             saveLabel="Save FAQ"
-            status={!dirty && !saving && form.updatedAt ? `Last saved ${new Date(form.updatedAt).toLocaleString()}` : undefined}
+            status={!dirty && !saving && form.updatedAt ? `Last saved ${formatDateTime(form.updatedAt)}` : undefined}
           />
         </>
       )}

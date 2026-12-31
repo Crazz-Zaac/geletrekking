@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/admin-format'
 import {
   defaultBookingFormConfig,
   normalizeBookingFormConfig,
@@ -57,10 +58,7 @@ export function whatsappDigits(phone?: string) {
 }
 
 export function formatBookingDate(date?: string | null) {
-  if (!date) return ''
-  const parsed = new Date(/^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00Z` : date)
-  if (Number.isNaN(parsed.getTime())) return date
-  return parsed.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  return formatDate(date)
 }
 
 export type LinkState = 'active' | 'submitted' | 'expired' | 'off'

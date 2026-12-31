@@ -3,9 +3,9 @@ const { X509Certificate } = require("crypto");
 const { getRiskStoreHealth } = require("../config/riskStore");
 
 const SSL_CERT_PATH = process.env.SSL_CERT_PATH || "/etc/nginx/certs/fullchain.pem";
-// Renewal runs automatically at 30 days left; warn only if it has been
-// failing for a while.
-const SSL_WARNING_DAYS = Number(process.env.SSL_WARNING_DAYS || 21);
+// The origin certificate is a long-lived Cloudflare Origin CA certificate, so
+// the dashboard shows its end date and warns only in the last 30 days.
+const SSL_WARNING_DAYS = Number(process.env.SSL_WARNING_DAYS || 30);
 
 exports.getRiskHealth = async (req, res) => {
   try {
@@ -31,7 +31,7 @@ exports.getSslHealth = async (req, res) => {
     const validFrom = new Date(certificate.validFrom);
     const validTo = new Date(certificate.validTo);
     const msRemaining = validTo.getTime() - now.getTime();
-    const daysRemaining = Number((msRemaining / (1000 * 60 * 60 * 24)).toFixed(1));
+    const daysRemaining = Math.floor(msRemaining / (1000 * 60 * 60 * 24));
     const validNow = now >= validFrom && now <= validTo;
 
     let status = "valid";

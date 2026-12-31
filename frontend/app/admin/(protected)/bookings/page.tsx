@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ArrowLeft } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { AdminPageHeader, StatusToasts, useUnsavedChangesWarning } from '@/components/admin/form-kit'
 import { useConfirm } from '@/components/admin/use-confirm'
 import { FormFieldsTab } from '@/components/admin/bookings/form-fields-tab'
@@ -15,28 +16,33 @@ import {
   downloadAdminBookingPdf,
   getAdminBookingFormLinks,
   getAdminBookingSubmissions,
+  getAdminTreks,
   getBookingFormTemplate,
-  getTreks,
   markAdminBookingRead,
   markAdminBookingUnread,
   resetBookingFormTemplate,
   saveBookingFormTemplate,
   type AdminBookingFormLink,
   type AdminBookingSubmission,
+  type AdminTrek,
 } from '@/lib/api'
+import type { BookingFilter } from '@/lib/booking-status'
 import { defaultBookingFormConfig, normalizeBookingFormConfig, type BookingFormConfig } from '@/lib/booking-form-config'
 import { linkState } from '@/lib/booking-submission-view'
 import { getAdminToken } from '@/lib/admin-auth'
 
 const standardConfig = () => normalizeBookingFormConfig(defaultBookingFormConfig)
-const tabLabel = 'px-1 text-xs sm:px-3 sm:text-sm'
+type View = 'bookings' | 'links' | 'fields'
+const FILTERS: BookingFilter[] = ['all', 'new', 'deposit', 'confirmed']
 const messageFrom = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback)
 
 export default function AdminBookingsPage() {
-  const [tab, setTab] = useState('submissions')
+  const [view, setView] = useState<View>('bookings')
   const [items, setItems] = useState<AdminBookingSubmission[]>([])
   const [links, setLinks] = useState<AdminBookingFormLink[]>([])
-  const [trekNames, setTrekNames] = useState<string[]>([])
+  const [treks, setTreks] = useState<AdminTrek[]>([])
+  const [initialFilter, setInitialFilter] = useState<BookingFilter>('all')
+  const [initialId, setInitialId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -70,7 +76,7 @@ export default function AdminBookingsPage() {
 
   useEffect(() => {
     void refresh()
-    void getTreks().then((treks) => setTrekNames(treks.map((trek) => trek.title)))
+    if (token) void getAdminTreks(token).then(setTreks).catch(() => setTreks([]))
     if (token) {
       void getBookingFormTemplate(token)
         .then((template) => {
@@ -82,12 +88,16 @@ export default function AdminBookingsPage() {
         })
         .catch((err) => setError(messageFrom(err, "The saved form fields couldn't be loaded.")))
     }
-    if (window.location.hash === '#links') setTab('links')
+    if (window.location.hash === '#links') setView('links')
+    const params = new URLSearchParams(window.location.search)
+    const filter = params.get('filter') as BookingFilter | null
+    if (filter && FILTERS.includes(filter)) setInitialFilter(filter)
+    if (params.get('id')) setInitialId(params.get('id'))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const unreadCount = items.filter((item) => !item.isRead).length
   const activeLinkCount = links.filter((link) => linkState(link) === 'active').length
+  const trekNames = treks.filter((trek) => trek.is_active !== false).map((trek) => trek.name)
 
   const fieldsDirty = JSON.stringify(formConfig) !== JSON.stringify(savedConfig)
   useUnsavedChangesWarning(fieldsDirty)
@@ -207,48 +217,78 @@ export default function AdminBookingsPage() {
     }
   }
 
-  const count = (value: number) =>
-    value > 0 ? <span className="ml-1 rounded-full bg-primary/15 px-1.5 text-xs font-semibold text-primary">{value}</span> : null
+  const replaceItem = (updated: AdminBookingSubmission) =>
+    setItems((prev) => prev.map((entry) => (entry._id === updated._id ? updated : entry)))
+
+  const show = (next: View) => {
+    setView(next)
+    window.scrollTo({ top: 0 })
+  }
+
+  const back = (
+    <Button variant="ghost" className="-ml-2 mb-2 gap-1.5 text-muted-foreground" onClick={() => show('bookings')}>
+      <ArrowLeft className="h-4 w-4" /> Bookings
+    </Button>
+  )
 
   return (
     <>
       <StatusToasts error={error} message={notice} />
       {confirmDialog}
-      <AdminPageHeader className="mb-6" title="Bookings" description="Read submitted booking forms and send clients their own private form." />
-      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-3 lg:w-fit">
-          <TabsTrigger value="submissions" className={tabLabel}>Submissions{count(unreadCount)}</TabsTrigger>
-          <TabsTrigger value="links" className={tabLabel}>Private links{count(activeLinkCount)}</TabsTrigger>
-          <TabsTrigger value="fields" className={tabLabel}>Form fields</TabsTrigger>
-        </TabsList>
 
-        <TabsContent value="submissions">
+      {view === 'bookings' && (
+        <>
+          <AdminPageHeader
+            className="mb-6"
+            title="Bookings"
+            description="Inquiries and booking forms, newest first."
+            actions={
+              <>
+                <Button variant="outline" onClick={() => show('fields')}>Form fields</Button>
+                <Button onClick={() => show('links')}>
+                  Send a private booking link{activeLinkCount ? <span className="ml-1 font-mono text-xs text-white/70">{activeLinkCount} open</span> : null}
+                </Button>
+              </>
+            }
+          />
           <SubmissionsTab
             items={items}
             links={links}
+            treks={treks}
             token={token}
             loading={loading}
             downloadingId={downloadingId}
+            initialFilter={initialFilter}
+            initialId={initialId}
             onRefresh={() => void refresh()}
             onDownload={(item) => void downloadPdf(item)}
             onSetRead={(item, isRead) => void setRead(item, isRead)}
             onDelete={(item) => void deleteSubmission(item)}
+            onUpdated={replaceItem}
           />
-        </TabsContent>
+        </>
+      )}
 
-        <TabsContent value="links">
+      {view === 'links' && (
+        <>
+          {back}
+          <AdminPageHeader className="mb-6" title="Private booking links" description="Send a guest their own booking form. Each link works once and expires after the days you choose." />
           <LinksTab
             links={links}
             trekNames={trekNames}
             customizedFields={hasSavedTemplate || fieldsDirty}
-            onEditFields={() => setTab('fields')}
+            onEditFields={() => show('fields')}
             onCreate={createLink}
             onTurnOff={(link) => void turnOffLink(link)}
             onDelete={(link) => void deleteLink(link)}
           />
-        </TabsContent>
+        </>
+      )}
 
-        <TabsContent value="fields">
+      {view === 'fields' && (
+        <>
+          {back}
+          <AdminPageHeader className="mb-6" title="Form fields" description="The questions on the private booking form." />
           <FormFieldsTab
             config={formConfig}
             dirty={fieldsDirty}
@@ -258,8 +298,8 @@ export default function AdminBookingsPage() {
             onDiscard={() => setFormConfig(savedConfig)}
             onReset={() => void resetFields()}
           />
-        </TabsContent>
-      </Tabs>
+        </>
+      )}
     </>
   )
 }

@@ -306,12 +306,12 @@ export function AlertsTab() {
 
           <Card className="border-border p-4 xl:col-span-5 xl:sticky xl:top-24">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-semibold text-foreground">Existing Alerts</h3>
+              <h3 className="text-base font-semibold text-foreground">Existing alerts</h3>
               <span className="text-xs rounded-full bg-muted px-2 py-1 text-muted-foreground">
                 {alerts.length}
               </span>
             </div>
-            <div className="max-h-[65vh] overflow-y-auto pr-1">
+            <div>
               {renderAlertCards()}
             </div>
           </Card>
@@ -319,7 +319,7 @@ export function AlertsTab() {
       ) : (
         <Card className="border-border p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-base font-semibold text-foreground">Existing Alerts</h3>
+            <h3 className="text-base font-semibold text-foreground">Existing alerts</h3>
             <span className="text-xs rounded-full bg-muted px-2 py-1 text-muted-foreground">
               {alerts.length}
             </span>

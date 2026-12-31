@@ -6,7 +6,7 @@ import { Reorder, useDragControls } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
-import { ArrowLeft, ExternalLink, GripVertical, Home, Mountain, Pencil, Plus, Search, Star, Tag, Trash2, X } from 'lucide-react'
+import { ExternalLink, GripVertical, Home, Mountain, Pencil, Plus, Search, Star, Tag, Trash2, X } from 'lucide-react'
 import {
   AdminPageHeader,
   EmptyState,
@@ -29,10 +29,13 @@ import { OfferEditor } from '@/components/admin/offer-editor'
 import { offerProblem, offerStatus } from '@/lib/trek-offer'
 import { cn } from '@/lib/utils'
 import { BlogPostPicker } from '@/components/admin/blog-post-picker'
+import { MONTHS, bestSeasonText, parseBestMonths, seasonTag } from '@/lib/best-months'
+import { formatPrice } from '@/lib/admin-format'
 import {
   AdminTrek,
   createAdminTrek,
   deleteAdminTrek,
+  getAdminDepartureBookings,
   getAdminTreks,
   getBlogs,
   updateAdminTrek,
@@ -40,7 +43,9 @@ import {
 } from '@/lib/api'
 import { getAdminToken } from '@/lib/admin-auth'
 
-type TabKey = 'basic' | 'details' | 'itinerary' | 'essentials' | 'includes' | 'packing' | 'faqs' | 'related' | 'offers' | 'media'
+type TabKey = 'basic' | 'dates' | 'itinerary' | 'includes' | 'essentials' | 'packing' | 'faqs' | 'media' | 'related' | 'offers'
+
+const REGIONS = ['Annapurna', 'Everest', 'Langtang', 'Kathmandu Valley', 'Mustang', 'Manaslu']
 
 type ItineraryDay = {
   day: number
@@ -83,6 +88,8 @@ type TrekForm = {
   region: string
   region_description: string
   best_season: string
+  /** 1–12. Empty means the best months haven't been picked yet (best_season is kept as written). */
+  best_months: number[]
   availability: AvailabilityRangeForm[]
   season_tag: string
   image_url: string
@@ -95,6 +102,7 @@ type TrekForm = {
   difficulty: 'Easy' | 'Moderate' | 'Challenging' | 'Hard'
   max_altitude_meters: number
   max_altitude_place: string
+  short_summary: string
   trip_length_km: number
   acclimatization_days: number
   daily_activity_hours: string
@@ -102,7 +110,6 @@ type TrekForm = {
   group_size_min: number
   group_size_max: number
   tour_type: string
-  short_summary: string
   transportation: string
   start_point: string
   end_point: string
@@ -203,6 +210,7 @@ const initialForm: TrekForm = {
   region: '',
   region_description: '',
   best_season: '',
+  best_months: [],
   availability: [],
   season_tag: '',
   image_url: '',
@@ -214,6 +222,7 @@ const initialForm: TrekForm = {
   difficulty: 'Moderate',
   max_altitude_meters: 0,
   max_altitude_place: '',
+  short_summary: '',
   trip_length_km: 0,
   acclimatization_days: 0,
   daily_activity_hours: '',
@@ -222,7 +231,6 @@ const initialForm: TrekForm = {
   group_size_max: 15,
   tour_type: '',
   transportation: '',
-  short_summary: '',
   start_point: '',
   end_point: '',
   price_usd: 0,
@@ -270,6 +278,7 @@ function formToPayload(form: TrekForm): Partial<AdminTrek> {
     region: form.region.trim() || undefined,
     region_description: form.region_description.trim() || undefined,
     best_season: form.best_season.trim() || undefined,
+    ...(form.best_months.length ? { best_months: [...form.best_months].sort((a, b) => a - b) } : {}),
     availability: form.availability
       .filter((range) => range.start_date && range.end_date)
       .map((range) => ({ start_date: range.start_date, end_date: range.end_date, status: range.status, note: range.note.trim() })),
@@ -284,6 +293,7 @@ function formToPayload(form: TrekForm): Partial<AdminTrek> {
     difficulty: form.difficulty,
     max_altitude_meters: form.max_altitude_meters || undefined,
     max_altitude_place: form.max_altitude_place.trim(),
+    short_summary: form.short_summary.trim(),
     trip_length_km: form.trip_length_km || undefined,
     acclimatization_days: form.acclimatization_days || undefined,
     daily_activity_hours: form.daily_activity_hours.trim() || undefined,
@@ -293,7 +303,6 @@ function formToPayload(form: TrekForm): Partial<AdminTrek> {
     tour_type: form.tour_type.trim() || undefined,
     transportation: form.transportation.trim() || undefined,
     start_point: form.start_point.trim() || undefined,
-    short_summary: form.short_summary.trim(),
     end_point: form.end_point.trim() || undefined,
     price_usd: usdPrices.length > 0 ? Math.min(...usdPrices) : form.price_usd,
     price_gbp: gbpPrices.length > 0 ? Math.min(...gbpPrices) : form.price_gbp,
@@ -340,6 +349,7 @@ function trekToForm(item: AdminTrek): TrekForm {
     region: item.region || '',
     region_description: item.region_description || '',
     best_season: item.best_season || '',
+    best_months: item.best_months?.length ? [...item.best_months] : parseBestMonths(item.best_season || ''),
     availability: (item.availability || [])
       .filter((range) => range.start_date && range.end_date)
       .map((range) => ({
@@ -359,6 +369,7 @@ function trekToForm(item: AdminTrek): TrekForm {
     difficulty: item.difficulty || 'Moderate',
     max_altitude_meters: item.max_altitude_meters || 0,
     max_altitude_place: item.max_altitude_place || '',
+    short_summary: item.short_summary || '',
     trip_length_km: item.trip_length_km || 0,
     acclimatization_days: item.acclimatization_days || 0,
     daily_activity_hours: item.daily_activity_hours || '',
@@ -369,7 +380,6 @@ function trekToForm(item: AdminTrek): TrekForm {
     transportation: item.transportation || '',
     start_point: item.start_point || '',
     end_point: item.end_point || '',
-    short_summary: item.short_summary || '',
     // During a live offer the API returns the sale price here; the form edits the regular price.
     price_usd: item.original_price_usd || item.price_usd || 0,
     price_gbp: item.original_price_gbp || item.price_gbp || 0,
@@ -432,14 +442,14 @@ const linesToList = (value: string) => (value || '').split(/\r?\n/).map((line) =
 const listToLines = (items: string[]) => items.join('\n')
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: 'basic', label: 'Basic Info' },
-  { key: 'details', label: 'Trek Details' },
-  { key: 'media', label: 'Media' },
+  { key: 'basic', label: 'Basics' },
+  { key: 'dates', label: 'Dates and prices' },
   { key: 'itinerary', label: 'Itinerary' },
-  { key: 'essentials', label: 'Trip Essentials' },
-  { key: 'includes', label: 'Includes / Excludes' },
-  { key: 'packing', label: 'Special Equipment' },
+  { key: 'includes', label: 'Includes' },
+  { key: 'essentials', label: 'Essentials' },
+  { key: 'packing', label: 'Packing list' },
   { key: 'faqs', label: 'FAQs' },
+  { key: 'media', label: 'Photos' },
   { key: 'related', label: 'Related guides' },
   { key: 'offers', label: 'Offers' },
 ]
@@ -549,6 +559,39 @@ export default function AdminTreksPage() {
     void refresh()
   }, [])
 
+  // People booked per departure ("trekId:YYYY-MM-DD"), for the departure table.
+  const [departureCounts, setDepartureCounts] = useState<Record<string, number>>({})
+  useEffect(() => {
+    if (!token) return
+    getAdminDepartureBookings(token).then((data) => setDepartureCounts(data.counts || {})).catch(() => setDepartureCounts({}))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Links from the dashboard: ?new=1 opens a blank trek, ?edit=<id>&tab=dates opens one trek.
+  const openedFromLink = useRef(false)
+  useEffect(() => {
+    if (openedFromLink.current || loading) return
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('new') === '1') {
+      openedFromLink.current = true
+      setShowForm(true)
+      setEditingId(null)
+      setForm(initialForm)
+      markSaved(initialForm)
+      setActiveTab('basic')
+      return
+    }
+    const id = params.get('edit')
+    const item = id ? items.find((trek) => trek._id === id) : undefined
+    if (item) {
+      openedFromLink.current = true
+      onEdit(item)
+      const tab = params.get('tab') as TabKey | null
+      if (tab && TABS.some((entry) => entry.key === tab)) setActiveTab(tab)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, items])
+
   // Published posts, for the "Related guides" tab.
   const [blogPosts, setBlogPosts] = useState<UiBlogPost[]>([])
   useEffect(() => {
@@ -579,7 +622,7 @@ export default function AdminTreksPage() {
     if (!token) { setError('Missing admin token. Please login again.'); return }
     setSubmitted(true)
     if (!form.name.trim() || !form.description.trim()) {
-      setError('Add the trek name and description (Basic info tab).')
+      setError('Add the trek name and description (Basics tab).')
       setActiveTab('basic')
       return
     }
@@ -587,8 +630,8 @@ export default function AdminTreksPage() {
       range.start_date && range.end_date && range.start_date > range.end_date
     )
     if (invalidAvailabilityRange) {
-      setError('Availability range start date must be before end date.')
-      setActiveTab('basic')
+      setError('A departure ends before it starts. Check the dates.')
+      setActiveTab('dates')
       return
     }
     const problemWithOffer = form.has_offer ? offerProblem(form, regularPrice(form, 'price_usd')) : null
@@ -763,20 +806,23 @@ export default function AdminTreksPage() {
 
       {showForm && (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Button variant="ghost" className="-ml-2 gap-1.5 text-muted-foreground" onClick={() => void closeEditor()}>
-              <ArrowLeft className="h-4 w-4" /> All treks
-            </Button>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <button type="button" className="text-sm text-muted-foreground hover:text-foreground" onClick={() => void closeEditor()}>
+                Treks /
+              </button>
+              <h1 className="text-2xl font-normal leading-8 text-foreground">{editingId ? form.name || 'Edit trek' : 'New trek'}</h1>
+              {!editingId && <p className="mt-1 text-sm text-muted-foreground">Only the name and description are required. Everything else can be filled in later.</p>}
+            </div>
             {editingItem?.is_active && (editingItem.slug || editingItem._id) && (
-              <Button variant="outline" size="sm" asChild className="gap-1.5">
-                <a href={`/trek/${editingItem.slug || editingItem._id}`} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> View live</a>
+              <Button variant="outline" asChild className="gap-1.5">
+                <a href={`/trek/${editingItem.slug || editingItem._id}`} target="_blank" rel="noopener noreferrer">View live <ExternalLink className="h-4 w-4" /></a>
               </Button>
             )}
           </div>
-          <AdminPageHeader title={editingId ? form.name || 'Edit trek' : 'New trek'} description="Only the name and description are required. Everything else can be filled in later." />
 
-          <div className="sticky z-10 -mx-4 overflow-x-auto border-b border-border bg-muted/30 px-4 backdrop-blur md:-mx-6 md:px-6 lg:-mx-8 lg:px-8" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 4rem)' }}>
-            <div className="flex min-w-max gap-1" role="tablist" aria-label="Trek sections">
+          <div className="sticky z-10 -mx-4 overflow-x-auto border-b border-border bg-background/95 px-4 backdrop-blur md:-mx-6 md:px-6 lg:-mx-8 lg:px-8" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 3.5rem)' }}>
+            <div className="flex min-w-max gap-6" role="tablist" aria-label="Trek sections">
               {TABS.map((tab) => {
                 const invalid = tab.key === 'basic' && submitted && (!form.name.trim() || !form.description.trim())
                 return (
@@ -787,8 +833,8 @@ export default function AdminTreksPage() {
                     aria-selected={activeTab === tab.key}
                     onClick={() => setActiveTab(tab.key)}
                     className={cn(
-                      'relative flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      activeTab === tab.key ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
+                      'relative flex items-center gap-1.5 whitespace-nowrap border-b-2 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      activeTab === tab.key ? 'border-primary font-medium text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
                     )}
                   >
                     {tab.label}
@@ -804,20 +850,79 @@ export default function AdminTreksPage() {
             {/* basic info tab */}
             {activeTab === 'basic' && (
               <div className="space-y-3">
-                {field('Trek name', (
-                  <Input
-                    value={form.name}
-                    onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                  />
-                ))}
-                {field('Slug — leave empty to auto-generate from name', (
-                  <Input
-                    value={form.slug}
-                    onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value }))}
-                  />
-                ))}
-                {field(
-                  'Description',
+                <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
+                  <Field label="Trek name" error={submitted && !form.name.trim() ? 'Add the trek name.' : undefined}>
+                    <Input value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} />
+                  </Field>
+                  <Field
+                    label="Web address"
+                    hint={editingId ? 'Changing it keeps old links working: the old address redirects to the new one.' : 'Leave empty to make it from the trek name.'}
+                  >
+                    <div className="flex h-9 items-center rounded-lg border border-input bg-card focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
+                      <span className="pl-2.5 font-mono text-[13px] text-muted-foreground">/trek/</span>
+                      <input
+                        aria-label="Web address"
+                        className="h-full min-w-0 flex-1 bg-transparent pr-2.5 font-mono text-[13px] outline-none"
+                        value={form.slug}
+                        onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value }))}
+                      />
+                    </div>
+                  </Field>
+                  <Field label="Region">
+                    <select
+                      value={form.region}
+                      onChange={(e) => setForm((p) => ({ ...p, region: e.target.value }))}
+                      className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm"
+                    >
+                      <option value="">Pick a region</option>
+                      {[...new Set([...REGIONS, ...items.map((item) => item.region || '').filter(Boolean), form.region].filter(Boolean))].map((region) => (
+                        <option key={region} value={region}>{region}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Short summary" hint={`Shown on trek cards. About 100 characters (${form.short_summary.trim().length} now).`}>
+                    <Input
+                      maxLength={160}
+                      placeholder="e.g. 15 days to the foot of Everest, highest point 5,545 m"
+                      value={form.short_summary}
+                      onChange={(e) => setForm((p) => ({ ...p, short_summary: e.target.value }))}
+                    />
+                  </Field>
+                </div>
+
+                <Field
+                  label="Best months"
+                  hint={form.best_season ? `Shown as “${form.best_season}”. Seasons for the filter are worked out from these months.` : 'Pick the months this trek is best in.'}
+                >
+                  <div role="group" aria-label="Best months" className="grid grid-cols-6 gap-1.5 md:grid-cols-12">
+                    {MONTHS.map((name, index) => {
+                      const month = index + 1
+                      const on = form.best_months.includes(month)
+                      return (
+                        <button
+                          key={name}
+                          type="button"
+                          aria-pressed={on}
+                          aria-label={name}
+                          onClick={() =>
+                            setForm((p) => {
+                              const best_months = on ? p.best_months.filter((m) => m !== month) : [...p.best_months, month].sort((a, b) => a - b)
+                              return { ...p, best_months, best_season: bestSeasonText(best_months), season_tag: seasonTag(best_months) }
+                            })
+                          }
+                          className={cn(
+                            'h-9 rounded-lg border text-[13px] transition-colors',
+                            on ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-card text-[#4d5168] hover:bg-muted'
+                          )}
+                        >
+                          {name.slice(0, 3)}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </Field>
+
+                <Field label="Description" hint="Shown as “About the trek”. The box grows as you write. Markdown supported, e.g. [EBC trek guide](/blog/everest-base-camp-trek-guide)." error={submitted && !form.description.trim() ? 'Add a description.' : undefined}>
                   <MarkdownEditor
                     value={form.description}
                     onChange={(v) => setForm((p) => ({ ...p, description: v }))}
@@ -825,41 +930,10 @@ export default function AdminTreksPage() {
                     placeholder="Write a full description of the trek"
                     renderPreview={renderTrekDescription}
                     previewClassName="markdown-content trek-description"
-                  />,
-                  'Shown as "About the trek". Each line is a paragraph. Use the toolbar for subheadings, bold, bullet lists and links, e.g. [EBC trek guide](/blog/everest-base-camp-trek-guide).'
-                )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {field('Region', (
-                    <Input
-                      placeholder="Everest, Annapurna, Langtang, Mustang, Manaslu or Kathmandu Valley"
-                      value={form.region}
-                      onChange={(e) => setForm((p) => ({ ...p, region: e.target.value }))}
-                    />
-                  ))}
-                  {field('Best months', (
-                    <Input
-                      placeholder="e.g. Mar–Apr, Oct–Nov"
-                      value={form.best_season}
-                      onChange={(e) => setForm((p) => ({ ...p, best_season: e.target.value }))}
-                    />
-                  ))}
-                  {field('Season tag', (
-                    <Input
-                      placeholder="e.g. Autumn, Spring"
-                      value={form.season_tag}
-                      onChange={(e) => setForm((p) => ({ ...p, season_tag: e.target.value }))}
-                    />
-                  ))}
-                </div>
+                  />
+                </Field>
 
-                <DepartureDatesEditor
-                  key={editingId ?? 'new'}
-                  ranges={form.availability}
-                  tripLength={form.duration_days}
-                  onChange={(availability) => setForm((prev) => ({ ...prev, availability }))}
-                />
-
-                {field('Region description (used on homepage region cards)', textarea(
+                {field('Region description (on the homepage region cards)', textarea(
                   'Short summary for this trekking region',
                   form.region_description,
                   (v) => setForm((p) => ({ ...p, region_description: v })),
@@ -885,8 +959,8 @@ export default function AdminTreksPage() {
 
                 <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
                   <div>
-                    <h3 className="text-sm font-semibold text-foreground">Key Information</h3>
-                    <p className="text-xs text-muted-foreground">These fields power the trek detail KPIs.</p>
+                    <h3 className="text-sm font-medium text-foreground">Key information</h3>
+                    <p className="text-xs text-muted-foreground">The facts at the top of the trek page.</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {field('Duration (days)', (
@@ -979,61 +1053,21 @@ export default function AdminTreksPage() {
                         onChange={(e) => setForm((p) => ({ ...p, transportation: e.target.value }))}
                       />
                     ))}
-                    {field('Trip Start', (
+                    {field('Trip start', (
                       <Input
                         placeholder="e.g. Kathmandu"
                         value={form.start_point}
                         onChange={(e) => setForm((p) => ({ ...p, start_point: e.target.value }))}
                       />
                     ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* trek details tab */}
-            {activeTab === 'details' && (
-              <div className="space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  <div className="sm:col-span-2 lg:col-span-3 rounded-lg border border-border bg-muted/20 p-4 space-y-4">
-                    <div>
-                      <h3 className="text-sm font-semibold text-foreground">Package pricing tiers</h3>
-                      <p className="text-xs text-muted-foreground">Economic and Comfort appear as expandable rows on the public trek page.</p>
-                    </div>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                      {form.pricing_tiers.map((tier, index) => (
-                        <div key={tier.name} className="rounded-md border border-border bg-background p-3 space-y-3">
-                          <p className="text-sm font-semibold text-foreground">{tier.name}</p>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {field('Price USD', (
-                              <Input
-                                type="number"
-                                value={tier.price_usd}
-                                onChange={(e) => updatePricingTier(index, 'price_usd', Number(e.target.value) || 0)}
-                              />
-                            ))}
-                            {field('Price GBP', (
-                              <Input
-                                type="number"
-                                value={tier.price_gbp}
-                                onChange={(e) => updatePricingTier(index, 'price_gbp', Number(e.target.value) || 0)}
-                              />
-                            ))}
-                          </div>
-                          {field(`${tier.name} includes`, (
-                            <ListEditor items={linesToList(tier.includes)} onChange={(items) => updatePricingTier(index, 'includes', listToLines(items))} placeholder="e.g. Guide service" />
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  {field('End point', (
+                  {field('Trip end', (
                     <Input
                       placeholder="e.g. Lukla"
                       value={form.end_point}
                       onChange={(e) => setForm((p) => ({ ...p, end_point: e.target.value }))}
                     />
                   ))}
+                  </div>
                 </div>
 
                 {/* weather coordinates section */}
@@ -1073,6 +1107,51 @@ export default function AdminTreksPage() {
                   </div>
                   <ListEditor items={linesToList(form.highlights)} onChange={(items) => setForm((p) => ({ ...p, highlights: listToLines(items) }))} placeholder="e.g. Sunrise views from Kala Patthar" emptyText="No highlights yet." />
                 </div>
+              </div>
+            )}
+
+            {/* dates and prices tab */}
+            {activeTab === 'dates' && (
+              <div className="space-y-5">
+                <DepartureDatesEditor
+                  key={editingId ?? 'new'}
+                  ranges={form.availability}
+                  tripLength={form.duration_days}
+                  onChange={(availability) => setForm((prev) => ({ ...prev, availability }))}
+                  bookedOn={(start) => (editingId ? departureCounts[`${editingId}:${start}`] || 0 : 0)}
+                />
+                  <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-4">
+                    <div>
+                      <h3 className="text-sm font-semibold text-foreground">Package pricing tiers</h3>
+                      <p className="text-xs text-muted-foreground">Economic and Comfort appear as expandable rows on the public trek page.</p>
+                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      {form.pricing_tiers.map((tier, index) => (
+                        <div key={tier.name} className="rounded-md border border-border bg-background p-3 space-y-3">
+                          <p className="text-sm font-semibold text-foreground">{tier.name}</p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {field('Price USD', (
+                              <Input
+                                type="number"
+                                value={tier.price_usd}
+                                onChange={(e) => updatePricingTier(index, 'price_usd', Number(e.target.value) || 0)}
+                              />
+                            ))}
+                            {field('Price GBP', (
+                              <Input
+                                type="number"
+                                value={tier.price_gbp}
+                                onChange={(e) => updatePricingTier(index, 'price_gbp', Number(e.target.value) || 0)}
+                              />
+                            ))}
+                          </div>
+                          {field(`${tier.name} includes`, (
+                            <ListEditor items={linesToList(tier.includes)} onChange={(items) => updatePricingTier(index, 'includes', listToLines(items))} placeholder="e.g. Guide service" />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
               </div>
             )}
 
@@ -1290,14 +1369,14 @@ export default function AdminTreksPage() {
                 </p>
               ) : (
                 <>
-                {/* Shows the 6 homepage rows; any extra starred treks scroll inside the panel. */}
+                {/* All starred treks, in homepage order; rows after the sixth are dimmed. */}
                 <Reorder.Group
                   as="ol"
                   axis="y"
                   values={lineupOrder}
                   onReorder={onLineupReorder}
                   layoutScroll
-                  className="mt-3 flex max-h-[19.5rem] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1 [scrollbar-gutter:stable]"
+                  className="mt-3 flex flex-col gap-1.5"
                   aria-label="Featured treks in homepage order"
                 >
                   {lineupOrder.map((item, index) => (
@@ -1316,7 +1395,7 @@ export default function AdminTreksPage() {
                 </Reorder.Group>
                 {featuredItems.length > HOMEPAGE_SLOTS && (
                   <p className="mt-2 text-[11px] text-muted-foreground">
-                    Scroll for {featuredItems.length - HOMEPAGE_SLOTS} more. Treks after #{HOMEPAGE_SLOTS} only show when visitors pick their region.
+                    Treks after #{HOMEPAGE_SLOTS} only show when visitors pick their region.
                   </p>
                 )}
                 </>
@@ -1345,11 +1424,10 @@ export default function AdminTreksPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate font-medium text-foreground">{item.name}</p>
                       <Badge variant="outline" className={item.is_active ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300' : ''}>{item.is_active ? 'Visible' : 'Hidden'}</Badge>
-                      {item.is_featured && <Badge variant="outline" className="gap-1 border-amber-300 bg-amber-50 text-amber-700"><Star className="h-3 w-3" /> Featured</Badge>}
                       <TrekOfferBadge item={item} />
                     </div>
                     <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {[item.region, item.duration_days ? `${item.duration_days} days` : null, item.difficulty, item.price_usd ? `$${item.price_usd}` : null].filter(Boolean).join(' · ')}
+                      {[item.region, item.duration_days ? `${item.duration_days} days` : null, item.difficulty, item.price_usd ? `from ${formatPrice(item.price_usd)}` : null].filter(Boolean).join(' · ')}
                     </p>
                   </button>
                   <div className="flex shrink-0 gap-1">

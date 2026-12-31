@@ -335,7 +335,7 @@ export default function AdminCompanyPage() {
           </SheetHeader>
           <div className="flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
             <section className="space-y-5" aria-labelledby="doc-details-heading">
-              <h3 id="doc-details-heading" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Details</h3>
+              <h3 id="doc-details-heading" className="text-xs font-semibold text-muted-foreground">Details</h3>
               <div className="space-y-5">
                 <Field label="Type">
                   <SelectInput value={form.kind} onChange={(e) => update('kind', e.target.value as Kind)}>
@@ -375,7 +375,7 @@ export default function AdminCompanyPage() {
             </section>
 
             <section className="space-y-5 border-t border-border pt-6" aria-labelledby="doc-file-heading">
-              <h3 id="doc-file-heading" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Certificate file</h3>
+              <h3 id="doc-file-heading" className="text-xs font-semibold text-muted-foreground">Certificate file</h3>
               <div className="space-y-5">
                 <div className="rounded-lg border border-amber-300/60 bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
                   <p className="flex items-center gap-1.5 font-semibold"><ShieldAlert className="h-4 w-4" /> Before uploading</p>

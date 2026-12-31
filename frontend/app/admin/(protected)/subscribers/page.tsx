@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDate } from '@/lib/admin-format'
 import { useEffect, useMemo, useState } from 'react'
 import { Download, MailCheck, Search, Trash2, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -108,13 +109,13 @@ export default function AdminSubscribersPage() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">{lead.email}</p>
                 <p className="text-xs text-muted-foreground">
-                  {lead.name ? `${lead.name} · ` : ''}Signed up {new Date(lead.createdAt).toLocaleDateString()}
+                  {lead.name ? `${lead.name} · ` : ''}Signed up {formatDate(lead.createdAt)}
                   {lead.signupCount > 1 ? ` · ${lead.signupCount} times` : ''}
                 </p>
               </div>
               {lead.marketingConsent ? (
                 <Badge variant="outline" className="gap-1 border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
-                  <MailCheck className="h-3 w-3" /> Opted in{lead.marketingConsentAt ? ` ${new Date(lead.marketingConsentAt).toLocaleDateString()}` : ''}
+                  <MailCheck className="h-3 w-3" /> Opted in{lead.marketingConsentAt ? ` ${formatDate(lead.marketingConsentAt)}` : ''}
                 </Badge>
               ) : (
                 <Badge variant="outline" className="text-muted-foreground">List only</Badge>

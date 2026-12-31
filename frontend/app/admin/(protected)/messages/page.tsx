@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDateTime } from '@/lib/admin-format'
 import { useEffect, useMemo, useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -98,7 +99,7 @@ export default function AdminMessagesPage() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         <Card className="border-border">
           <CardHeader>
-            <CardTitle>Contact Messages</CardTitle>
+            <CardTitle>Contact messages</CardTitle>
             <CardDescription>{unreadCount} unread message(s)</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -125,7 +126,7 @@ export default function AdminMessagesPage() {
             ) : filtered.length === 0 ? (
               <p className="text-sm text-muted-foreground">No messages found.</p>
             ) : (
-              <div className="space-y-2 max-h-[620px] overflow-auto pr-1">
+              <div className="space-y-2">
                 {filtered.map((item) => (
                   <div
                     key={item._id}
@@ -163,7 +164,7 @@ export default function AdminMessagesPage() {
 
         <Card className="border-border">
           <CardHeader>
-            <CardTitle>Message Detail</CardTitle>
+            <CardTitle>Message detail</CardTitle>
             <CardDescription>
               {selected ? 'Read and manage selected message' : 'Select a message to view details'}
             </CardDescription>
@@ -178,7 +179,7 @@ export default function AdminMessagesPage() {
                     {selected.source || 'Contact Form'}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {new Date(selected.createdAt).toLocaleString()}
+                    {formatDateTime(selected.createdAt)}
                   </p>
                 </div>
                 <div className="rounded-md border border-border p-3 bg-muted/20 text-sm whitespace-pre-wrap">

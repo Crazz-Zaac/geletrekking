@@ -87,7 +87,7 @@ function AdminInviteContent() {
               Your password has been set successfully. Redirecting you to the login page. Bookmark it: this is the only way to reach the admin sign-in.
             </p>
             <Button asChild className="w-full">
-              <Link href={loginHref}>Go to Login</Link>
+              <Link href={loginHref}>Go to login</Link>
             </Button>
           </CardContent>
         </Card>
@@ -119,7 +119,7 @@ function AdminInviteContent() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>Accept Invite</CardTitle>
+          <CardTitle>Accept invite</CardTitle>
           <CardDescription>Create your admin account to get started</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -154,7 +154,7 @@ function AdminInviteContent() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-medium">Confirm Password</label>
+            <label className="block text-sm font-medium">Confirm password</label>
             <Input
               type="password"
               placeholder="Re-enter your password"

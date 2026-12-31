@@ -1,5 +1,6 @@
                                                         'use client'
 
+import { formatDate, formatDateTime } from '@/lib/admin-format'
 import { useEffect, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -101,7 +102,7 @@ export default function PerformancePage() {
 
         const liveMetrics: PerformanceMetric[] = [
           {
-            label: 'Total Inquiries',
+            label: 'Total inquiries',
             value: analytics.metrics.totalInquiries.toLocaleString(),
             change: analytics.metrics.inquiriesChangePct,
             changeHint: 'vs previous 7 days',
@@ -109,7 +110,7 @@ export default function PerformancePage() {
             color: 'text-blue-600 dark:text-blue-400',
           },
           {
-            label: 'Content Items',
+            label: 'Content items',
             value: analytics.metrics.contentItems.toLocaleString(),
             change: analytics.metrics.contentChangePct,
             changeHint: 'new items vs previous 7 days',
@@ -125,7 +126,7 @@ export default function PerformancePage() {
             color: 'text-emerald-600 dark:text-emerald-400',
           },
           {
-            label: 'Unread Rate',
+            label: 'Unread rate',
             value: `${analytics.metrics.unreadRate.toFixed(1)}%`,
             change: `${analytics.metrics.unreadMessages} unread`,
             changeHint: 'contact inbox health',
@@ -216,7 +217,7 @@ export default function PerformancePage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold text-foreground">Website Performance</h1>
+          <h1 className="text-2xl font-normal text-foreground">Website performance</h1>
         </div>
         <p className="text-muted-foreground">Loading analytics data...</p>
       </div>
@@ -267,7 +268,7 @@ export default function PerformancePage() {
             <Card key={metric.label} className="border-border bg-gradient-to-br from-background to-muted/30 hover:shadow-lg transition">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardDescription className="text-xs font-medium uppercase tracking-wide">
+                  <CardDescription className="text-xs font-medium">
                     {metric.label}
                   </CardDescription>
                   <Icon className={`w-4 h-4 ${metric.color}`} />
@@ -325,30 +326,30 @@ export default function PerformancePage() {
           </CardHeader>
           <CardContent>
             <p className="mb-4 text-xs text-muted-foreground">
-              Last updated: {lastRiskRefreshAt ? new Date(lastRiskRefreshAt).toLocaleTimeString() : '—'}
+              Last updated: {lastRiskRefreshAt ? formatDateTime(lastRiskRefreshAt) : '—'}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="p-4 rounded-lg border border-border bg-background/80">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">Current Mode</p>
+                <p className="text-xs text-muted-foreground font-semibold">Current mode</p>
                 <p className={`mt-2 text-lg font-bold ${riskHealth.mode === 'redis' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
                   {riskHealth.mode === 'redis' ? 'Redis Active' : 'Memory Fallback'}
                 </p>
               </div>
               <div className="p-4 rounded-lg border border-border bg-background/80">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">Redis Reachability</p>
+                <p className="text-xs text-muted-foreground font-semibold">Redis reachability</p>
                 <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-foreground">
                   <Database className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   {riskHealth.redis.reachable ? 'Reachable' : 'Unreachable'}
                 </p>
               </div>
               <div className="p-4 rounded-lg border border-border bg-background/80">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">Memory Profiles</p>
+                <p className="text-xs text-muted-foreground font-semibold">Memory profiles</p>
                 <p className="mt-2 text-sm text-foreground font-semibold">
                   IP: {riskHealth.memoryProfiles.ip.toLocaleString()} · Device: {riskHealth.memoryProfiles.device.toLocaleString()}
                 </p>
               </div>
               <div className="p-4 rounded-lg border border-border bg-background/80">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">Last Error</p>
+                <p className="text-xs text-muted-foreground font-semibold">Last error</p>
                 <p className="mt-2 text-sm text-foreground">
                   {riskHealth.redis.lastError ? (
                     <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
@@ -377,7 +378,7 @@ export default function PerformancePage() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="p-4 rounded-lg border border-border bg-background/80">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">Current Status</p>
+                <p className="text-xs text-muted-foreground font-semibold">Current status</p>
                 <p className={`mt-2 text-lg font-bold ${sslStatusColor}`}>
                   {sslHealth.status === 'valid'
                     ? 'Valid'
@@ -391,7 +392,7 @@ export default function PerformancePage() {
                 </p>
               </div>
               <div className="p-4 rounded-lg border border-border bg-background/80">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">Days Remaining</p>
+                <p className="text-xs text-muted-foreground font-semibold">Days remaining</p>
                 <p className="mt-2 text-sm font-semibold text-foreground">
                   {sslHealth.daysRemaining == null ? 'N/A' : `${sslHealth.daysRemaining} days`}
                 </p>
@@ -400,13 +401,13 @@ export default function PerformancePage() {
                 </p>
               </div>
               <div className="p-4 rounded-lg border border-border bg-background/80">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">Expires At</p>
+                <p className="text-xs text-muted-foreground font-semibold">Expires</p>
                 <p className="mt-2 text-sm text-foreground font-semibold">
-                  {sslHealth.validTo ? new Date(sslHealth.validTo).toLocaleString() : 'N/A'}
+                  {sslHealth.validTo ? formatDate(sslHealth.validTo) : 'N/A'}
                 </p>
               </div>
               <div className="p-4 rounded-lg border border-border bg-background/80">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">Certificate Path</p>
+                <p className="text-xs text-muted-foreground font-semibold">Certificate path</p>
                 <p className="mt-2 text-sm text-foreground break-all">{sslHealth.certPath}</p>
               </div>
             </div>
@@ -537,7 +538,7 @@ export default function PerformancePage() {
       {/* Performance Tips */}
       <Card className="border-border bg-gradient-to-br from-amber-50/30 to-orange-50/30 dark:from-amber-950/20 dark:to-orange-950/20">
         <CardHeader>
-          <CardTitle className="text-lg">Performance Insights</CardTitle>
+          <CardTitle className="text-lg">Performance insights</CardTitle>
           <CardDescription>Automated insights based on live data</CardDescription>
         </CardHeader>
         <CardContent>

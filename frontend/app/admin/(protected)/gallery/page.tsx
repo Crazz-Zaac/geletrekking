@@ -283,8 +283,8 @@ export default function AdminGalleryPage() {
 
       <Tabs defaultValue="items" className="w-full">
         <TabsList className="grid w-full grid-cols-2 lg:w-fit">
-          <TabsTrigger value="items">Gallery Items</TabsTrigger>
-          <TabsTrigger value="hero">Hero Image</TabsTrigger>
+          <TabsTrigger value="items">Gallery items</TabsTrigger>
+          <TabsTrigger value="hero">Hero image</TabsTrigger>
         </TabsList>
 
         {/* Gallery Items Tab */}
@@ -293,13 +293,13 @@ export default function AdminGalleryPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card>
               <CardHeader className="pb-2">
-                <CardDescription>Total Items</CardDescription>
+                <CardDescription>Total items</CardDescription>
                 <CardTitle className="text-3xl">{stats.total}</CardTitle>
               </CardHeader>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardDescription>Featured Items</CardDescription>
+                <CardDescription>Featured items</CardDescription>
                 <CardTitle className="text-3xl">{stats.featured}</CardTitle>
               </CardHeader>
             </Card>
@@ -316,7 +316,7 @@ export default function AdminGalleryPage() {
             <div className="lg:col-span-1">
               <Card className="sticky top-20">
                 <CardHeader>
-                  <CardTitle className="text-lg">Quick Actions</CardTitle>
+                  <CardTitle className="text-lg">Quick actions</CardTitle>
                   <CardDescription>Create, search, and filter gallery items.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -381,13 +381,13 @@ export default function AdminGalleryPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-sm font-medium">Filter Category</label>
+                      <label className="text-sm font-medium">Filter category</label>
                       <Select value={categoryFilter || 'all'} onValueChange={setCategoryFilter}>
                         <SelectTrigger className="h-9">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">All Categories</SelectItem>
+                          <SelectItem value="all">All categories</SelectItem>
                           {categories.map((cat) => (
                             <SelectItem key={cat} value={cat}>
                               {cat}
@@ -414,7 +414,7 @@ export default function AdminGalleryPage() {
                     <Dialog open={categoryToEdit !== null} onOpenChange={(open) => { if (!open && !categorySaving) setCategoryToEdit(null) }}>
                       <DialogContent className="max-w-lg">
                         <DialogHeader>
-                          <DialogTitle>Edit Gallery Filter Category</DialogTitle>
+                          <DialogTitle>Edit gallery filter category</DialogTitle>
                           <DialogDescription>Rename “{categoryToEdit}” for all {items.filter((item) => item.category === categoryToEdit).length} photos in this category. The public gallery filter will use the new name.</DialogDescription>
                         </DialogHeader>
                         <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); void onRenameCategory() }}>
@@ -557,7 +557,7 @@ export default function AdminGalleryPage() {
                                 </AlertDialogTrigger>
                                 <AlertDialogContent>
                                   <AlertDialogHeader>
-                                    <AlertDialogTitle>Delete Item</AlertDialogTitle>
+                                    <AlertDialogTitle>Delete item</AlertDialogTitle>
                                     <AlertDialogDescription>
                                       Are you sure you want to delete "{item.title}"? This action cannot be undone.
                                     </AlertDialogDescription>
@@ -627,7 +627,7 @@ export default function AdminGalleryPage() {
                               </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
-                                  <AlertDialogTitle>Delete Item</AlertDialogTitle>
+                                  <AlertDialogTitle>Delete item</AlertDialogTitle>
                                   <AlertDialogDescription>
                                     Are you sure you want to delete "{item.title}"? This action cannot be undone.
                                   </AlertDialogDescription>

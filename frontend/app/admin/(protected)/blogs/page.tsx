@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDate } from '@/lib/admin-format'
 import { useConfirm } from '@/components/admin/use-confirm'
 import { useEffect, useMemo, useState, type InputHTMLAttributes } from 'react'
 import { ArrowLeft, ExternalLink, FileText, Newspaper, Pencil, Plus, Search, Trash2 } from 'lucide-react'
@@ -306,7 +307,7 @@ export default function AdminBlogsPage() {
             </div>
 
             <div className="space-y-2 rounded-xl border border-border bg-card p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Search preview</p>
+              <p className="text-xs font-semibold text-muted-foreground">Search preview</p>
               <div className="space-y-0.5">
                 <p className="truncate text-xs text-emerald-700 dark:text-emerald-400">geletrekking.com › blog › {slugPreview}</p>
                 <p className="line-clamp-1 text-base text-[#1a0dab] dark:text-[#8ab4f8]">{form.title || 'Post title'} | Gele Trekking</p>
@@ -415,8 +416,8 @@ export default function AdminBlogsPage() {
                 </div>
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">
                   /blog/{item.slug}
-                  {item.createdAt ? ` · ${new Date(item.createdAt).toLocaleDateString()}` : ''}
-                  {item.isPublished ? ` · ${(item.views || 0).toLocaleString()} views · ${(item.likes || 0).toLocaleString()} likes` : ''}
+                  {item.createdAt ? ` · ${formatDate(item.createdAt)}` : ''}
+                  {item.isPublished ? ` · ${(item.views || 0).toLocaleString('en-US')} views · ${(item.likes || 0).toLocaleString('en-US')} likes` : ''}
                   {item.hashtags?.length ? ` · ${cleanTags(item.hashtags).slice(0, 3).join(', ')}` : ''}
                 </p>
               </button>

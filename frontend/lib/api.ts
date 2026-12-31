@@ -22,7 +22,7 @@ export interface UiBlogPost {
 export interface AdminUser {
   email: string
   name?: string
-  role: 'editor' | 'superadmin'
+  role: 'editor' | 'superadmin' | 'admin'
   twoFactorEnabled?: boolean
   requiresTwoFactorSetup?: boolean
 }
@@ -36,7 +36,7 @@ interface AdminLoginResponse {
   user?: {
     email: string
     name?: string
-    role: 'editor' | 'superadmin'
+    role: 'editor' | 'superadmin' | 'admin'
     twoFactorEnabled?: boolean
     requiresTwoFactorSetup?: boolean
   }
@@ -100,6 +100,7 @@ export interface AdminTrek {
     highlights?: string[]
   }>
   best_season?: string
+  best_months?: number[]
   availability?: AdminAvailabilityRange[]
   start_point?: string
   end_point?: string
@@ -112,8 +113,8 @@ export interface AdminTrek {
   group_size_max?: number
   max_altitude_meters?: number
   max_altitude_place?: string
-  trip_length_km?: number
   short_summary?: string
+  trip_length_km?: number
   acclimatization_days?: number
   daily_activity_hours?: string
   wifi_availability?: string
@@ -219,6 +220,26 @@ export interface AdminBookingSubmission {
   pdfFilename?: string
   pdfPurgedAt?: string | null
   formDataPurgedAt?: string | null
+  status: BookingStatus
+  statusChangedAt?: string | null
+  trip: BookingTrip
+  departure: { trek: string | null; startDate: string }
+  siteReviewRequests?: Record<'tripadvisor' | 'trustpilot', { sentAt: string | null; error: string }>
+  reviewRequestStatus?: 'pending' | 'sent' | 'skipped' | 'failed'
+  reviewRequestSentAt?: string | null
+}
+export type BookingStatus = 'new' | 'replied' | 'deposit_paid' | 'confirmed' | 'completed'
+export interface BookingTrip {
+  packageName: string
+  packagePriceUsd: number | null
+  people: number | null
+  depositPercent: number | null
+}
+export interface AdminDepartureBookings {
+  /** People booked, keyed "trekId:YYYY-MM-DD". */
+  counts: Record<string, number>
+  /** The departure each booking belongs to, by booking id. */
+  bookings: Record<string, { trek: string; startDate: string }>
 }
 export interface AdminNotificationItem {
   id: string
@@ -598,6 +619,7 @@ interface BackendTrek {
   what_to_pack?: string[]
   trip_essentials?: AdminTripEssential[]
   best_season?: string
+  best_months?: number[]
   availability?: AdminAvailabilityRange[]
   start_point?: string
   end_point?: string
@@ -609,6 +631,7 @@ interface BackendTrek {
   group_size_max?: number
   max_altitude_meters?: number
   max_altitude_place?: string
+  short_summary?: string
   trip_length_km?: number
   acclimatization_days?: number
   daily_activity_hours?: string
@@ -631,7 +654,6 @@ interface BackendTrek {
   is_optional?: boolean
   tour_type?: string
   transportation?: string
-  short_summary?: string
   itinerary_pdf_url?: string
   season_tag?: string
   is_featured?: boolean
@@ -834,6 +856,7 @@ function mapTrek(trek: BackendTrek): Trek {
     difficulty: normalizeDifficultyFull(trek.difficulty),
     maxAltitude: trek.max_altitude_meters || 0,
     maxAltitudePlace: trek.max_altitude_place?.trim() || undefined,
+    shortSummary: trek.short_summary?.trim() || undefined,
     tripLengthKm: trek.trip_length_km,
     acclimatizationDays: trek.acclimatization_days,
     dailyActivityHours: trek.daily_activity_hours,
@@ -856,7 +879,6 @@ function mapTrek(trek: BackendTrek): Trek {
     shortDescription,
     fullDescription,
     image: trek.image_url || '/images/hero-himalaya.jpg',
-    shortSummary: trek.short_summary?.trim() || undefined,
     highlights: normalizeListItems(trek.highlights),
     itinerary: (trek.itinerary || []).map((day) => ({
       day: day.day,
@@ -1210,6 +1232,22 @@ export async function getAdminBookingSubmissions(token: string): Promise<AdminBo
   return fetchAdminJson<AdminBookingSubmission[]>("/api/booking-submissions/admin", token)
 }
 
+export async function updateAdminBookingStatus(token: string, id: string, status: BookingStatus): Promise<AdminBookingSubmission> {
+  return fetchAdminJson<AdminBookingSubmission>(`/api/booking-submissions/admin/${id}/status`, token, { method: 'PATCH', body: JSON.stringify({ status }) })
+}
+
+export async function updateAdminBookingTrip(
+  token: string,
+  id: string,
+  body: { trip: BookingTrip; departure: { trek: string | null; startDate: string } }
+): Promise<AdminBookingSubmission> {
+  return fetchAdminJson<AdminBookingSubmission>(`/api/booking-submissions/admin/${id}/trip`, token, { method: 'PATCH', body: JSON.stringify(body) })
+}
+
+export async function getAdminDepartureBookings(token: string): Promise<AdminDepartureBookings> {
+  return fetchAdminJson<AdminDepartureBookings>('/api/booking-submissions/admin/departures', token)
+}
+
 export async function markAdminBookingRead(token: string, id: string): Promise<AdminBookingSubmission> {
   return fetchAdminJson<AdminBookingSubmission>("/api/booking-submissions/admin/" + id + "/read", token, { method: "PATCH" })
 }
@@ -1340,7 +1378,10 @@ export interface ReviewRequestInfo {
   preview: { subject: string; text: string }
   customized: boolean
   reviewUrl: string
+  /** Tripadvisor and Trustpilot: sent by hand only. */
+  sites?: Record<ReviewSite, { name: string; reviewUrl: string; sentAt: string | null; error: string; preview: { subject: string; text: string } }>
 }
+export type ReviewSite = 'tripadvisor' | 'trustpilot'
 export async function getReviewRequest(token: string, bookingId: string): Promise<ReviewRequestInfo> {
   return fetchAdminJson<ReviewRequestInfo>(`/api/booking-submissions/admin/${bookingId}/review-request`, token)
 }
@@ -1364,8 +1405,8 @@ export async function updateReviewRequestEmail(token: string, bookingId: string,
 export async function resetReviewRequestEmail(token: string, bookingId: string): Promise<void> {
   await fetchAdminJson(`/api/booking-submissions/admin/${bookingId}/review-request/email`, token, { method: 'DELETE' })
 }
-export async function sendReviewRequestNow(token: string, bookingId: string): Promise<void> {
-  await fetchAdminJson(`/api/booking-submissions/admin/${bookingId}/review-request/send`, token, { method: 'POST' })
+export async function sendReviewRequestNow(token: string, bookingId: string, site: 'google' | ReviewSite = 'google'): Promise<void> {
+  await fetchAdminJson(`/api/booking-submissions/admin/${bookingId}/review-request/send`, token, { method: 'POST', body: JSON.stringify({ site }) })
 }
 export async function setReviewRequestStatus(token: string, bookingId: string, status: 'skipped' | 'pending'): Promise<void> {
   await fetchAdminJson(`/api/booking-submissions/admin/${bookingId}/review-request`, token, { method: 'PATCH', body: JSON.stringify({ status }) })
@@ -1694,10 +1735,10 @@ export async function deleteAlert(token: string, id: string): Promise<void> {
 }
 
 // ============= ADMIN USER MANAGEMENT =============
-export async function createAdminInvite(token: string, email: string): Promise<AdminInvite> {
+export async function createAdminInvite(token: string, email: string, role: 'editor' | 'admin' = 'editor'): Promise<AdminInvite> {
   return fetchAdminJson<AdminInvite>('/api/admin/invites', token, {
     method: 'POST',
-    body: JSON.stringify({ email }),
+    body: JSON.stringify({ email, role }),
   })
 }
 
