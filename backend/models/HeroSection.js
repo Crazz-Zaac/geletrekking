@@ -12,6 +12,8 @@ const heroSectionSchema = new mongoose.Schema(
     overlay: { type: String, default: "linear-gradient(135deg, rgba(13, 110, 140, 0.55) 0%, rgba(59, 130, 246, 0.55) 100%)" },
     ctaText: { type: String, default: "Explore Treks" },
     ctaLink: { type: String, default: "/destinations" },
+    // Blog post slugs for the homepage "Trek guides" block, in order (up to three).
+    featuredGuides: { type: [{ type: String, trim: true }], default: [] },
   },
   { timestamps: true }
 );
