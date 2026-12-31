@@ -384,6 +384,8 @@ export interface AdminAboutTeamMember {
   name: string
   role: string
   description: string
+  /** Meta description for this person's author page; the bio is used when empty. */
+  seoDescription?: string
   imageUrl: string
   licenceNumber?: string
   guidingSince?: number | null

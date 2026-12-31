@@ -285,6 +285,16 @@
   line-height: 1.6;
   resize: vertical;
 }
+/* Fields in list editors (About page values, reasons, numbers) read as text
+   and show their frame only on hover or focus. */
+.admin-ui :is(input, textarea).quiet-field:not(:hover):not(:focus) {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+.admin-ui textarea.quiet-field {
+  resize: none;
+}
 .admin-ui select:not([multiple]) {
   appearance: none;
   padding-right: 2.25rem;
