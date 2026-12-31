@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, CalendarDays, Clock3, Compass, Heart, Search, X } from 'lucide-react';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
@@ -11,10 +11,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { getBlogs, type UiBlogPost } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { tagSlug } from '@/lib/blog-tags';
+import { BLOG_PAGE_SIZE, BlogPagination } from './pagination';
 
 type BlogSortOption = 'latest' | 'oldest' | 'readTime' | 'az';
 
-const BLOG_BATCH_SIZE = 9;
 const ALL = 'All';
 
 function isSortOption(value: string | null): value is BlogSortOption {
@@ -42,7 +42,7 @@ function readTimeLabel(value: string) {
   return /read/i.test(value) ? value : `${value} read`;
 }
 
-function BlogContent({ initialPosts }: { initialPosts: UiBlogPost[] }) {
+function BlogContent({ initialPosts, page }: { initialPosts: UiBlogPost[]; page: number }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -52,8 +52,6 @@ function BlogContent({ initialPosts }: { initialPosts: UiBlogPost[] }) {
   const [selectedHashtag, setSelectedHashtag] = useState(ALL);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<BlogSortOption>('latest');
-  const [visibleCount, setVisibleCount] = useState(BLOG_BATCH_SIZE);
-  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     // Data is rendered on the server; only fetch in the browser as a fallback.
@@ -101,6 +99,8 @@ function BlogContent({ initialPosts }: { initialPosts: UiBlogPost[] }) {
     else params.delete('q');
     if (sort !== 'latest') params.set('sort', sort);
     else params.delete('sort');
+    // Filtered results are one list; page numbers only apply to the full listing.
+    params.delete('page');
     const nextQuery = params.toString();
     router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, { scroll: false });
   };
@@ -144,28 +144,16 @@ function BlogContent({ initialPosts }: { initialPosts: UiBlogPost[] }) {
     return list;
   }, [selectedHashtag, searchQuery, sortBy, posts]);
 
-  useEffect(() => {
-    setVisibleCount(BLOG_BATCH_SIZE);
-  }, [selectedHashtag, searchQuery, sortBy, posts]);
-
-  useEffect(() => {
-    const target = loadMoreRef.current;
-    if (!target) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) setVisibleCount((prev) => Math.min(prev + BLOG_BATCH_SIZE, filteredPosts.length));
-      },
-      { rootMargin: '200px' }
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [filteredPosts.length]);
-
   const isFiltered = selectedHashtag !== ALL || searchQuery.trim() !== '' || sortBy !== 'latest';
-  const visiblePosts = filteredPosts.slice(0, visibleCount);
-  const hasMorePosts = visibleCount < filteredPosts.length;
-  // A big "featured" story only on the unfiltered page; filtered results are a plain grid.
-  const featuredPost = !isFiltered ? filteredPosts[0] : undefined;
+  // The full listing is split into pages with real links (/blog?page=2), so visitors and
+  // search engines can reach every post. Filtered results show every match on one page.
+  const pageCount = Math.max(1, Math.ceil(filteredPosts.length / BLOG_PAGE_SIZE));
+  const currentPage = isFiltered ? 1 : Math.min(page, pageCount);
+  const visiblePosts = isFiltered
+    ? filteredPosts
+    : filteredPosts.slice((currentPage - 1) * BLOG_PAGE_SIZE, currentPage * BLOG_PAGE_SIZE);
+  // A big "featured" story only on the first unfiltered page; elsewhere a plain grid.
+  const featuredPost = !isFiltered && currentPage === 1 ? visiblePosts[0] : undefined;
   const gridPosts = featuredPost ? visiblePosts.slice(1) : visiblePosts;
 
   return (
@@ -269,7 +257,11 @@ function BlogContent({ initialPosts }: { initialPosts: UiBlogPost[] }) {
 
               {gridPosts.length > 0 && (
                 <div>
-                  {featuredPost && <h2 className="mb-6 font-serif text-2xl font-bold text-foreground">More stories</h2>}
+                  {featuredPost ? (
+                    <h2 className="mb-6 font-serif text-2xl font-bold text-foreground">More stories</h2>
+                  ) : !isFiltered && currentPage > 1 ? (
+                    <h2 className="mb-6 font-serif text-2xl font-bold text-foreground">Older stories, page {currentPage}</h2>
+                  ) : null}
                   <div className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                     {gridPosts.map((post) => (
                       <BlogCard key={post.slug} post={post} />
@@ -278,9 +270,7 @@ function BlogContent({ initialPosts }: { initialPosts: UiBlogPost[] }) {
                 </div>
               )}
 
-              {hasMorePosts && (
-                <div ref={loadMoreRef} className="text-center text-xs text-muted-foreground">Loading more stories…</div>
-              )}
+              {!isFiltered && <BlogPagination page={currentPage} pageCount={pageCount} />}
             </div>
           )}
 
@@ -306,10 +296,10 @@ function BlogContent({ initialPosts }: { initialPosts: UiBlogPost[] }) {
   );
 }
 
-export function BlogListClient({ initialPosts }: { initialPosts: UiBlogPost[] }) {
+export function BlogListClient({ initialPosts, page = 1 }: { initialPosts: UiBlogPost[]; page?: number }) {
   return (
     <Suspense fallback={<div className="min-h-screen bg-background pt-16" />}>
-      <BlogContent initialPosts={initialPosts} />
+      <BlogContent initialPosts={initialPosts} page={page} />
     </Suspense>
   );
 }
