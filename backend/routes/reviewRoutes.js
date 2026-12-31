@@ -1,4 +1,5 @@
 const express = require('express');
+const sharp = require('sharp');
 const { getReviews, getAvatarSource, isAllowedAvatar } = require('../utils/featurableReviews');
 
 const router = express.Router();
@@ -58,12 +59,22 @@ router.get('/avatar/:id', async (req, res) => {
     }
     const type = upstream.headers.get('content-type') || '';
     if (!upstream.ok || !/^image\/(jpeg|png|webp|gif|avif)/.test(type)) return res.status(404).end();
-    const body = Buffer.from(await upstream.arrayBuffer());
-    if (body.length > AVATAR_MAX_BYTES) return res.status(404).end();
+    const original = Buffer.from(await upstream.arrayBuffer());
+    if (original.length > AVATAR_MAX_BYTES) return res.status(404).end();
+
+    // Shown at 40px: an 80px WebP covers 2x screens (a few KB instead of tens).
+    let body = original;
+    let outType = type;
+    try {
+      body = await sharp(original, { limitInputPixels: 4096 * 4096 }).resize(80, 80, { fit: 'cover' }).webp({ quality: 78 }).toBuffer();
+      outType = 'image/webp';
+    } catch {
+      // Keep the original if it can't be converted.
+    }
 
     if (avatarCache.size >= AVATAR_CACHE_LIMIT) avatarCache.delete(avatarCache.keys().next().value);
-    avatarCache.set(id, { body, type, cachedAt: Date.now() });
-    res.set({ 'Content-Type': type, 'Cache-Control': AVATAR_BROWSER_CACHE, 'X-Content-Type-Options': 'nosniff' });
+    avatarCache.set(id, { body, type: outType, cachedAt: Date.now() });
+    res.set({ 'Content-Type': outType, 'Cache-Control': AVATAR_BROWSER_CACHE, 'X-Content-Type-Options': 'nosniff' });
     return res.send(body);
   } catch {
     return res.status(404).end();

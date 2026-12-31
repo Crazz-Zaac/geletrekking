@@ -605,8 +605,8 @@ export default function TrekDetailClient({
       {/* The trek at a glance, over the bottom of the photo. */}
       {kpis.length > 0 ? (
         <div ref={glanceRef} className="relative z-10 mx-auto -mt-16 max-w-[1200px] px-4 sm:px-8 md:-mt-[72px]">
-          <dl className="overflow-hidden rounded-2xl border border-brand-line bg-white shadow-[0_12px_32px_-12px_rgba(24,26,64,0.22)]">
-            <div
+          <div className="overflow-hidden rounded-2xl border border-brand-line bg-white shadow-[0_12px_32px_-12px_rgba(24,26,64,0.22)]">
+            <dl
               className="-ml-px -mt-px grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(var(--kpi-cols),minmax(0,1fr))]"
               style={{ '--kpi-cols': kpis.length } as CSSProperties}
             >
@@ -627,8 +627,8 @@ export default function TrekDetailClient({
                   {kpi.below ? <dd className="mt-1.5 text-[13px] leading-[19px] text-brand-ink-2">{kpi.below}</dd> : null}
                 </div>
               ))}
-            </div>
-          </dl>
+            </dl>
+          </div>
         </div>
       ) : null}
 
@@ -751,6 +751,8 @@ export default function TrekDetailClient({
                   <img
                     src={trek.mapImageUrl}
                     alt={trek.title + " route map"}
+                    width={1200}
+                    height={900}
                     className="h-auto max-h-[720px] w-full rounded-xl border border-brand-line bg-white object-contain"
                     loading="lazy"
                   />
@@ -822,9 +824,16 @@ export default function TrekDetailClient({
                     <ul className="flex flex-wrap gap-2">
                       {season.ranges.map((range) => {
                         const label = formatDepartureRange(range.startDate, range.endDate)
+                        const short = chipLabel(range)
+                        // Screen readers hear the visible text plus the year: "Ask about 14–26 Mar 2027, Open".
                         const inner = (
                           <>
-                            <span className="font-mono text-sm font-medium tabular-nums">{chipLabel(range)}</span>
+                            <span className="font-mono text-sm font-medium tabular-nums">
+                              {range.status !== 'booked' ? <span className="sr-only">Ask about </span> : null}
+                              {short}
+                              {short !== label ? <span className="sr-only">{label.slice(short.length)}</span> : null}
+                              <span className="sr-only">,</span>
+                            </span>
                             <small className={cn('flex items-center gap-1.5 text-xs before:h-1.5 before:w-1.5 before:rounded-full before:bg-current', STATUS_TEXT[range.status])}>
                               {STATUS_LABEL[range.status]}
                             </small>
@@ -838,7 +847,6 @@ export default function TrekDetailClient({
                               <button
                                 type="button"
                                 onClick={() => inquireAbout({ departure: label })}
-                                aria-label={`Ask about ${label}, ${STATUS_LABEL[range.status].toLowerCase()}`}
                                 className="inline-grid min-w-[132px] gap-0.5 rounded-[10px] border border-brand-line-2 bg-white px-3.5 py-2 text-left transition-colors hover:border-brand-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-ink"
                               >
                                 {inner}
