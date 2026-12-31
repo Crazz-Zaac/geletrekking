@@ -69,6 +69,7 @@ function Avatar({ review }: { review: SiteReview }) {
         alt={`${review.name} profile photo`}
         width={40}
         height={40}
+        loading="lazy"
         decoding="async"
         onError={() => setBroken(true)}
         className="h-10 w-10 shrink-0 rounded-full bg-brand-mist object-cover"

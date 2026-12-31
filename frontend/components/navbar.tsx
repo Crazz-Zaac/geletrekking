@@ -204,7 +204,8 @@ export function Navbar() {
         // See-through only over the photo heroes (homepage, trek pages); solid navy elsewhere.
         scrolled || !(pathname === '/' || onTrekPage)
           ? 'bg-brand-night/95 backdrop-blur-md'
-          : 'bg-brand-night/55 backdrop-blur-sm'
+          : // A darker band at the top keeps the white name and links readable over any photo.
+            'bg-[linear-gradient(180deg,rgb(26_29_66/0.92)_0%,rgb(26_29_66/0.72)_100%)] backdrop-blur-sm'
       )}
     >
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
@@ -212,7 +213,7 @@ export function Navbar() {
         <Link href="/" className="flex min-h-11 items-center gap-2 group shrink-0">
           <Image
             src={settings.logoUrl || '/geletrekking.png'}
-            alt={settings.siteName || 'Gele Trekking'}
+            alt=""
             width={36}
             height={36}
             className="h-9 w-9 rounded-md bg-white object-cover"

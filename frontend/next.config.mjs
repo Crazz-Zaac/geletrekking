@@ -326,6 +326,13 @@ const nextConfig = {
     ]
   },
   reactStrictMode: true,
+  // Skip Next's old-browser polyfills; supported browsers already have them (see lib/no-legacy-polyfills.js).
+  turbopack: {
+    resolveAlias: {
+      '../build/polyfills/polyfill-module': './lib/no-legacy-polyfills.js',
+      'next/dist/build/polyfills/polyfill-module': './lib/no-legacy-polyfills.js',
+    },
+  },
   experimental: {
     // inlineCss was measured and rejected: Next embeds the CSS three times
     // (style tag + RSC payload), doubling the gzipped HTML (89 -> 178 KB) and

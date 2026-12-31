@@ -89,7 +89,7 @@ export function Footer() {
             <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 text-[17px] font-medium text-white">
               <Image
                 src={settings.logoUrl || '/geletrekking.png'}
-                alt={settings.siteName || 'Gele Trekking'}
+                alt=""
                 width={32}
                 height={32}
                 className="h-8 w-8 rounded-md bg-white object-cover"
