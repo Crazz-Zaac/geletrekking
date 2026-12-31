@@ -61,8 +61,8 @@ Install or replace it:
 
 Monitoring: `backend/cron/sslMonitor.js` checks the certificate nginx serves
 daily at 09:00 Nepal time and emails `SSL_ALERT_EMAIL` (default
-`SUPERADMIN_EMAIL`) when 21 days or fewer remain. The admin dashboard shows the
-same status. nginx also reloads by itself within 5 minutes if `ssl/fullchain.pem`
+`SUPERADMIN_EMAIL`) when 30 days or fewer remain. The admin dashboard shows the
+certificate's end date and warns at the same point. nginx also reloads by itself within 5 minutes if `ssl/fullchain.pem`
 changes (`nginx/40-cert-reload-watcher.sh`).
 
 **Important:** an Origin Certificate only works while Cloudflare proxying
