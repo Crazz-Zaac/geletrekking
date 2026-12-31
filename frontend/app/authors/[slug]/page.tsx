@@ -53,7 +53,8 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
   const facts = careerFacts(member)
   return buildMetadata({
     title: `${member.name}, ${member.role}`,
-    description: [member.description, facts[0] ? `${facts[0]}.` : ''].filter(Boolean).join(' ').slice(0, 300),
+    description:
+      member.seoDescription?.trim() || [member.description, facts[0] ? `${facts[0]}.` : ''].filter(Boolean).join(' ').slice(0, 300),
     path: authorPath(member.name),
     image: member.imageUrl || undefined,
     keywords: [member.name, 'Gele Trekking', 'Nepal trekking guide'],

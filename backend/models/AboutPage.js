@@ -58,6 +58,8 @@ const teamMemberSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     role: { type: String, required: true, trim: true },
     description: { type: String, default: "", trim: true },
+    // Meta description for this person's author page; the bio is used when empty.
+    seoDescription: { type: String, default: "", trim: true, maxlength: 300 },
     imageUrl: { type: String, default: "", trim: true },
     // official trekking guide licence, shown on the About page when filled in
     licenceNumber: { type: String, default: "", trim: true, maxlength: 60 },
