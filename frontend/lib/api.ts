@@ -107,7 +107,7 @@ export interface AdminTrek {
   price_usd?: number
   pricing_tiers?: AdminPricingTier[]
   duration_days?: number
-  difficulty?: 'Easy' | 'Moderate' | 'Hard'
+  difficulty?: 'Easy' | 'Moderate' | 'Challenging' | 'Hard'
   group_size_min?: number
   group_size_max?: number
   max_altitude_meters?: number
@@ -601,7 +601,7 @@ interface BackendTrek {
   price_usd?: number
   pricing_tiers?: AdminPricingTier[]
   duration_days?: number
-  difficulty?: 'Easy' | 'Moderate' | 'Hard'
+  difficulty?: 'Easy' | 'Moderate' | 'Challenging' | 'Hard'
   group_size_min?: number
   group_size_max?: number
   max_altitude_meters?: number
@@ -781,10 +781,8 @@ function mapTrek(trek: BackendTrek): Trek {
     : inferRegion(title)
   const slug = trek.slug?.trim() || slugify(title)
   function normalizeDifficultyFull(level?: string): Trek['difficulty'] {
-    if (level === 'Easy') return 'Easy'
-    if (level === 'Moderate') return 'Moderate'
-    if (level === 'Hard') return 'Challenging'
-    return 'Challenging'
+    if (level === 'Easy' || level === 'Moderate' || level === 'Challenging' || level === 'Hard') return level
+    return 'Moderate'
   }
   const groupSize =
     trek.group_size_min && trek.group_size_max

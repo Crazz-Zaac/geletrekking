@@ -26,7 +26,8 @@ export interface Trek {
   region: 'Everest' | 'Annapurna' | 'Langtang' | 'Mustang' | 'Manaslu' | 'Other'
   regionDescription?: string
   duration: number
-  difficulty: 'Easy' | 'Moderate' | 'Strenuous' | 'Challenging'
+  /** Same four levels as the admin trek form, easiest first. */
+  difficulty: 'Easy' | 'Moderate' | 'Challenging' | 'Hard'
   maxAltitude: number
   /** Where the highest point is, e.g. Kala Patthar. */
   maxAltitudePlace?: string
@@ -98,7 +99,7 @@ export const treks: Trek[] = [
     title: 'Everest Base Camp Trek',
     region: 'Everest',
     duration: 14,
-    difficulty: 'Strenuous',
+    difficulty: 'Challenging',
     maxAltitude: 5364,
     price: 1299,
     groupSize: '2–12',
