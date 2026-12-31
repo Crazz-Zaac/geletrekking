@@ -27,6 +27,15 @@ const alertSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    // Optional schedule: the alert shows only from startsAt (inclusive) until endsAt (exclusive).
+    startsAt: {
+      type: Date,
+      default: null,
+    },
+    endsAt: {
+      type: Date,
+      default: null,
+    },
     backgroundColor: {
       type: String,
       default: '#3B82F6', // blue-500
@@ -69,5 +78,7 @@ const alertSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+alertSchema.index({ isActive: 1, type: 1, startsAt: 1, endsAt: 1 });
 
 module.exports = mongoose.model('Alert', alertSchema);

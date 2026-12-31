@@ -5,7 +5,9 @@ import { useEffect, useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Plus, Edit2, Trash2, AlertCircle, ExternalLink } from 'lucide-react'
+import { Plus, Edit2, Trash2, AlertCircle, ExternalLink, X } from 'lucide-react'
+import { DateField } from '@/components/admin/date-field'
+import { alertStatus, formatNepalMoment, fromNepalParts, toNepalParts, type AlertStatus } from '@/lib/alert-schedule'
 import { toast } from 'sonner'
 import { Field, FieldGrid, SelectInput, TextArea, ToggleField } from '@/components/admin/form-kit'
 import { getAdminToken } from '@/lib/admin-auth'
@@ -31,6 +33,68 @@ const getInitialFormData = (): Partial<AdminAlert> => {
     bodyColor: preset.bodyColor,
     priority: 0,
   }
+}
+
+/** A moment picked as a date plus a time to the second, in Nepal time. Empty means "no limit". */
+function ScheduleField({
+  label,
+  hint,
+  value,
+  onChange,
+  defaultTime,
+}: {
+  label: string
+  hint: string
+  value?: string | null
+  onChange: (value: string | null) => void
+  /** Used when a date is picked before a time, e.g. 00:00:00 for a start. */
+  defaultTime: string
+}) {
+  const parts = toNepalParts(value)
+  const timeId = `alert-${label.toLowerCase().replace(/\W+/g, '-')}-time`
+  const todayNepal = toNepalParts(new Date().toISOString()).date
+  return (
+    <fieldset className="min-w-0 space-y-1.5">
+      <legend className="text-sm font-medium text-foreground">{label}</legend>
+      <div className="flex flex-wrap items-center gap-2">
+        <DateField label={`${label} date`} value={parts.date} onChange={(date) => onChange(fromNepalParts(date, parts.time || defaultTime))} />
+        <label htmlFor={timeId} className="sr-only">{label} time (hours, minutes, seconds)</label>
+        <input
+          id={timeId}
+          type="time"
+          step={1}
+          value={parts.time}
+          onChange={(e) => {
+            if (!e.target.value) return
+            onChange(fromNepalParts(parts.date || todayNepal, e.target.value))
+          }}
+          className="h-9 w-[8.5rem] rounded-lg border border-input bg-card px-2 text-sm tabular-nums"
+        />
+        {value && (
+          <Button type="button" variant="ghost" size="sm" className="h-9 gap-1 text-muted-foreground" onClick={() => onChange(null)} aria-label={`Clear ${label.toLowerCase()}`}>
+            <X className="h-4 w-4" /> Clear
+          </Button>
+        )}
+      </div>
+      <p className="text-xs text-muted-foreground">{hint}</p>
+    </fieldset>
+  )
+}
+
+const STATUS_BADGE: Record<AlertStatus, string> = {
+  off: 'bg-gray-500 text-white',
+  scheduled: 'bg-[#282c62] text-white',
+  live: 'bg-emerald-700 text-white',
+  ended: 'bg-gray-500 text-white',
+}
+
+/** "Live until …", "Scheduled: starts …", "Ended …", "Inactive". */
+function statusText(alert: Partial<AdminAlert>, now = Date.now()) {
+  const status = alertStatus(alert, now)
+  if (status === 'off') return 'Inactive'
+  if (status === 'scheduled') return `Scheduled: starts ${formatNepalMoment(alert.startsAt)}`
+  if (status === 'ended') return `Ended ${formatNepalMoment(alert.endsAt)}`
+  return alert.endsAt ? `Live until ${formatNepalMoment(alert.endsAt)}` : 'Live'
 }
 
 function applyPresetToForm(formData: Partial<AdminAlert>, icon: AdminAlert['icon']): Partial<AdminAlert> {
@@ -80,13 +144,17 @@ export function AlertsTab() {
       toast.error('Add a title and a message.')
       return
     }
+    if (formData.startsAt && formData.endsAt && new Date(formData.endsAt) <= new Date(formData.startsAt)) {
+      toast.error('The end time must be after the start time.')
+      return
+    }
 
     try {
       const token = getAdminToken()
       if (!token) return
 
       const selectedIcon = (formData.icon || 'info') as AdminAlert['icon']
-      const preparedPayload = applyPresetToForm(formData, selectedIcon)
+      const preparedPayload = { ...applyPresetToForm(formData, selectedIcon), startsAt: formData.startsAt || null, endsAt: formData.endsAt || null }
 
       if (editingId) {
         await updateAlert(token, editingId, preparedPayload)
@@ -176,11 +244,11 @@ export function AlertsTab() {
                   >
                     {alert.type === 'global' ? 'Global' : 'Destinations'}
                   </span>
-                  {!alert.isActive && (
-                    <span className="text-xs px-2 py-0.5 rounded bg-gray-500 text-white">
-                      Inactive
-                    </span>
-                  )}
+                  {(() => {
+                    const status = alertStatus(alert)
+                    if (status === 'live' && !alert.endsAt) return null
+                    return <span className={`text-xs px-2 py-0.5 rounded ${STATUS_BADGE[status]}`}>{statusText(alert)}</span>
+                  })()}
                 </div>
                 <p
                   className="text-xs opacity-90 line-clamp-2"
@@ -193,6 +261,7 @@ export function AlertsTab() {
                 <Button
                   size="sm"
                   variant="ghost"
+                  aria-label={`Edit ${alert.title}`}
                   onClick={() => handleEdit(alert)}
                   className="h-8 w-8 p-0"
                 >
@@ -201,6 +270,7 @@ export function AlertsTab() {
                 <Button
                   size="sm"
                   variant="ghost"
+                  aria-label={`Delete ${alert.title}`}
                   onClick={() => handleDelete(alert._id || '')}
                   className="h-8 w-8 p-0 text-destructive hover:text-destructive"
                 >
@@ -275,8 +345,32 @@ export function AlertsTab() {
                 <Field label="Priority" hint="0–10. Higher shows first.">
                   <Input className="h-10" type="number" min={0} max={10} value={formData.priority ?? 0} onChange={(e) => setFormData({ ...formData, priority: Math.min(10, Math.max(0, parseInt(e.target.value) || 0)) })} />
                 </Field>
-                <ToggleField className="self-end" label="Active" description="Visible on the website." checked={formData.isActive !== false} onCheckedChange={(isActive) => setFormData({ ...formData, isActive })} />
+                <ToggleField className="self-end" label="Active" description="Visible on the website (within the schedule below)." checked={formData.isActive !== false} onCheckedChange={(isActive) => setFormData({ ...formData, isActive })} />
               </FieldGrid>
+
+              <div className="space-y-4 rounded-lg border border-border p-4">
+                <div>
+                  <p className="text-sm font-medium text-foreground">Schedule</p>
+                  <p className="text-xs text-muted-foreground">Optional. Times are Nepal time (UTC+5:45). Leave both empty to show the alert whenever it is active.</p>
+                </div>
+                <ScheduleField label="Start" hint="Empty: shows straight away." defaultTime="00:00:00" value={formData.startsAt} onChange={(startsAt) => setFormData((prev) => ({ ...prev, startsAt }))} />
+                <ScheduleField label="End" hint="Empty: shows until you turn it off." defaultTime="23:59:59" value={formData.endsAt} onChange={(endsAt) => setFormData((prev) => ({ ...prev, endsAt }))} />
+                {formData.startsAt && formData.endsAt && new Date(formData.endsAt) <= new Date(formData.startsAt) ? (
+                  <p role="alert" className="text-sm font-medium text-destructive">The end time must be after the start time.</p>
+                ) : (
+                  <p role="status" className="text-sm text-muted-foreground">
+                    {formData.isActive === false
+                      ? 'Inactive: not shown on the website.'
+                      : alertStatus(formData) === 'ended'
+                        ? 'This end time has passed, so the alert will not show.'
+                        : formData.startsAt && alertStatus(formData) === 'scheduled'
+                          ? `Shows from ${formatNepalMoment(formData.startsAt)}${formData.endsAt ? ` until ${formatNepalMoment(formData.endsAt)}` : ''}.`
+                          : formData.endsAt
+                            ? `Shows now until ${formatNepalMoment(formData.endsAt)}.`
+                            : 'Shows now, with no end time.'}
+                  </p>
+                )}
+              </div>
 
               <div className="space-y-2">
                 <p className="text-sm font-medium text-foreground">Preview</p>

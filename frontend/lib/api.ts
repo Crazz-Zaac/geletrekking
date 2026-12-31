@@ -429,6 +429,9 @@ export interface AdminAlert {
   bodyColor?: string
   ctaUrl?: string
   ctaLabel?: string
+  /** Optional schedule (ISO dates): shown from startsAt until endsAt. */
+  startsAt?: string | null
+  endsAt?: string | null
   priority?: number
   createdAt?: string
   updatedAt?: string
