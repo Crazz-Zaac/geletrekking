@@ -36,15 +36,17 @@ const tripEssentialSchema = new mongoose.Schema({
   detail: { type: String, trim: true },
 });
 
-// tracks when the trek is open for booking, fully booked, or has limited spots
+// tracks when the trek is open for booking, guaranteed to run, fully booked, or has limited spots
 const availabilitySchema = new mongoose.Schema({
   start_date: { type: Date, required: true },
   end_date: { type: Date, required: true },
   status: {
     type: String,
-    enum: ["available", "booked", "limited"],
+    enum: ["available", "guaranteed", "booked", "limited"],
     default: "available",
   },
+  // With "limited": how many places are left ("2 spots left"); empty shows "Few places left".
+  spots_left: { type: Number, min: 1, max: 99 },
   note: { type: String, default: "" },
 });
 

@@ -46,13 +46,21 @@ export function getRangesForDate(date: string, ranges: CalendarAvailabilityRange
   return ranges.filter((range) => range.startDate <= date && date <= range.endDate)
 }
 
-export type DepartureStatus = 'available' | 'limited' | 'booked'
+export type DepartureStatus = 'available' | 'guaranteed' | 'limited' | 'booked'
+
+/** What a departure says on the website: "Guaranteed", "2 spots left", "Few places left", "Open" or "Full". */
+export function departureStatusLabel(range: { status?: string; spotsLeft?: number }): string {
+  if (range.status === 'guaranteed') return 'Guaranteed'
+  if (range.status === 'booked') return 'Full'
+  if (range.status === 'limited') return range.spotsLeft ? `${range.spotsLeft} ${range.spotsLeft === 1 ? 'spot' : 'spots'} left` : 'Few places left'
+  return 'Open'
+}
 export type DepartureRange = CalendarAvailabilityRange & { status: DepartureStatus }
 
 export function getDepartureRanges(ranges: TrekAvailabilityRange[]): DepartureRange[] {
   return ranges
     .filter((range) => parseCalendarDate(range.startDate) && parseCalendarDate(range.endDate) && range.startDate <= range.endDate)
-    .filter((range) => range.status === undefined || ['available', 'limited', 'booked'].includes(range.status))
+    .filter((range) => range.status === undefined || ['available', 'guaranteed', 'limited', 'booked'].includes(range.status))
     .map((range) => ({ ...range, status: range.status || 'available' } as DepartureRange))
     .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate))
 }
@@ -63,6 +71,7 @@ export function getMonthDepartures(ranges: DepartureRange[], year: number, month
 }
 
 export function getDepartureStatus(ranges: DepartureRange[]): DepartureStatus | undefined {
+  if (ranges.some((range) => range.status === 'guaranteed')) return 'guaranteed'
   if (ranges.some((range) => range.status === 'available')) return 'available'
   if (ranges.some((range) => range.status === 'limited')) return 'limited'
   return ranges.length ? 'booked' : undefined
@@ -83,7 +92,8 @@ export type NextDeparture<T> = {
   trek: T
   startDate: string
   endDate: string
-  status: 'available' | 'limited'
+  status: 'available' | 'guaranteed' | 'limited'
+  spotsLeft?: number
 }
 
 /**
@@ -104,7 +114,7 @@ export function getNextDepartures<T extends { availabilityRanges?: TrekAvailabil
     const next = getDepartureRanges(trek.availabilityRanges ?? []).find(
       (range) => range.startDate >= earliest && range.status !== 'booked'
     )
-    if (next) found.push({ trek, startDate: next.startDate, endDate: next.endDate, status: next.status as 'available' | 'limited' })
+    if (next) found.push({ trek, startDate: next.startDate, endDate: next.endDate, status: next.status as NextDeparture<T>['status'], spotsLeft: next.spotsLeft })
   }
   return found.sort((a, b) => a.startDate.localeCompare(b.startDate)).slice(0, limit)
 }

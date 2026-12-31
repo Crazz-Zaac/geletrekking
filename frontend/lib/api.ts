@@ -64,7 +64,9 @@ export interface AdminAvailabilityRange {
   _id?: string
   start_date: string
   end_date: string
-  status?: "available" | "booked" | "limited"
+  status?: "available" | "guaranteed" | "booked" | "limited"
+  /** With "limited": places left. */
+  spots_left?: number
   note?: string
 }
 
@@ -879,6 +881,7 @@ function mapTrek(trek: BackendTrek): Trek {
         startDate: range.start_date.slice(0, 10),
         endDate: range.end_date.slice(0, 10),
         status: range.status || 'available',
+        spotsLeft: range.status === 'limited' && range.spots_left ? range.spots_left : undefined,
         note: range.note,
       })),
     transportation,

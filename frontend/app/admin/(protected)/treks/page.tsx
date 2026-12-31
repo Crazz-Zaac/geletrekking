@@ -78,7 +78,9 @@ type TripEssentialForm = {
 type AvailabilityRangeForm = {
   start_date: string
   end_date: string
-  status: 'available' | 'limited' | 'booked'
+  status: 'available' | 'guaranteed' | 'limited' | 'booked'
+  /** With "limited": places left; empty shows "Few places left". */
+  spots_left?: number
   note: string
 }
 
@@ -286,7 +288,13 @@ function formToPayload(form: TrekForm): Partial<AdminTrek> {
     ...(form.best_months.length ? { best_months: [...form.best_months].sort((a, b) => a - b) } : {}),
     availability: form.availability
       .filter((range) => range.start_date && range.end_date)
-      .map((range) => ({ start_date: range.start_date, end_date: range.end_date, status: range.status, note: range.note.trim() })),
+      .map((range) => ({
+        start_date: range.start_date,
+        end_date: range.end_date,
+        status: range.status,
+        ...(range.status === 'limited' && range.spots_left ? { spots_left: range.spots_left } : {}),
+        note: range.note.trim(),
+      })),
     season_tag: form.season_tag.trim() || undefined,
     image_url: form.image_url.trim() || undefined,
     // Built from the same list the photo editor shows, so descriptions stay aligned.
@@ -363,6 +371,7 @@ function trekToForm(item: AdminTrek): TrekForm {
         start_date: range.start_date.slice(0, 10),
         end_date: range.end_date.slice(0, 10),
         status: range.status || 'available',
+        spots_left: range.status === 'limited' ? range.spots_left : undefined,
         note: range.note || '',
       }))
       .sort((a, b) => a.start_date.localeCompare(b.start_date) || a.end_date.localeCompare(b.end_date)),

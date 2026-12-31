@@ -58,6 +58,7 @@ function Stat({ label, value, note, alert = false, href }: { label: string; valu
 }
 
 const DEPARTURE_STATUS = {
+  guaranteed: { label: 'Guaranteed', tone: 'ok' },
   available: { label: 'Open', tone: 'ok' },
   limited: { label: 'Few left', tone: 'deposit' },
   booked: { label: 'Full', tone: 'quiet' },
@@ -127,6 +128,7 @@ export default function AdminDashboardPage() {
             trek,
             days: trek.duration_days || 0,
             status: range.status || 'available',
+            spotsLeft: range.status === 'limited' ? range.spots_left : undefined,
             booked: counts[`${trek._id}:${start}`] || 0,
           }
         })
@@ -268,7 +270,7 @@ export default function AdminDashboardPage() {
                           {[departure.days ? `${departure.days} days` : '', departure.booked ? `${departure.booked} booked` : ''].filter(Boolean).join(' · ')}
                         </span>
                       </span>
-                      <Pill tone={status.tone}>{status.label}</Pill>
+                      <Pill tone={status.tone}>{departure.spotsLeft ? `${departure.spotsLeft} left` : status.label}</Pill>
                     </Link>
                   </li>
                 )
