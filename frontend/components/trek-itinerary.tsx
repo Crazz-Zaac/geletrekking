@@ -8,14 +8,19 @@ import { AltitudeProfile } from '@/components/altitude-profile'
 import { Alt } from '@/components/altitude'
 import { cn } from '@/lib/utils'
 
+const TAG = 'ml-2 inline-block whitespace-nowrap rounded-md px-2 py-0.5 align-[1px] text-xs font-medium'
+
 function DayRow({
   row,
   open,
+  isHighest,
   onToggle,
   renderText,
 }: {
   row: ItineraryRow
   open: boolean
+  /** The highest overnight stop of the trek. */
+  isHighest: boolean
   onToggle: () => void
   renderText: (value: string) => ReactNode
 }) {
@@ -52,7 +57,8 @@ function DayRow({
           <span className="font-mono text-[13px] tabular-nums text-brand-ink-3">Day {row.day}</span>
           <span className="font-medium">
             {row.route}
-            {row.isAcclimatisation ? <span className="ml-2 text-xs font-normal text-brand-green">Rest day</span> : null}
+            {isHighest ? <span className={cn(TAG, 'bg-brand-orange-soft text-brand-orange-ink')}>Highest point</span> : null}
+            {row.isAcclimatisation ? <span className={cn(TAG, 'bg-brand-yellow-soft text-[#6a5200]')}>Rest day</span> : null}
           </span>
           <span className="text-[13px] text-brand-ink-2">{row.altitude !== undefined ? <Alt metres={row.altitude} /> : null}</span>
           {how ? <span className="col-start-2 col-end-4 -mt-0.5 text-[13px] text-brand-ink-3 md:col-start-4 md:col-end-5 md:mt-0 md:text-right">{how}</span> : null}
@@ -100,6 +106,8 @@ export function TrekItinerary({
   const [openDays, setOpenDays] = useState<Set<number>>(() => new Set())
   const chartRows = rows.filter((row): row is ItineraryRow & { altitude: number } => row.altitude !== undefined)
   const allOpen = rows.length > 0 && openDays.size === rows.length
+  const highestNight = chartRows.reduce<number | undefined>((best, row) => (best === undefined || row.altitude > best ? row.altitude : best), undefined)
+  const highestDay = chartRows.find((row) => row.altitude === highestNight)?.day
 
   const toggle = (day: number) =>
     setOpenDays((current) => {
@@ -125,7 +133,7 @@ export function TrekItinerary({
 
       <ol className="border-t border-brand-line">
         {rows.map((row) => (
-          <DayRow key={row.day} row={row} open={openDays.has(row.day)} onToggle={() => toggle(row.day)} renderText={renderText} />
+          <DayRow key={row.day} row={row} open={openDays.has(row.day)} isHighest={row.day === highestDay} onToggle={() => toggle(row.day)} renderText={renderText} />
         ))}
       </ol>
     </div>

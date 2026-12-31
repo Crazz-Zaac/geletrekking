@@ -37,6 +37,8 @@ export interface Trek {
   pricingTiers?: TrekPricingTier[]
   groupSize: string
   bestSeason: string
+  /** Best months as numbers 1–12 (Admin > Treks), for the month strip on the trek page. */
+  bestMonths?: number[]
   availabilityRanges?: TrekAvailabilityRange[]
   transportation: string
   startPoint?: string

@@ -142,7 +142,16 @@ function ReviewCard({ review }: { review: SiteReview }) {
  * 3 cards on wide layouts, 2 on medium, 1 on phones; swipe or the arrows, never automatic.
  * Pass trekTitle on trek pages so reviews mentioning that route come first.
  */
-export function GoogleReviewsCarousel({ data, trekTitle }: { data: SiteReviews | null; trekTitle?: string }) {
+export function GoogleReviewsCarousel({
+  data,
+  trekTitle,
+  twoUp = false,
+}: {
+  data: SiteReviews | null
+  trekTitle?: string
+  /** At most two cards side by side (the trek page's narrower column). */
+  twoUp?: boolean
+}) {
   const trackRef = useRef<HTMLUListElement>(null)
   const trackId = useId()
   const [canPrev, setCanPrev] = useState(false)
@@ -221,7 +230,7 @@ export function GoogleReviewsCarousel({ data, trekTitle }: { data: SiteReviews |
             {reviews.map((review) => (
               <li
                 key={review.id}
-                className="shrink-0 basis-full snap-start @[520px]:basis-[calc((100%-1rem)/2)] @[700px]:basis-[calc((100%-2rem)/3)]"
+                className={cn('shrink-0 basis-full snap-start @[520px]:basis-[calc((100%-1rem)/2)]', !twoUp && '@[700px]:basis-[calc((100%-2rem)/3)]')}
               >
                 <ReviewCard review={review} />
               </li>
