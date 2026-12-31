@@ -33,6 +33,9 @@ export interface Trek {
   maxAltitudePlace?: string
   /** Short card line from the admin (about 100 characters). */
   shortSummary?: string
+  /** Optional safety warning for "Before you go" (Admin > Treks > Essentials). */
+  warningTitle?: string
+  warningText?: string
   price: number
   pricingTiers?: TrekPricingTier[]
   groupSize: string

@@ -6,6 +6,7 @@ import { Reorder, useDragControls } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { ExternalLink, GripVertical, Home, Mountain, Pencil, Plus, Search, Star, Tag, Trash2, X } from 'lucide-react'
 import {
   AdminPageHeader,
@@ -103,6 +104,8 @@ type TrekForm = {
   max_altitude_meters: number
   max_altitude_place: string
   short_summary: string
+  warning_title: string
+  warning_text: string
   trip_length_km: number
   acclimatization_days: number
   daily_activity_hours: string
@@ -223,6 +226,8 @@ const initialForm: TrekForm = {
   max_altitude_meters: 0,
   max_altitude_place: '',
   short_summary: '',
+  warning_title: '',
+  warning_text: '',
   trip_length_km: 0,
   acclimatization_days: 0,
   daily_activity_hours: '',
@@ -294,6 +299,8 @@ function formToPayload(form: TrekForm): Partial<AdminTrek> {
     max_altitude_meters: form.max_altitude_meters || undefined,
     max_altitude_place: form.max_altitude_place.trim(),
     short_summary: form.short_summary.trim(),
+    warning_title: form.warning_title.trim(),
+    warning_text: form.warning_text.trim(),
     trip_length_km: form.trip_length_km || undefined,
     acclimatization_days: form.acclimatization_days || undefined,
     daily_activity_hours: form.daily_activity_hours.trim() || undefined,
@@ -370,6 +377,8 @@ function trekToForm(item: AdminTrek): TrekForm {
     max_altitude_meters: item.max_altitude_meters || 0,
     max_altitude_place: item.max_altitude_place || '',
     short_summary: item.short_summary || '',
+    warning_title: item.warning_title || '',
+    warning_text: item.warning_text || '',
     trip_length_km: item.trip_length_km || 0,
     acclimatization_days: item.acclimatization_days || 0,
     daily_activity_hours: item.daily_activity_hours || '',
@@ -880,7 +889,7 @@ export default function AdminTreksPage() {
                       ))}
                     </select>
                   </Field>
-                  <Field label="Short summary" hint={`Shown on trek cards. About 100 characters (${form.short_summary.trim().length} now).`}>
+                  <Field label="Short summary" hint={`Shown on trek cards and under the title on the trek page. About 100 characters (${form.short_summary.trim().length} now).`}>
                     <Input
                       maxLength={160}
                       placeholder="e.g. 15 days to the foot of Everest, highest point 5,545 m"
@@ -1191,6 +1200,31 @@ export default function AdminTreksPage() {
             {/* trip essentials tab */}
             {activeTab === "essentials" && (
               <div className="space-y-4">
+                <div className="space-y-3 rounded-lg border border-orange-200 bg-orange-50/60 p-4">
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Safety warning (optional)</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Shown in an orange box under &ldquo;Before you go&rdquo; on the trek page, e.g. avalanche risk or a seasonal closure. Leave both empty for no warning.
+                    </p>
+                  </div>
+                  <Field label="Title" hint={`${form.warning_title.trim().length}/80 characters`}>
+                    <Input
+                      maxLength={80}
+                      placeholder="e.g. Avalanche risk in winter and early spring"
+                      value={form.warning_title}
+                      onChange={(e) => setForm((p) => ({ ...p, warning_title: e.target.value }))}
+                    />
+                  </Field>
+                  <Field label="Text" hint={`${form.warning_text.trim().length}/500 characters`}>
+                    <Textarea
+                      maxLength={500}
+                      rows={3}
+                      placeholder="e.g. After heavy snow the trail between Deurali and Machhapuchhre Base Camp can close. Your guide checks conditions each day and changes the plan if needed."
+                      value={form.warning_text}
+                      onChange={(e) => setForm((p) => ({ ...p, warning_text: e.target.value }))}
+                    />
+                  </Field>
+                </div>
                 <div className="rounded-lg border border-border bg-muted/20 p-4">
                   <p className="text-sm font-medium text-foreground">Trip Essentials cards</p>
                   <p className="text-xs text-muted-foreground mt-1">

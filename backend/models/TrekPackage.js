@@ -142,6 +142,9 @@ const trekPackageSchema = new mongoose.Schema(
     max_altitude_place: { type: String, trim: true, maxlength: 60, default: "" },
     // About 100 characters for trek cards ("15 days to the foot of Everest, highest point 5,545 m").
     short_summary: { type: String, trim: true, maxlength: 160, default: "" },
+    // Optional safety warning shown in "Before you go", e.g. avalanche risk on part of the route.
+    warning_title: { type: String, trim: true, maxlength: 80, default: "" },
+    warning_text: { type: String, trim: true, maxlength: 500, default: "" },
 
     // total distance covered in kilometers
     trip_length_km: { type: Number },
