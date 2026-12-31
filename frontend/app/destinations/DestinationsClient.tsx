@@ -15,6 +15,9 @@ import { getTreks } from '@/lib/api';
 import type { Trek } from '@/lib/data';
 import { SlidersHorizontal, X, Scale, CalendarDays } from 'lucide-react';
 
+/** Trek difficulty levels, easiest first (same as the admin trek form). */
+const DIFFICULTY_ORDER: Trek['difficulty'][] = ['Easy', 'Moderate', 'Challenging', 'Hard'];
+
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -148,7 +151,7 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
   );
 
   const difficultyOptions = useMemo(
-    () => Array.from(new Set(trekList.map((trek) => trek.difficulty))).sort((a, b) => a.localeCompare(b)),
+    () => DIFFICULTY_ORDER.filter((level) => trekList.some((trek) => trek.difficulty === level)),
     [trekList]
   );
 
@@ -165,8 +168,7 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
       case 'durationAsc':
         return items.sort((a, b) => a.duration - b.duration);
       case 'difficultyAsc': {
-        const order = { Easy: 0, Moderate: 1, Strenuous: 2, Challenging: 3 } as const;
-        return items.sort((a, b) => order[a.difficulty] - order[b.difficulty]);
+        return items.sort((a, b) => DIFFICULTY_ORDER.indexOf(a.difficulty) - DIFFICULTY_ORDER.indexOf(b.difficulty));
       }
       case 'popularity':
         return items.sort((a, b) => {

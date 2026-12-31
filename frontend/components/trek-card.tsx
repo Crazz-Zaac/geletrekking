@@ -9,8 +9,8 @@ import { ShareTrek } from '@/components/share-trek'
 const difficultyColors: Record<Trek['difficulty'], string> = {
   Easy: 'bg-green-100 text-green-800',
   Moderate: 'bg-amber-100 text-amber-800',
-  Strenuous: 'bg-orange-100 text-orange-800',
-  Challenging: 'bg-red-100 text-red-800',
+  Challenging: 'bg-orange-100 text-orange-800',
+  Hard: 'bg-red-100 text-red-800',
 }
 
 interface TrekCardProps {

@@ -91,7 +91,7 @@ type TrekForm = {
   trek_map_embed_url: string
   map_image_url: string
   duration_days: number
-  difficulty: 'Easy' | 'Moderate' | 'Hard'
+  difficulty: 'Easy' | 'Moderate' | 'Challenging' | 'Hard'
   max_altitude_meters: number
   max_altitude_place: string
   trip_length_km: number
@@ -982,6 +982,7 @@ export default function AdminTreksPage() {
                       >
                         <option value="Easy">Easy</option>
                         <option value="Moderate">Moderate</option>
+                        <option value="Challenging">Challenging</option>
                         <option value="Hard">Hard</option>
                       </select>
                     ))}

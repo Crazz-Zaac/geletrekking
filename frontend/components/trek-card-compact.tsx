@@ -11,8 +11,8 @@ import { ShareTrek } from '@/components/share-trek'
 export const difficultyStyles: Record<Trek['difficulty'], { label: string; dot: string; text: string }> = {
   Easy: { label: 'Easy', dot: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-400' },
   Moderate: { label: 'Moderate', dot: 'bg-amber-500', text: 'text-amber-700 dark:text-amber-400' },
-  Strenuous: { label: 'Strenuous', dot: 'bg-orange-500', text: 'text-orange-700 dark:text-orange-400' },
-  Challenging: { label: 'Challenging', dot: 'bg-red-500', text: 'text-red-700 dark:text-red-400' },
+  Challenging: { label: 'Challenging', dot: 'bg-orange-500', text: 'text-orange-700 dark:text-orange-400' },
+  Hard: { label: 'Hard', dot: 'bg-red-500', text: 'text-red-700 dark:text-red-400' },
 }
 
 export function DifficultyLabel({ difficulty, className }: { difficulty: Trek['difficulty']; className?: string }) {

@@ -121,7 +121,7 @@ const trekPackageSchema = new mongoose.Schema(
     // how physically demanding the trek is
     difficulty: {
       type: String,
-      enum: ["Easy", "Moderate", "Hard"],
+      enum: ["Easy", "Moderate", "Challenging", "Hard"],
       default: "Moderate",
     },
 
