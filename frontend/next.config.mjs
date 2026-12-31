@@ -32,6 +32,13 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        // Old EBC post merged into the 2027 guide (the old post is unpublished).
+        // A true 301; the site's automatic old-address redirects answer 308.
+        source: "/blog/everest-base-camp-trek-the-complete-guide",
+        destination: "/blog/everest-base-camp-trek-guide",
+        statusCode: 301,
+      },
+      {
         // Browsers and crawlers request /favicon.ico by convention.
         source: "/favicon.ico",
         destination: "/icons/icon-48.png",
