@@ -41,8 +41,8 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
 
   return (
     <nav className="space-y-2">
-      <h3 className="text-sm font-semibold text-slate-900 mb-3">
-        Quick Navigation
+      <h3 className="text-sm font-medium text-slate-900 mb-3">
+        Quick navigation
       </h3>
       <ul className="space-y-1.5 text-sm">
         {headings.map((heading, index) => (

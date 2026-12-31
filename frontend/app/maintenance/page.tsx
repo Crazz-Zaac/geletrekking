@@ -9,7 +9,7 @@ export default function MaintenancePage() {
           <Wrench className="h-8 w-8 text-primary" />
         </div>
 
-        <h1 className="text-3xl font-bold text-foreground md:text-4xl">We’re currently under maintenance</h1>
+        <h1 className="text-3xl font-light text-foreground md:text-4xl">We’re currently under maintenance</h1>
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
           We are performing important upgrades to improve performance, reliability, and your overall experience.
           Please check back shortly.

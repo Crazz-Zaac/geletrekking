@@ -1,111 +1,67 @@
 'use client';
 
-import { TrustBadges, TrustRating } from '@/components/trust-badges';
-import { TrekReviews } from '@/components/trek-reviews';
-import { ShareTrek } from '@/components/share-trek';
-import { getTrekPath } from '@/lib/trek-path';
 import { applyOfferToTier } from '@/lib/trek-offer'
-import { PackingListCta } from '@/components/packing-list-cta';
-import type { SiteReviews, TrustSummary, UiBlogPost } from '@/lib/api';
+import type { SiteReviews, UiBlogPost } from '@/lib/api';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { m } from 'framer-motion';
 import { useSiteSettings } from '@/hooks/use-site-settings'
 import { toast } from 'sonner'
 import { getAdminSettings } from '@/lib/api'
 import { Toaster } from '@/components/ui/sonner'
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { BookingForm, FAQAccordion, type BookingFormPrefill } from '@/components/booking-form';
+import { FAQAccordion } from '@/components/faq-accordion';
+import { Alt } from '@/components/altitude';
+import { cn } from '@/lib/utils';
+import { InquiryForm, type InquiryPrefill } from '@/components/inquiry-form';
+import {
+  ASK_SECTION_ID,
+  ASK_TREK_LABEL,
+  BUTTON_PRIMARY,
+  BUTTON_QUIET,
+  BUTTON_QUIET_ON_PHOTO,
+  CALL_LABEL,
+  CALL_URL,
+  GOOGLE_ALL_REVIEWS_URL,
+  GOOGLE_WRITE_REVIEW_URL,
+} from '@/lib/cta';
+import { addCalendarDays, formatDepartureRange, getDepartureRanges, type DepartureStatus } from '@/lib/trek-availability';
+import { buildItineraryRows } from '@/lib/trek-itinerary';
+import { pickTrekReviews } from '@/lib/trek-reviews';
 import type { Trek } from '@/lib/data';
-import { TrekAvailabilityCalendar } from '@/components/trek-availability-calendar';
 import { TrekItinerary } from '@/components/trek-itinerary';
 import { renderTrekDescription } from '@/lib/trek-markdown';
 import { getTrekFAQBySlug } from '@/lib/faq-data';
-import {
-  BedDouble,
-  Bus,
-  CalendarRange,
-  ChevronDown,
-  ChevronLeft,
-  CheckCircle2,
-  ClipboardList,
-  Compass,
-  Droplet,
-  Eye,
-  FileText,
-  HelpCircle,
-  Image as ImageIcon,
-  Info,
-  MapPin,
-  Mountain,
-  Package,
-  Download,
-  Loader2,
-  Route,
-  Sparkles,
-  Star,
-  Sun,
-  Timer,
-  Utensils,
-  ArrowRight,
-  ShieldCheck,
-  TrendingUp,
-  X,
-  Activity,
-  Users,
-  Wifi,
-  BookOpen,
-} from 'lucide-react';
+
+/** Gele, as entered in Admin > About > Team. */
+export type TrekGuide = { name: string; imageUrl?: string }
 
 interface TrekDetailClientProps {
   trek: Trek;
-  trust?: TrustSummary | null;
   reviews?: SiteReviews | null;
   /** Blog posts for the "Related guides" block (chosen in the trek editor or matched automatically). */
   relatedGuides?: UiBlogPost[];
+  guide?: TrekGuide | null;
 }
 
-function getAltitudeLabel(maxAltitude: number) {
-  if (maxAltitude >= 5000) return 'Extreme High Altitude';
-  if (maxAltitude >= 4000) return 'High Altitude';
-  if (maxAltitude >= 3000) return 'Moderate Altitude';
-  return 'Low Altitude';
+/** Bookings close this many days before a departure (see the Terms). */
+const BOOKING_LEAD_DAYS = 30
+const DEPARTURES_SHOWN = 8
+
+const TABS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'itinerary', label: 'Itinerary' },
+  { id: 'cost', label: 'Cost and dates' },
+  { id: 'reviews', label: 'Reviews' },
+  { id: ASK_SECTION_ID, label: 'Ask Gele' },
+] as const
+
+const STATUS_LABEL: Record<DepartureStatus, string> = {
+  available: 'Open',
+  limited: 'Few places left',
+  booked: 'Full',
 }
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-};
-
-type SectionHeaderProps = {
-  title: string
-  icon: typeof Sparkles
-}
-
-function SectionHeader({ title, icon: Icon }: SectionHeaderProps) {
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl flex items-center justify-center bg-[#E6F1F5] text-[#004D67]">
-          <Icon className="h-5 w-5" />
-        </div>
-        <h2 className="text-2xl md:text-[28px] font-bold text-foreground leading-tight">{title}</h2>
-      </div>
-      <div className="h-px bg-border" />
-    </div>
-  )
-}
+const usd = (value: number) => `US$${value.toLocaleString('en-US')}`
 
 type FormattedTextBlock =
   | { type: "paragraph"; text: string }
@@ -116,48 +72,30 @@ const orderedListPattern = /^\d+[.)]\s+(.+)$/
 
 function getFormattedTextBlocks(value: string): FormattedTextBlock[] {
   const blocks: FormattedTextBlock[] = []
-  const lines = value.split("\n")
-
-  lines.forEach((rawLine) => {
+  value.split("\n").forEach((rawLine) => {
     const line = rawLine.trim()
+    if (!line) return
     const unorderedMatch = line.match(unorderedListPattern)
     const orderedMatch = line.match(orderedListPattern)
-
-    if (!line) return
-
-    if (unorderedMatch) {
-      const previous = blocks[blocks.length - 1]
-      if (previous?.type === "ul") {
-        previous.items.push(unorderedMatch[1].trim())
-      } else {
-        blocks.push({ type: "ul", items: [unorderedMatch[1].trim()] })
-      }
-      return
-    }
-
-    if (orderedMatch) {
-      const previous = blocks[blocks.length - 1]
-      if (previous?.type === "ol") {
-        previous.items.push(orderedMatch[1].trim())
-      } else {
-        blocks.push({ type: "ol", items: [orderedMatch[1].trim()] })
-      }
-      return
-    }
-
     const previous = blocks[blocks.length - 1]
-    if (previous?.type === "paragraph") {
-      previous.text = previous.text + " " + line
-    } else {
-      blocks.push({ type: "paragraph", text: line })
-    }
-  })
 
+    if (unorderedMatch || orderedMatch) {
+      const type = unorderedMatch ? 'ul' : 'ol'
+      const item = (unorderedMatch ?? orderedMatch)![1].trim()
+      if (previous?.type === type) previous.items.push(item)
+      else blocks.push({ type, items: [item] })
+      return
+    }
+
+    if (previous?.type === "paragraph") previous.text = previous.text + " " + line
+    else blocks.push({ type: "paragraph", text: line })
+  })
   return blocks
 }
 
 // [text](/path) or [text](https://…) in trek text becomes a link; anything else stays plain text.
 const INLINE_LINK = /\[([^\]\n]+)\]\((\/[^\s)]*|https?:\/\/[^\s)]+)\)/g
+const TEXT_LINK = 'font-medium text-brand-orange-ink underline underline-offset-4 transition-colors hover:text-brand-navy'
 
 function InlineText({ text }: { text: string }) {
   const parts: ReactNode[] = []
@@ -168,9 +106,9 @@ function InlineText({ text }: { text: string }) {
     if (index > last) parts.push(text.slice(last, index))
     parts.push(
       href.startsWith('/') ? (
-        <Link key={index} href={href} className="font-medium text-primary underline underline-offset-4 hover:text-primary/80">{label}</Link>
+        <Link key={index} href={href} className={TEXT_LINK}>{label}</Link>
       ) : (
-        <a key={index} href={href} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-4 hover:text-primary/80">{label}</a>
+        <a key={index} href={href} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>{label}</a>
       )
     )
     last = index + whole.length
@@ -182,16 +120,13 @@ function InlineText({ text }: { text: string }) {
 
 function FormattedText({ value }: { value: string }) {
   const blocks = getFormattedTextBlocks(value)
-
   if (blocks.length === 0) return null
-
   return (
-    <div className="space-y-3 text-muted-foreground">
+    <div className="space-y-3">
       {blocks.map((block, blockIndex) => {
         if (block.type === "paragraph") {
           return <p key={block.type + "-" + blockIndex}><InlineText text={block.text} /></p>
         }
-
         const ListTag = block.type
         return (
           <ListTag key={block.type + "-" + blockIndex} className={block.type === "ol" ? "list-decimal space-y-1 pl-5" : "list-disc space-y-1 pl-5"}>
@@ -205,18 +140,76 @@ function FormattedText({ value }: { value: string }) {
   )
 }
 
+/** A plain list with short dashes, as in a field notebook. */
+function PlainList({ items }: { items: string[] }) {
+  return (
+    <ul className="grid gap-2.5">
+      {items.map((item) => (
+        <li key={item} className="relative max-w-[64ch] pl-5 text-brand-ink-2 before:absolute before:left-0.5 before:top-[11px] before:h-px before:w-1.5 before:bg-brand-ink-3">
+          {item}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const SECTION = 'scroll-mt-[116px] border-b border-brand-line py-12 last:border-b-0 md:py-16'
+const H2 = 'mb-6 text-[28px] font-light leading-tight tracking-[-0.01em] md:text-[32px]'
+const H3 = 'mb-3 mt-8 text-base font-medium'
+
+const tripPreparationEssential = {
+  title: 'Trip preparation',
+  summary: "Prepare by improving your fitness, arranging travel documents and insurance, and packing suitable trekking gear. Bring only lightweight equipment and your personal medications. Follow your guide's advice, maintain a positive mindset for a safe and enjoyable trek.",
+  detail: 'Proper preparation is essential for a safe and enjoyable trek. Maintain good fitness before departure and ensure your passport, visa, travel insurance, and permits are in order. Pack clothing and equipment as recommended on the packing list. Share your itinerary and emergency contacts with family or friends, and carry some USD cash for remote areas. If you have any medical conditions, consult your doctor and inform your guide. Mountain weather can affect travel plans, so flexibility and a positive attitude are important. Respect local customs, protect the environment, and support local communities throughout your journey.',
+}
+
+const traditionalLoadCarryingEssential = {
+  title: 'Traditional load-carrying in Nepal',
+  summary: 'Gele Trekking supports safer alternatives to heavy head carrying and works to protect Nepalese trekking staff.',
+  detail: "Gele Trekking is committed to bringing attention to the potential brain damage being caused to countless Nepalese by the common practice of carrying heavy loads on their heads, known as 'head carrying'. Gele Trekking has pledged to make this a top focus for their treks and to actively seek solutions, including having one sherpa accompany each guest and to supporting further research on this critical health concern. By choosing Gele Trekking, our guests are providing support from around the world to help protect and nurture the minds of Nepalese in Nepal.",
+}
+
+const defaultTripEssentials = [
+  { title: 'Communication', summary: 'Signal gets patchy above lower villages.', detail: 'Phone reception and internet are limited in remote areas. Some teahouses offer paid WiFi, often slow. Guides carry emergency contact support for urgent situations.' },
+  { title: 'Accommodation', summary: 'Twin-share rooms, pre-booked every night.', detail: 'All trek nights are arranged in advance, usually in twin-share teahouse rooms. Room standards can vary in remote settlements and at higher elevation.' },
+  { title: 'Toilet and shower', summary: 'Facilities vary by teahouse.', detail: 'Facilities range from comfortable to basic depending on the village. Bring personal toiletries, quick-dry towel, and small cash for paid hot showers where available.' },
+  { title: 'Food and drink', summary: 'Local dishes, prices rise with altitude.', detail: 'Menus usually include rice, noodles, potatoes, soups, hot drinks, and some international options. Bottled water and snacks become more expensive as supplies move higher.' },
+  tripPreparationEssential,
+  traditionalLoadCarryingEssential,
+]
+
+function getTripEssentials(trek: Trek) {
+  const source = trek.tripEssentials && trek.tripEssentials.length > 0 ? trek.tripEssentials : defaultTripEssentials
+  const key = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  const isPreparation = (item: { title: string }) => key(item.title) === 'trip preparation'
+  const isLoadCarrying = (item: { title: string }) => key(item.title).includes('traditional load carrying')
+  const list = [
+    ...source,
+    ...(source.some(isPreparation) ? [] : [tripPreparationEssential]),
+    ...(source.some(isLoadCarrying) ? [] : [traditionalLoadCarryingEssential]),
+  ]
+  // Load-carrying always follows trip preparation.
+  const loadIndex = list.findIndex(isLoadCarrying)
+  const [loadItem] = list.splice(loadIndex, 1)
+  list.splice(list.findIndex(isPreparation) + 1, 0, loadItem)
+  return list.filter((item) => !item.title.toLowerCase().includes('tip'))
+}
+
 export default function TrekDetailClient({
   trek,
-  trust = null,
   reviews = null,
   relatedGuides = [],
+  guide = null,
 }: TrekDetailClientProps) {
   const descriptionHtml = useMemo(() => renderTrekDescription(trek.fullDescription), [trek.fullDescription]);
+  const itineraryRows = useMemo(() => buildItineraryRows(trek.itinerary), [trek.itinerary]);
   const [downloadingItinerary, setDownloadingItinerary] = useState(false);
-  const [expandedPricingTier, setExpandedPricingTier] = useState<string | null>(null);
-  const [inquiryPrefill, setInquiryPrefill] = useState<BookingFormPrefill | null>(null);
-  const [expandedEssential, setExpandedEssential] = useState<string | null>(null);
+  const [inquiryPrefill, setInquiryPrefill] = useState<InquiryPrefill | null>(null);
+  const [showAllDepartures, setShowAllDepartures] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>('overview');
+  const tabsRef = useRef<HTMLDivElement | null>(null);
   const { settings, social } = useSiteSettings()
+
   const fallbackFaqs = getTrekFAQBySlug(trek.slug)?.faqs || []
   const trekFaqs = trek.faqs && trek.faqs.length > 0 ? trek.faqs : fallbackFaqs
   const offerPrices = { percent: trek.offerDiscountPercent, originalPrice: trek.originalPrice, salePrice: trek.price }
@@ -226,183 +219,56 @@ export default function TrekDetailClient({
           const offer = applyOfferToTier(tier.priceUsd, offerPrices)
           return { ...tier, priceUsd: offer.price, wasPriceUsd: offer.wasPrice }
         })
-      : [
-          {
-            name: 'Economic',
-            priceUsd: trek.price,
-            wasPriceUsd: trek.originalPrice,
-            includes: trek.includes || [],
-          },
-        ]
-  const pricingTierOrder: Record<string, number> = { Comfort: 0, Economic: 1 }
-  const orderedPricingTiers = [...pricingTiers].sort((a, b) => {
-    const orderDiff = (pricingTierOrder[a.name] ?? 2) - (pricingTierOrder[b.name] ?? 2)
-    if (orderDiff !== 0) return orderDiff
-    return a.name.localeCompare(b.name)
-  })
-  const specialEquipmentItems = trek.whatToPack || []
+      : [{ name: 'Economic', priceUsd: trek.price, wasPriceUsd: trek.originalPrice, includes: trek.includes || [] }]
+  // Cheapest first, so the first choice matches "From".
+  const orderedPricingTiers = [...pricingTiers].sort((a, b) => a.priceUsd - b.priceUsd || a.name.localeCompare(b.name))
+  const [selectedTier, setSelectedTier] = useState(orderedPricingTiers[0]?.name ?? '')
+  const showPackages = trek.pricingTiers !== undefined && trek.pricingTiers.length > 0
+  const startingPrice = Math.min(...[trek.price, ...pricingTiers.map((tier) => tier.priceUsd)].filter((value) => value > 0)) || trek.price
+  const tripEssentials = getTripEssentials(trek)
+  const equipment = trek.whatToPack || []
 
-  const formatMetric = (value?: number, unit?: string) =>
-    typeof value === 'number' && value > 0
-      ? `${value.toLocaleString()}${unit ? ` ${unit}` : ''}`
-      : 'On request'
+  // Departures far enough ahead to book (bookings close 30 days before the start).
+  const earliestBookable = addCalendarDays(new Date().toISOString().slice(0, 10), BOOKING_LEAD_DAYS)
+  const departures = getDepartureRanges(trek.availabilityRanges || []).filter((range) => range.startDate >= earliestBookable)
+  const nextDeparture = departures.find((range) => range.status !== 'booked')
+  const shownDepartures = showAllDepartures ? departures : departures.slice(0, DEPARTURES_SHOWN)
 
-  const primaryKpis = [
-    { label: 'Duration', value: formatMetric(trek.duration, 'days'), icon: CalendarRange },
-    {
-      label: trek.maxAltitudePlace ? 'Highest point' : 'Max Altitude',
-      value: trek.maxAltitudePlace && trek.maxAltitude ? `${formatMetric(trek.maxAltitude, 'm')} (${trek.maxAltitudePlace})` : formatMetric(trek.maxAltitude, 'm'),
-      icon: Mountain,
-    },
-    { label: 'Trip Length', value: formatMetric(trek.tripLengthKm, 'km'), icon: Route },
-  ]
+  // Overnight stops: the highest night is often below the trek's highest point (a viewpoint or pass).
+  const nights = itineraryRows.filter((row) => row.altitude !== undefined)
+  const highestNight = nights.reduce<(typeof nights)[number] | undefined>((best, row) => (!best || row.altitude! > best.altitude! ? row : best), undefined)
+  const restDays = itineraryRows.filter((row) => row.isAcclimatisation)
+  const restDayCount = typeof trek.acclimatizationDays === 'number' && trek.acclimatizationDays > 0 ? trek.acclimatizationDays : restDays.length
 
-  const secondaryKpis = [
-    { label: 'Difficulty', value: trek.difficulty || 'Moderate', icon: ShieldCheck },
-    { label: 'Best months', value: trek.bestSeason || 'All year', icon: Sun },
-    {
-      label: 'Acclimatization',
-      value:
-        typeof trek.acclimatizationDays === 'number' && trek.acclimatizationDays > 0
-          ? String(trek.acclimatizationDays) + " rest day" + (trek.acclimatizationDays > 1 ? "s" : "")
-          : 'On request',
-      icon: BedDouble,
-    },
-    { label: 'Per day activity', value: trek.dailyActivityHours || 'On request', icon: Activity },
-    { label: 'WiFi', value: trek.wifiAvailability || 'Available', icon: Wifi },
-  ]
-
-  const tertiaryKpis = [
-    { label: 'Trip Start', value: trek.startPoint || 'On request', icon: MapPin },
-    { label: 'Transport', value: trek.transportation || 'On request', icon: Bus },
-    { label: 'Group size', value: trek.groupSize || 'Flexible', icon: Users },
-    { label: 'Tour type', value: trek.tourType || 'Group / Private', icon: Compass },
-    { label: 'Altitude level', value: getAltitudeLabel(trek.maxAltitude), icon: TrendingUp },
-  ]
-
-  const tripPreparationEssential = {
-    id: 'trip-preparation',
-    icon: ClipboardList,
-    title: 'Trip Preparation',
-    summary: "Prepare by improving your fitness, arranging travel documents and insurance, and packing suitable trekking gear. Bring only lightweight equipment and your personal medications. Follow your guide's advice, maintain a positive mindset for a safe and enjoyable trek.",
-    detail: 'Proper preparation is essential for a safe and enjoyable trek. Maintain good fitness before departure and ensure your passport, visa, travel insurance, and permits are in order. Pack clothing and equipment as recommended on the packing list. Share your itinerary and emergency contacts with family or friends, and carry some USD cash for remote areas. If you have any medical conditions, consult your doctor and inform your guide. Mountain weather can affect travel plans, so flexibility and a positive attitude are important. Respect local customs, protect the environment, and support local communities throughout your journey.',
+  const facts: { label: string; value: ReactNode; text: string }[] = []
+  const addFact = (label: string, value: ReactNode, text: string) => facts.push({ label, value, text })
+  if (trek.duration > 0) {
+    const text = `${trek.duration} days${trek.startPoint ? `, from ${trek.startPoint}` : ''}`
+    addFact('Duration', text, text)
   }
-
-  const traditionalLoadCarryingEssential = {
-    id: 'traditional-load-carrying',
-    icon: Package,
-    title: 'Traditional Load-Carrying in Nepal',
-    summary: 'Gele Trekking supports safer alternatives to heavy head carrying and works to protect Nepalese trekking staff.',
-    detail: "Gele Trekking is committed to bringing attention to the potential brain damage being caused to countless Nepalese by the common practice of carrying heavy loads on their heads, known as 'head carrying'. Gele Trekking has pledged to make this a top focus for their treks and to actively seek solutions, including having one sherpa accompany each guest and to supporting further research on this critical health concern. By choosing Gele Trekking, our guests are providing support from around the world to help protect and nurture the minds of Nepalese in Nepal.",
+  if (trek.maxAltitude > 0) {
+    addFact('Highest point', <><Alt metres={trek.maxAltitude} />{trek.maxAltitudePlace ? ` ${trek.maxAltitudePlace}` : ''}</>, `${trek.maxAltitude.toLocaleString('en-US')} m${trek.maxAltitudePlace ? ` ${trek.maxAltitudePlace}` : ''}`)
   }
-
-  const defaultTripEssentials = [
-    {
-      id: 'communication',
-      icon: Wifi,
-      title: 'Communication',
-      summary: 'Signal gets patchy above lower villages.',
-      detail: 'Phone reception and internet are limited in remote areas. Some teahouses offer paid WiFi, often slow. Guides carry emergency contact support for urgent situations.',
-    },
-    {
-      id: 'accommodation',
-      icon: BedDouble,
-      title: 'Accommodation',
-      summary: 'Twin-share rooms, pre-booked every night.',
-      detail: 'All trek nights are arranged in advance, usually in twin-share teahouse rooms. Room standards can vary in remote settlements and at higher elevation.',
-    },
-    {
-      id: 'toilet-shower',
-      icon: Droplet,
-      title: 'Toilet and shower',
-      summary: 'Facilities vary by teahouse.',
-      detail: 'Facilities range from comfortable to basic depending on the village. Bring personal toiletries, quick-dry towel, and small cash for paid hot showers where available.',
-    },
-    {
-      id: 'food-drink',
-      icon: Utensils,
-      title: 'Food and drink',
-      summary: 'Local dishes, prices rise with altitude.',
-      detail: 'Menus usually include rice, noodles, potatoes, soups, hot drinks, and some international options. Bottled water and snacks become more expensive as supplies move higher.',
-    },
-    tripPreparationEssential,
-    traditionalLoadCarryingEssential,
-  ]
-
-
-  const tripEssentialSource = trek.tripEssentials && trek.tripEssentials.length > 0 ? trek.tripEssentials : defaultTripEssentials
-  const normalizeEssentialTitle = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-  const hasTripPreparation = tripEssentialSource.some((item) => normalizeEssentialTitle(item.title) === 'trip preparation')
-  const hasTraditionalLoadCarrying = tripEssentialSource.some((item) => normalizeEssentialTitle(item.title).includes('traditional load carrying'))
-  const tripEssentialWithRequiredItems = [
-    ...tripEssentialSource,
-    ...(hasTripPreparation ? [] : [tripPreparationEssential]),
-    ...(hasTraditionalLoadCarrying ? [] : [traditionalLoadCarryingEssential]),
-  ]
-  const tripPreparationIndex = tripEssentialWithRequiredItems.findIndex((item) => normalizeEssentialTitle(item.title) === 'trip preparation')
-  const loadCarryingIndex = tripEssentialWithRequiredItems.findIndex((item) => normalizeEssentialTitle(item.title).includes('traditional load carrying'))
-  if (tripPreparationIndex >= 0 && loadCarryingIndex >= 0 && loadCarryingIndex !== tripPreparationIndex + 1) {
-    const [loadCarryingItem] = tripEssentialWithRequiredItems.splice(loadCarryingIndex, 1)
-    const nextTripPreparationIndex = tripEssentialWithRequiredItems.findIndex((item) => normalizeEssentialTitle(item.title) === 'trip preparation')
-    tripEssentialWithRequiredItems.splice(nextTripPreparationIndex + 1, 0, loadCarryingItem)
+  if (highestNight && highestNight.altitude! < trek.maxAltitude) {
+    addFact('Highest night', <><Alt metres={highestNight.altitude!} /> {highestNight.place}</>, `${highestNight.altitude!.toLocaleString('en-US')} m ${highestNight.place}`)
   }
+  if (restDayCount > 0) {
+    const where = restDays.length === restDayCount ? `, ${restDays.map((row) => row.place).join(' and ')}` : ''
+    const text = `${restDayCount} rest ${restDayCount === 1 ? 'day' : 'days'}${where}`
+    addFact('Acclimatisation', text, text)
+  }
+  const walking = [trek.dailyActivityHours ? `${trek.dailyActivityHours} a day` : '', trek.tripLengthKm ? `${trek.tripLengthKm.toLocaleString('en-US')} km in total` : ''].filter(Boolean).join(', ')
+  if (walking) addFact('Walking', walking, walking)
+  const group = [trek.groupSize, trek.tourType].filter(Boolean).join(', ')
+  if (group) addFact('Group', group, group)
+  if (trek.transportation) addFact('Getting there', trek.transportation, trek.transportation)
+  if (trek.bestSeason) addFact('Best months', trek.bestSeason, trek.bestSeason)
+  if (trek.wifiAvailability) addFact('Wi-Fi', trek.wifiAvailability, trek.wifiAvailability)
 
-  const tripEssentials = tripEssentialWithRequiredItems
-    .filter((item) => !item.title.toLowerCase().includes('tip'))
-    .map((item, index) => {
-      const title = item.title.toLowerCase()
-      const icon = title.includes('communication') || title.includes('wifi')
-        ? Wifi
-        : title.includes('accommodation') || title.includes('stay')
-          ? BedDouble
-          : title.includes('toilet') || title.includes('shower')
-            ? Droplet
-            : title.includes('food') || title.includes('drink')
-              ? Utensils
-              : title.includes('preparation') || title.includes('prepare')
-                ? ClipboardList
-                : title.includes('traditional load') || title.includes('porter') || title.includes('load carrying')
-                  ? Package
-                  : defaultTripEssentials[index]?.icon || Compass
+  const pickedReviews = reviews?.available ? pickTrekReviews(reviews.reviews, trek.title) : []
 
-      return {
-        ...item,
-        id: item.title.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join("-") || "essential-" + index,
-        icon,
-      }
-    })
-
-  const navItems = useMemo(
-    () => [
-      { id: 'trek-overview', label: 'Overview' },
-      { id: 'trek-highlights', label: 'Highlights' },
-      { id: 'trek-itinerary', label: 'Itinerary' },
-      { id: 'trek-availability', label: 'Dates' },
-      { id: 'trek-trip-essentials', label: 'Essentials' },
-      { id: 'trek-includes', label: 'Included' },
-      { id: 'trek-excludes', label: 'Excluded' },
-      { id: 'trek-map', label: 'Map' },
-      { id: 'trek-special-equipment', label: 'Equipment' },
-      { id: 'trek-gallery', label: 'Gallery' },
-      { id: 'trek-faq', label: 'FAQ' },
-      { id: 'booking-inquiry-section', label: 'Inquiry Form' },
-    ],
-    []
-  )
-
-  const [activeSection, setActiveSection] = useState<string>('trek-overview')
-
-  const sectionNavRef = useRef<HTMLDivElement | null>(null)
-
-  useEffect(() => {
-    const nav = sectionNavRef.current
-    const chip = nav?.querySelector<HTMLElement>('[data-active="true"]')
-    if (!nav || !chip) return
-    nav.scrollTo({ left: chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
-  }, [activeSection])
-
-  const scrollToBooking = () => {
-    const node = document.getElementById('booking-inquiry-section')
+  const scrollToAsk = () => {
+    const node = document.getElementById(ASK_SECTION_ID)
     if (!node) return
     node.scrollIntoView({ behavior: 'smooth', block: 'start' })
     // Photos above the form can finish loading mid-scroll and push it down the page.
@@ -412,62 +278,40 @@ export default function TrekDetailClient({
     }, 1500)
   }
 
-  const inquireAbout = (choice: BookingFormPrefill) => {
+  const inquireAbout = (choice: InquiryPrefill) => {
     setInquiryPrefill(choice)
-    scrollToBooking()
+    scrollToAsk()
   }
 
-  const inquireAboutDeparture = ({ startDate, endDate }: { startDate: string; endDate: string }) => {
-    const label = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-    inquireAbout({ date: startDate, dateLabel: `${label(startDate)} to ${label(endDate)}` })
+  const chooseTier = (name: string) => {
+    setSelectedTier(name)
+    setInquiryPrefill({ packageTier: name })
   }
 
-  const scrollToSection = (sectionId: string) => {
-    const node = document.getElementById(sectionId)
-    if (!node) return
-    node.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
+  // Underline the tab for the section being read.
   useEffect(() => {
-    const getSectionTop = (id: string) => document.getElementById(id)?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.isIntersecting && setActiveTab(entry.target.id)),
+      { rootMargin: '-40% 0px -55% 0px' }
+    )
+    TABS.forEach(({ id }) => {
+      const node = document.getElementById(id)
+      if (node) observer.observe(node)
+    })
+    return () => observer.disconnect()
+  }, [])
 
-    const updateActiveSection = () => {
-      const offset = 140
-      // On desktop the calendar sits in the side column, level with the main
-      // sections, so it can't be used to work out what is being read.
-      const isDesktop = window.matchMedia('(min-width: 1024px)').matches
-      let current = navItems[0]?.id
-      let closestTop = Number.NEGATIVE_INFINITY
-
-      navItems.forEach((item) => {
-        if (isDesktop && item.id === 'trek-availability') return
-        const top = getSectionTop(item.id)
-        if (top - offset <= 0 && top > closestTop) {
-          closestTop = top
-          current = item.id
-        }
-      })
-
-      if (current && current !== activeSection) {
-        setActiveSection(current)
-      }
-    }
-
-    updateActiveSection()
-    window.addEventListener('scroll', updateActiveSection, { passive: true })
-    window.addEventListener('resize', updateActiveSection)
-
-    return () => {
-      window.removeEventListener('scroll', updateActiveSection)
-      window.removeEventListener('resize', updateActiveSection)
-    }
-  }, [navItems, activeSection])
+  // Phones: keep the current tab in view inside the scrolling tab bar.
+  useEffect(() => {
+    const bar = tabsRef.current
+    const tab = bar?.querySelector<HTMLElement>('[aria-current="true"]')
+    if (!bar || !tab || bar.scrollWidth <= bar.clientWidth) return
+    bar.scrollTo({ left: tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' })
+  }, [activeTab])
 
   const handleDownloadItinerary = async () => {
     if (downloadingItinerary) return
-
     setDownloadingItinerary(true)
-
     try {
       const { downloadTrekItineraryPdf } = await import('@/lib/trek-itinerary-pdf')
       // Always the current details, even if someone clicks before the page has loaded them.
@@ -482,11 +326,15 @@ export default function TrekDetailClient({
           { label: 'LinkedIn', url: social.linkedin },
           { label: 'WhatsApp', url: social.whatsapp },
         ].filter((item) => Boolean(item.url)),
-        summary: primaryKpis.map(({ label, value }) => ({ label, value })),
-        details: [...secondaryKpis, ...tertiaryKpis].map(({ label, value }) => ({ label, value })),
+        summary: [
+          { label: 'Price', value: `From ${usd(startingPrice)} per person` },
+          { label: 'Difficulty', value: trek.difficulty },
+          ...facts.slice(0, 2).map(({ label, text }) => ({ label, value: text })),
+        ],
+        details: facts.slice(2).map(({ label, text }) => ({ label, value: text })),
         packages: orderedPricingTiers,
         essentials: tripEssentials,
-        equipment: specialEquipmentItems,
+        equipment,
         faqs: trekFaqs,
       })
     } catch {
@@ -496,470 +344,376 @@ export default function TrekDetailClient({
     }
   };
 
+  const nextDepartureLabel = nextDeparture ? formatDepartureRange(nextDeparture.startDate, nextDeparture.startDate) : null
+
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-brand-mist pb-[72px] text-brand-navy lg:pb-0">
       <Toaster position="top-center" richColors closeButton />
-      <m.section
-        initial={false}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6 }}
-        className="relative z-0 h-[34vh] min-h-[240px] max-h-[380px] overflow-hidden"
-      >
-        <Image
-          src={trek.image}
-          alt={trek.title}
-          fill
-          sizes="100vw"
-          className="object-cover"
-          preload
-          fetchPriority="high"
-          loading="eager"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-        
-        <div className="absolute bottom-0 left-0 right-0 p-4 md:p-5 text-white">
-          <m.div
-            initial={false}
-            animate="visible"
-            variants={containerVariants}
-            className="container mx-auto space-y-2"
-          >
-            <m.div variants={itemVariants} className="flex gap-2 flex-wrap">
-              <Badge className="bg-primary text-white">{trek.region}</Badge>
-              <Badge variant="outline" className="text-white border-white">{trek.difficulty}</Badge>
-            </m.div>
-            <m.h1 variants={itemVariants} className="text-2xl md:text-4xl font-bold text-balance max-w-4xl leading-tight">
-              {trek.title}
-            </m.h1>
-          </m.div>
-        </div>
-      </m.section>
 
-      <section className="sticky top-16 z-40 border-b border-border bg-background/95 backdrop-blur shadow-sm">
-        <div className="container mx-auto flex items-center gap-2 px-4 py-2 md:px-6">
-          <div
-            ref={sectionNavRef}
-            className="relative -ml-4 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto pl-4 [scrollbar-width:none] md:ml-0 md:pl-0 [&::-webkit-scrollbar]:hidden"
-          >
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id
-              return (
-                <Button
-                  key={item.id}
-                  variant={isActive ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => scrollToSection(item.id)}
-                  data-active={isActive}
-                  aria-current={isActive ? 'location' : undefined}
-                  className={`shrink-0 px-2.5 ${isActive ? 'bg-primary text-white hover:bg-primary/90' : 'text-muted-foreground'}`}
-                >
-                  {item.label}
-                </Button>
-              )
-            })}
-          </div>
-          <ShareTrek title={trek.title} path={getTrekPath(trek)} variant="bar" />
-          <Button
-            size="sm"
-            variant="outline"
-            className="shrink-0 gap-1.5 border-primary text-primary hover:bg-primary/10 hover:text-primary"
-            onClick={handleDownloadItinerary}
-            disabled={downloadingItinerary}
-            aria-label="Download itinerary PDF"
-          >
-            {downloadingItinerary ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
-            <span className="hidden sm:inline">{downloadingItinerary ? 'Preparing…' : 'Download Itinerary'}</span>
-            <span className="sm:hidden">PDF</span>
-          </Button>
-        </div>
-      </section>
-
-      <section className="relative z-10 border-b border-border bg-muted/30">
-        <div className="container mx-auto px-4 md:px-6 py-8">
-          <div className="mb-5">
-            <SectionHeader title="Key Information" icon={Sparkles} />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-            {primaryKpis.map((info) => {
-              const InfoIcon = info.icon
-              return (
-                <div key={info.label} className="rounded-lg bg-[#004D67] px-4 py-3 text-white shadow-sm hover:shadow-md transition-shadow">
-                  <div className="flex items-center gap-2 text-white/75 text-[10px] font-semibold uppercase tracking-wider">
-                    <InfoIcon className="h-3.5 w-3.5" />
-                    {info.label}
-                  </div>
-                  <p className="mt-2 text-lg md:text-xl font-semibold tracking-tight">{info.value}</p>
-                </div>
-              )
-            })}
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-            {secondaryKpis.map((info) => {
-              const InfoIcon = info.icon
-              return (
-                <Card key={info.label} className="p-3 border-border hover:border-primary/30 transition-colors">
-                  <div className="flex items-center gap-1.5 mb-1.5">
-                    <InfoIcon className="w-3.5 h-3.5 text-[#004D67]" />
-                    <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">{info.label}</p>
-                  </div>
-                  <p className="text-sm font-semibold text-foreground leading-tight">{info.value}</p>
-                </Card>
-              )
-            })}
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5 mt-2.5">
-            {tertiaryKpis.map((info) => {
-              const InfoIcon = info.icon
-              return (
-                <Card key={info.label} className="p-3 border-border hover:border-primary/30 transition-colors">
-                  <div className="flex items-center gap-1.5 mb-1.5">
-                    <InfoIcon className="w-3.5 h-3.5 text-[#004D67]" />
-                    <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">{info.label}</p>
-                  </div>
-                  <p className="text-sm font-semibold text-foreground leading-tight">{info.value}</p>
-                </Card>
-              )
-            })}
+      {/* Hero: the decision facts, on every screen size. */}
+      <section className="relative flex min-h-[440px] items-end bg-brand-navy text-white md:min-h-[560px]">
+        <Image src={trek.image} alt={trek.title} fill sizes="100vw" className="object-cover object-[50%_45%]" preload fetchPriority="high" loading="eager" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(24,26,64,0.55)_0%,rgba(24,26,64,0.15)_40%,rgba(24,26,64,0.82)_100%)]" />
+        <div className="relative mx-auto w-full max-w-[1200px] px-5 pb-10 pt-24 sm:px-8 md:pb-12">
+          <p className="text-sm text-white/75">
+            <Link href="/destinations" className="transition-colors hover:text-white">Treks</Link>
+            {' / '}
+            {trek.region === 'Other' ? 'Nepal' : trek.region === 'Kathmandu Valley' ? trek.region : `${trek.region} region`}
+          </p>
+          <h1 className="mt-3 max-w-4xl text-[40px] font-light leading-[1.05] tracking-[-0.025em] md:text-[64px]">{trek.title}</h1>
+          <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-white/90">
+            <span>From <b className="font-mono font-medium text-white tabular-nums">{usd(startingPrice)}</b></span>
+            {trek.duration > 0 ? <span>{trek.duration} days</span> : null}
+            {trek.difficulty ? <span>{trek.difficulty}</span> : null}
+            {trek.maxAltitude > 0 ? (
+              <span><Alt metres={trek.maxAltitude} className="text-sm" />{trek.maxAltitudePlace ? ` ${trek.maxAltitudePlace}` : ''}</span>
+            ) : null}
+            <span>
+              Next departure{' '}
+              {nextDepartureLabel ? <b className="font-mono font-medium text-white tabular-nums">{nextDepartureLabel}</b> : 'on request'}
+            </span>
+          </p>
+          <div className="mt-7 hidden flex-wrap gap-3 lg:flex">
+            <button type="button" onClick={scrollToAsk} className={BUTTON_PRIMARY}>{ASK_TREK_LABEL}</button>
+            <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={BUTTON_QUIET_ON_PHOTO}>{CALL_LABEL}</a>
           </div>
         </div>
       </section>
 
-      <section className="relative z-10 bg-background">
-        <div className="container mx-auto px-4 md:px-6 py-10 md:py-14">
-          <m.div
-            initial={false}
-            animate="visible"
-            variants={containerVariants}
-            className="grid grid-cols-1 lg:grid-cols-3 gap-8"
-          >
-            <m.div variants={itemVariants} className="lg:col-span-2 space-y-8">
-              <m.div id="trek-highlights" variants={itemVariants} className="space-y-4 scroll-mt-36">
-                <SectionHeader title="Trek Highlights" icon={Star} />
-                <ul className="space-y-3">
-                  {trek.highlights.map((highlight, idx) => (
-                    <li key={idx} className="flex gap-3 text-muted-foreground">
-                      <span className="mt-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                        <CheckCircle2 className="h-4 w-4" />
-                      </span>
-                      <span>{highlight}</span>
-                    </li>
+      {/* Five tabs. */}
+      <nav aria-label="On this page" className="sticky top-16 z-40 border-b border-brand-line bg-brand-mist">
+        <div ref={tabsRef} className="relative mx-auto flex h-[52px] max-w-[1200px] gap-6 overflow-x-auto sm:gap-7 px-5 [scrollbar-width:none] sm:px-8 [&::-webkit-scrollbar]:hidden">
+          {TABS.map((tab) => (
+            <a
+              key={tab.id}
+              href={`#${tab.id}`}
+              aria-current={activeTab === tab.id ? 'true' : undefined}
+              className={cn(
+                'flex shrink-0 items-center border-b-2 text-sm transition-colors',
+                activeTab === tab.id ? 'border-brand-button text-brand-navy' : 'border-transparent text-brand-ink-2 hover:text-brand-navy'
+              )}
+            >
+              {tab.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <div className="mx-auto grid max-w-[1200px] items-start gap-16 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0">
+          <section id="overview" className={SECTION}>
+            <h2 className={H2}>Overview</h2>
+            {facts.length > 0 ? (
+              <dl className="grid border-t border-brand-line md:grid-cols-2">
+                {facts.map((fact) => (
+                  <div key={fact.label} className="grid grid-cols-[120px_1fr] gap-3 border-b border-brand-line py-3.5 md:grid-cols-[140px_1fr] md:odd:pr-6">
+                    <dt className="text-sm text-brand-ink-3">{fact.label}</dt>
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+
+            {trek.highlights.length > 0 ? (
+              <>
+                <h3 className={H3}>Highlights</h3>
+                <PlainList items={trek.highlights} />
+              </>
+            ) : null}
+
+            {/* Gele, where the decision happens. */}
+            <div className="mt-10 grid grid-cols-[56px_1fr] items-center gap-5 rounded-xl border border-brand-line bg-white p-5 md:grid-cols-[72px_1fr_auto]">
+              {guide?.imageUrl ? (
+                <Image src={guide.imageUrl} alt={guide.name} width={144} height={144} className="h-14 w-14 rounded-lg object-cover md:h-[72px] md:w-[72px]" />
+              ) : (
+                <span aria-hidden="true" className="h-14 w-14 rounded-lg bg-brand-raised md:h-[72px] md:w-[72px]" />
+              )}
+              <p className="text-sm text-brand-ink-2">
+                <b className="block text-[15px] font-medium text-brand-navy">Planned, and usually led, by {guide?.name || 'Gele Bishokarma'}</b>
+                Porter from 1998, trek leader since 2004. Ask him anything about this route before you decide.
+              </p>
+              <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={cn(BUTTON_QUIET, 'col-span-2 h-11 text-sm md:col-span-1 md:h-9 md:rounded-lg md:px-3.5')}>
+                {CALL_LABEL}
+              </a>
+            </div>
+
+            <h3 className={H3}>About the trek</h3>
+            {/* Markdown (subheadings, lists, links); rendered on the server so search engines get the full text. */}
+            <div className="markdown-content trek-description" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+
+            {tripEssentials.length > 0 ? (
+              <>
+                <h3 className={H3}>Good to know</h3>
+                <div className="border-t border-brand-line">
+                  {tripEssentials.map((item) => (
+                    <details key={item.title} className="group border-b border-brand-line">
+                      <summary className="relative flex min-h-12 cursor-pointer list-none flex-col justify-center py-3 pr-8 [&::-webkit-details-marker]:hidden">
+                        <span className="font-medium">{item.title}</span>
+                        {item.summary ? <span className="text-sm text-brand-ink-3">{item.summary}</span> : null}
+                        <span aria-hidden="true" className="absolute right-1 top-1/2 -translate-y-1/2 font-mono text-xl text-brand-ink-3 transition-transform group-open:rotate-45">+</span>
+                      </summary>
+                      {item.detail ? <p className="max-w-[64ch] pb-5 text-brand-ink-2">{item.detail}</p> : null}
+                    </details>
                   ))}
-                </ul>
-              </m.div>
-
-              <m.div id="trek-overview" variants={itemVariants} className="space-y-4 scroll-mt-36">
-                <SectionHeader title="About The Trek" icon={Info} />
-                {/* Markdown (subheadings, lists, links); rendered on the server so search engines get the full text. */}
-                <div
-                  className="markdown-content trek-description"
-                  dangerouslySetInnerHTML={{ __html: descriptionHtml }}
-                />
-              </m.div>
-
-              <m.div id="trek-itinerary" variants={itemVariants} className="space-y-5 scroll-mt-36">
-                <SectionHeader title="Itinerary" icon={Route} />
-                <TrekItinerary
-                  days={trek.itinerary}
-                  maxAltitude={trek.maxAltitude}
-                  renderText={(value) => <FormattedText value={value} />}
-                />
-              </m.div>
-
-              <m.div id="trek-trip-essentials" variants={itemVariants} className="space-y-4 scroll-mt-36">
-                <SectionHeader title="Trip Essentials" icon={Compass} />
-                <div className="grid grid-cols-1 md:grid-cols-6 gap-3 items-stretch">
-                  {tripEssentials.map((item, index) => {
-                    const EssentialIcon = item.icon
-                    const isExpanded = expandedEssential === item.id
-
-                    return (
-                      <Card key={item.id} className={"h-full border-border bg-card p-4 " + (tripEssentials.length === 4 && index > 2 ? "md:col-span-6" : tripEssentials.length === 5 && index > 2 ? "md:col-span-3" : "md:col-span-2")}>
-                        <div className="min-h-[104px]">
-                          <EssentialIcon className="h-5 w-5 text-[#004D67]" />
-                          <p className="mt-3 text-sm font-semibold text-foreground">{item.title}</p>
-                          <p className="mt-1 text-[13px] leading-6 text-muted-foreground">{item.summary}</p>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="mt-2 h-8 px-3 text-xs"
-                          onClick={() => setExpandedEssential(isExpanded ? null : item.id)}
-                          aria-expanded={isExpanded}
-                        >
-                          {isExpanded ? 'Show less' : 'Read more'}
-                        </Button>
-                        {isExpanded ? (
-                          <div className="mt-3 text-[13px] leading-6 text-muted-foreground">
-                            <p>{item.detail}</p>
-                          </div>
-                        ) : null}
-                      </Card>
-                    )
-                  })}
                 </div>
-              </m.div>
+              </>
+            ) : null}
 
-              <m.div variants={itemVariants} className="space-y-4">
-                <SectionHeader title="What's Covered" icon={ClipboardList} />
-                <Card className="overflow-hidden border-border scroll-mt-36">
-                  <div className="grid grid-cols-1 md:grid-cols-2">
-                    <div id="trek-includes" className="px-5 py-4 md:py-5">
-                      <p className="text-sm font-semibold uppercase tracking-[0.14em] text-emerald-700">Included</p>
-                      <ul className="mt-3 divide-y divide-border text-sm">
-                        {trek.includes.map((item) => (
-                          <li key={item} className="flex items-center gap-3 py-3">
-                            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                              <CheckCircle2 className="h-4 w-4" />
-                            </span>
-                            <span className="text-foreground">{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div id="trek-excludes" className="px-5 py-4 md:py-5 border-t border-border md:border-t-0 md:border-l">
-                      <p className="text-sm font-semibold uppercase tracking-[0.14em] text-rose-700">Excluded</p>
-                      <ul className="mt-3 divide-y divide-border text-sm">
-                        {trek.excludes.map((item) => (
-                          <li key={item} className="flex items-center gap-3 py-3">
-                            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-rose-100 text-rose-700">
-                              <X className="h-4 w-4" />
-                            </span>
-                            <span className="text-foreground">{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </Card>
-              </m.div>
-
-              <m.div id="trek-map" variants={itemVariants} className="space-y-4 scroll-mt-36">
-                <SectionHeader title="Map" icon={MapPin} />
-                <Card className="border-border overflow-hidden">
-                  {trek.mapImageUrl ? (
-                    <img
-                      src={trek.mapImageUrl}
-                      alt={trek.title + " route map"}
-                      className="h-auto max-h-[720px] w-full object-contain bg-muted/20"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="flex min-h-[220px] items-center justify-center bg-muted/20 px-6 py-10 text-center">
-                      <p className="text-sm text-muted-foreground">Route map image will be added soon.</p>
-                    </div>
-                  )}
-                </Card>
-              </m.div>
-
-              <m.div id="trek-special-equipment" variants={itemVariants} className="space-y-4 scroll-mt-36">
-                <SectionHeader title="Special Equipment" icon={ClipboardList} />
-                <Card className="border-border p-5 md:p-6 space-y-5">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="space-y-1">
-                      <p className="text-sm font-semibold text-foreground">Trek-specific gear notes</p>
-                      <p className="text-sm text-muted-foreground">
-                        Review the full Nepal trekking packing list, then add these trek-specific items if listed by our team.
-                      </p>
-                    </div>
-                    <Link
-                      href="/guides/gear-and-equipment"
-                      className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80"
-                    >
-                      General packing list
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-
-                  {specialEquipmentItems.length > 0 ? (
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                      {specialEquipmentItems.map((item) => (
-                        <li key={item} className="flex items-start gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3">
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                          <span className="text-foreground">{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <div className="rounded-lg border border-dashed border-border bg-muted/20 px-4 py-5">
-                      <p className="text-sm text-muted-foreground">
-                        No extra trek-specific equipment has been added for this itinerary yet. Use the general packing list as your baseline.
-                      </p>
-                    </div>
-                  )}
-                </Card>
-                <PackingListCta />
-              </m.div>
-
-              <m.div id="trek-gallery" variants={itemVariants} className="space-y-4 scroll-mt-36">
-                <SectionHeader title="Gallery" icon={ImageIcon} />
-                <div className="flex items-center justify-between gap-4">
-                  <Link
-                    href={`/gallery?trek=${trek.slug}`}
-                    className="text-sm font-semibold text-primary hover:text-primary/80"
-                  >
-                    See More →
-                  </Link>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                  {(trek.gallery.length > 0 ? trek.gallery : [trek.image]).map((img, idx) => (
-                    <div key={`${img}-${idx}`} className="relative h-56 rounded-xl overflow-hidden border border-border">
+            {trek.gallery.length > 0 ? (
+              <>
+                <h3 className={H3}>Photos</h3>
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                  {trek.gallery.slice(0, 6).map((img, idx) => (
+                    <div key={`${img}-${idx}`} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-brand-raised">
                       <Image
                         src={img}
                         alt={trek.galleryAlts?.[idx]?.trim() || `${trek.title} gallery ${idx + 1}`}
                         fill
-                        sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 767px) 45vw, (max-width: 1023px) 30vw, 22vw"
+                        sizes="(max-width: 767px) 45vw, (max-width: 1023px) 30vw, 250px"
                         className="object-cover"
                       />
                     </div>
                   ))}
                 </div>
-              </m.div>
+                <p className="mt-4"><Link href={`/gallery?trek=${trek.slug}`} className={TEXT_LINK}>More photos</Link></p>
+              </>
+            ) : null}
+          </section>
 
-              <m.div id="trek-faq" variants={itemVariants} className="space-y-4 scroll-mt-36">
-                <SectionHeader title="FAQ" icon={HelpCircle} />
-                {trekFaqs.length > 0 ? (
-                  <FAQAccordion faqs={trekFaqs} />
-                ) : (
-                  <Card className="border-border p-5">
-                    <p className="text-sm text-muted-foreground">
-                      FAQs for this destination will be added soon. Please contact us for trek-specific questions.
+          <section id="itinerary" className={SECTION}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+              <h2 className={H2}>Itinerary</h2>
+              <button type="button" onClick={handleDownloadItinerary} disabled={downloadingItinerary} className={cn(TEXT_LINK, 'min-h-11 text-sm disabled:opacity-60')}>
+                {downloadingItinerary ? 'Preparing the PDF…' : 'Download itinerary (PDF)'}
+              </button>
+            </div>
+            <TrekItinerary
+              days={trek.itinerary}
+              maxAltitude={trek.maxAltitude}
+              maxAltitudePlace={trek.maxAltitudePlace}
+              renderText={(value) => <FormattedText value={value} />}
+            />
+            {trek.mapImageUrl ? (
+              <>
+                <h3 className={H3}>Route map</h3>
+                <img
+                  src={trek.mapImageUrl}
+                  alt={trek.title + " route map"}
+                  className="h-auto max-h-[720px] w-full rounded-xl border border-brand-line bg-white object-contain"
+                  loading="lazy"
+                />
+              </>
+            ) : null}
+          </section>
+
+          <section id="cost" className={SECTION}>
+            <h2 className={H2}>Cost and dates</h2>
+
+            {showPackages ? (
+              <div className="mb-10 grid gap-10 md:grid-cols-2">
+                {orderedPricingTiers.map((tier) => (
+                  <div key={tier.name}>
+                    <h3 className="mb-1 text-base font-medium">{tier.name}</h3>
+                    <p className="mb-4 text-brand-ink-2">
+                      <span className="font-mono font-medium text-brand-navy tabular-nums">{usd(tier.priceUsd)}</span>
+                      {tier.wasPriceUsd ? <s className="ml-2 font-mono text-sm tabular-nums text-brand-ink-3">{usd(tier.wasPriceUsd)}</s> : null}
+                      {' '}per person
                     </p>
-                  </Card>
-                )}
-              </m.div>
-
-              {relatedGuides.length > 0 ? (
-                <m.div id="trek-related-guides" variants={itemVariants} className="space-y-4 scroll-mt-36">
-                  <SectionHeader title="Related guides" icon={BookOpen} />
-                  <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    {relatedGuides.map((post) => (
-                      <li key={post.id}>
-                        <Link href={`/blog/${post.slug}`} className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary">
-                          <span className="relative block aspect-[16/9] overflow-hidden bg-muted">
-                            <Image src={post.image} alt="" fill sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 260px" quality={60} className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                          </span>
-                          <span className="flex flex-1 flex-col gap-2 p-4">
-                            <span className="font-semibold leading-snug text-foreground group-hover:text-primary">{post.title}</span>
-                            {post.excerpt ? <span className="line-clamp-2 text-sm text-muted-foreground">{post.excerpt}</span> : null}
-                            <span className="mt-auto pt-1 text-xs text-muted-foreground">{post.readTime} read</span>
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </m.div>
-              ) : null}
-
-              {reviews?.available && reviews.reviews.length > 0 ? (
-                <m.div variants={itemVariants} className="space-y-4">
-                  <SectionHeader title="What Trekkers Say" icon={Star} />
-                  <TrekReviews reviews={reviews} trekTitle={trek.title} />
-                </m.div>
-              ) : null}
-
-              <m.div id="booking-inquiry-section" variants={itemVariants} className="space-y-4 scroll-mt-36">
-                <SectionHeader title="Booking Inquiry Form" icon={FileText} />
-                {trust && (
-                  <TrustBadges trust={trust} className="grid gap-x-6 gap-y-2.5 space-y-0 sm:grid-cols-2" />
-                )}
-                <Card className="border-border p-6 md:p-8">
-                  <BookingForm trek={trek} packageOptions={orderedPricingTiers.map((tier) => tier.name)} prefill={inquiryPrefill} />
-                </Card>
-              </m.div>
-
-              <m.div variants={itemVariants} className="mt-6">
-                <Link href="/destinations">
-                  <Button variant="outline" className="border-primary text-primary">
-                    <ChevronLeft className="w-4 h-4 mr-2" />
-                    Back to Destinations
-                  </Button>
-                </Link>
-              </m.div>
-            </m.div>
-
-            <m.aside variants={itemVariants} className="space-y-6 h-fit w-full lg:sticky lg:top-[7.5rem] lg:ml-auto lg:max-h-[calc(100vh-8rem)] lg:max-w-sm lg:overflow-y-auto">
-              <Card className="gap-0 border-border bg-white p-5 md:p-5 transition-all hover:shadow-md">
-                <div className="space-y-3">
-                  <div>
-                    <h3 className="text-lg font-semibold text-foreground">Choose your package</h3>
-                    <p className="mt-0.5 text-xs text-muted-foreground">Per person. Tap a package to see what&apos;s included.</p>
-                    {trust && <div className="mt-2"><TrustRating trust={trust} /></div>}
+                    {tier.includes.length > 0 ? <PlainList items={tier.includes} /> : <p className="text-brand-ink-3">Details confirmed by our team.</p>}
+                    <button type="button" onClick={() => inquireAbout({ packageTier: tier.name })} className={cn(BUTTON_QUIET, 'mt-5 h-11 text-sm md:h-9 md:rounded-lg md:px-3.5')}>
+                      Ask about {tier.name}
+                    </button>
                   </div>
+                ))}
+              </div>
+            ) : null}
 
-                  <div className="space-y-2">
-                    {orderedPricingTiers.map((tier) => {
-                      const isExpanded = expandedPricingTier === tier.name
-                      return (
-                        <div key={tier.name} className="rounded-lg border border-border bg-background overflow-hidden">
-                          <button
-                            type="button"
-                            onClick={() => setExpandedPricingTier(isExpanded ? null : tier.name)}
-                            className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-muted/40 transition-colors"
-                            aria-expanded={isExpanded}
-                          >
-                            <span className="min-w-0 text-sm font-semibold text-foreground">{tier.name}</span>
-                            <span className="flex shrink-0 items-center gap-3">
-                              <span className="text-right leading-tight">
-                                {tier.wasPriceUsd ? <span className="block text-xs text-muted-foreground line-through">USD {tier.wasPriceUsd.toLocaleString()}</span> : null}
-                                <span className={tier.wasPriceUsd ? "text-lg font-bold text-red-600" : "text-lg font-bold text-foreground"}>USD {tier.priceUsd.toLocaleString()}</span>
-                              </span>
-                              <ChevronDown className={isExpanded ? "h-4 w-4 text-muted-foreground transition-transform rotate-180" : "h-4 w-4 text-muted-foreground transition-transform"} />
-                            </span>
-                          </button>
-
-                          {isExpanded ? (
-                            <div className="border-t border-border px-4 py-4 space-y-4">
-                              {tier.includes.length > 0 ? (
-                                <ul className="space-y-2 text-sm">
-                                  {tier.includes.map((item) => (
-                                    <li key={item} className="flex items-start gap-2 text-foreground">
-                                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                                      <span>{item}</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              ) : (
-                                <p className="text-sm text-muted-foreground">Tier details will be confirmed by our team.</p>
-                              )}
-
-                              <Button className="w-full" onClick={() => inquireAbout({ packageTier: tier.name })}>
-                                <ArrowRight className="w-4 h-4 mr-2" />
-                                Inquire for {tier.name}
-                              </Button>
-                            </div>
-                          ) : null}
-                        </div>
-                      )
-                    })}
-                  </div>
-
-                  {trek.offerDiscountPercent ? (
-                    <Badge className="bg-emerald-100 text-emerald-700 text-[11px] px-3 py-1">Save {trek.offerDiscountPercent}% today</Badge>
-                  ) : null}
+            <div className="grid gap-10 md:grid-cols-2">
+              {trek.includes.length > 0 ? (
+                <div>
+                  <h3 className="mb-3 text-base font-medium">Included</h3>
+                  <PlainList items={trek.includes} />
                 </div>
-
-                <div className="my-4 h-px bg-border" />
-
-                <div className="space-y-4">
-                  <TrekAvailabilityCalendar key={trek.id} ranges={trek.availabilityRanges || []} onSelectDeparture={inquireAboutDeparture} />
-
-                  <Button className="w-full" onClick={() => (expandedPricingTier ? inquireAbout({ packageTier: expandedPricingTier }) : scrollToBooking())}>
-                    Send an inquiry
-                    <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-                  </Button>
+              ) : null}
+              {trek.excludes.length > 0 ? (
+                <div>
+                  <h3 className="mb-3 text-base font-medium">Not included</h3>
+                  <PlainList items={trek.excludes} />
                 </div>
-              </Card>
+              ) : null}
+            </div>
 
-            </m.aside>
-          </m.div>
+            <h3 className={H3}>Departures</h3>
+            {departures.length > 0 ? (
+              <>
+                <ul className="border-t border-brand-line">
+                  {shownDepartures.map((range) => (
+                    <li key={`${range.startDate}-${range.endDate}`} className="grid min-h-[52px] grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-brand-line py-1.5">
+                      <span className="font-mono text-[15px] tabular-nums">{formatDepartureRange(range.startDate, range.endDate)}</span>
+                      <span className={cn('text-[13px]', range.status === 'booked' ? 'text-brand-ink-3' : 'text-brand-green')}>{STATUS_LABEL[range.status]}</span>
+                      {range.status === 'booked' ? (
+                        <span className="w-[72px]" />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => inquireAbout({ departure: formatDepartureRange(range.startDate, range.endDate) })}
+                          aria-label={`Ask about ${formatDepartureRange(range.startDate, range.endDate)}`}
+                          className={cn(BUTTON_QUIET, 'h-11 w-[72px] px-0 text-sm md:h-9 md:rounded-lg')}
+                        >
+                          Ask
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {departures.length > DEPARTURES_SHOWN ? (
+                  <button type="button" onClick={() => setShowAllDepartures((value) => !value)} className={cn(TEXT_LINK, 'mt-2 min-h-11 text-sm')}>
+                    {showAllDepartures ? 'Show fewer dates' : `Show all ${departures.length} departures`}
+                  </button>
+                ) : null}
+              </>
+            ) : (
+              <p className="text-brand-ink-2">
+                Dates for this trek are arranged on request.{' '}
+                <button type="button" onClick={scrollToAsk} className={TEXT_LINK}>Ask Gele for your dates</button>
+              </p>
+            )}
+            <p className="mt-4 text-sm text-brand-ink-2">
+              A 15–20% deposit confirms your place. Pay the rest by bank transfer before the trek or in cash on arrival.{' '}
+              <Link href="/terms" className={TEXT_LINK}>Payment terms</Link>
+            </p>
+
+            <h3 className={H3}>What to pack</h3>
+            {equipment.length > 0 ? (
+              <ul className="sm:columns-2 sm:gap-x-10">
+                {equipment.map((item) => (
+                  <li key={item} className="relative break-inside-avoid border-b border-brand-line py-2 pl-7 text-brand-ink-2 before:absolute before:left-0 before:top-3 before:h-3.5 before:w-3.5 before:rounded before:border before:border-brand-line-2">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+              <Link href="/guides/gear-and-equipment" className={TEXT_LINK}>Full Nepal packing list</Link>
+              <Link href="/packing-list" className={TEXT_LINK}>Free printable checklist</Link>
+            </p>
+          </section>
+
+          <section id="reviews" className={SECTION}>
+            <h2 className={H2}>What trekkers say</h2>
+            {pickedReviews.length > 0 ? (
+              <div className="grid gap-8">
+                {pickedReviews.map((review) => (
+                  <figure key={review.id}>
+                    <blockquote className="line-clamp-4 max-w-[52ch] text-[19px] leading-[1.5] md:text-[21px]">“{review.text}”</blockquote>
+                    <figcaption className="mt-3 text-sm text-brand-ink-3">
+                      <b className="font-medium text-brand-navy">{review.name}</b>
+                      {review.url ? (
+                        <> · <a href={review.url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-brand-navy">on Google</a></>
+                      ) : null}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            ) : null}
+            <p className="mt-6 text-sm text-brand-ink-2">
+              {reviews?.averageRating && reviews.totalReviewCount ? (
+                <>
+                  <span className="font-mono font-medium text-brand-navy">{reviews.averageRating.toFixed(1)}</span> from {reviews.totalReviewCount} Google reviews ·{' '}
+                </>
+              ) : null}
+              <a href={GOOGLE_ALL_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>Read all reviews</a>
+              {' · '}
+              <a href={reviews?.writeReviewUrl || GOOGLE_WRITE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>Write a review</a>
+            </p>
+          </section>
+
+          {trekFaqs.length > 0 ? (
+            <section id="faq" className={SECTION}>
+              <h2 className={H2}>Questions</h2>
+              <FAQAccordion faqs={trekFaqs} />
+            </section>
+          ) : null}
+
+          {relatedGuides.length > 0 ? (
+            <section id="guides" className={SECTION}>
+              <h2 className={H2}>Trek guides</h2>
+              <ul className="border-t border-brand-line">
+                {relatedGuides.map((post) => (
+                  <li key={post.id} className="border-b border-brand-line">
+                    <Link href={`/blog/${post.slug}`} className="flex min-h-12 items-baseline justify-between gap-4 py-3 transition-colors hover:text-brand-orange-ink">
+                      <span className="font-medium">{post.title}</span>
+                      <span className="shrink-0 text-[13px] text-brand-ink-3">{post.readTime} read</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section id={ASK_SECTION_ID} className={SECTION}>
+            <h2 className={cn(H2, 'mb-2')}>{ASK_TREK_LABEL}</h2>
+            <p className="mb-6 max-w-[56ch] text-brand-ink-2">Usually replies within a few hours, Nepal time. Nothing to pay until you decide.</p>
+            <InquiryForm trek={trek} prefill={inquiryPrefill} />
+          </section>
         </div>
-      </section>
 
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 backdrop-blur md:hidden">
-        <div className="container mx-auto px-4 py-3">
-          <Button className="w-full" onClick={scrollToBooking}>Book This Trek</Button>
+        {/* Desktop: price, package and the main button, always beside the page. */}
+        <aside aria-label="Price and dates" className="sticky top-32 mt-16 hidden rounded-2xl border border-brand-line bg-white p-6 lg:block">
+          <p className="text-sm text-brand-ink-3">From</p>
+          <p className="mt-1 font-mono text-[32px] font-medium leading-none tabular-nums">{usd(startingPrice)}</p>
+          <p className="mt-1 text-sm text-brand-ink-3">per person{trek.duration > 0 ? `, ${trek.duration} days` : ''}</p>
+          {trek.offerDiscountPercent ? (
+            <p className="mt-3 inline-block rounded bg-brand-yellow px-2 py-0.5 text-[13px] text-brand-navy">Save {trek.offerDiscountPercent}% on this trek</p>
+          ) : null}
+          {orderedPricingTiers.length > 1 ? (
+            <div role="radiogroup" aria-label="Package" className="my-5 grid gap-2">
+              {orderedPricingTiers.map((tier) => (
+                <label
+                  key={tier.name}
+                  className="grid min-h-12 cursor-pointer grid-cols-[18px_1fr_auto] items-center gap-2.5 rounded-lg border border-brand-line-2 px-3 transition-colors has-[:checked]:border-brand-navy has-[:checked]:bg-brand-mist"
+                >
+                  <input type="radio" name="trek-package" checked={selectedTier === tier.name} onChange={() => chooseTier(tier.name)} className="accent-brand-navy" />
+                  <span>{tier.name}</span>
+                  <span className="font-mono text-sm tabular-nums">{usd(tier.priceUsd)}</span>
+                </label>
+              ))}
+            </div>
+          ) : (
+            <div className="my-5" />
+          )}
+          <p className="border-t border-brand-line pt-4 text-sm text-brand-ink-2">
+            {nextDeparture ? (
+              <>
+                Next departure <span className="font-mono text-brand-navy tabular-nums">{formatDepartureRange(nextDeparture.startDate, nextDeparture.endDate)}</span>,{' '}
+                {STATUS_LABEL[nextDeparture.status].toLowerCase()}
+              </>
+            ) : (
+              'Dates on request'
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => inquireAbout(orderedPricingTiers.length > 1 ? { packageTier: selectedTier } : {})}
+            className={cn(BUTTON_PRIMARY, 'mt-4 w-full')}
+          >
+            {ASK_TREK_LABEL}
+          </button>
+          <p className="mt-3 text-center text-[13px] text-brand-ink-3">
+            15–20% deposit to confirm ·{' '}
+            <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className="text-brand-orange-ink transition-colors hover:text-brand-navy">or book a free call</a>
+          </p>
+        </aside>
+      </div>
+
+      {/* Phones and tablets: price and the main button, always in reach (the trek page has no WhatsApp button). */}
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-brand-line bg-white lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        <div className="flex h-[72px] items-center justify-between gap-3 px-4">
+          <div className="leading-tight">
+            <div className="text-xs text-brand-ink-3">From</div>
+            <div className="font-mono text-[17px] font-medium tabular-nums">{usd(startingPrice)}</div>
+          </div>
+          <button type="button" onClick={scrollToAsk} className={cn(BUTTON_PRIMARY, 'h-11 px-4 text-sm')}>{ASK_TREK_LABEL}</button>
         </div>
       </div>
     </main>

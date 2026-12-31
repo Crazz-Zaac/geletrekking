@@ -255,7 +255,7 @@ export function BookingWizard({
           <>
             I have read and accept the{' '}
             <Link href="/liability-waiver" className="text-primary underline underline-offset-2" target="_blank">
-              Liability Waiver
+              Liability waiver
             </Link>
             .
           </>
@@ -263,7 +263,7 @@ export function BookingWizard({
           <>
             I consent to Gele Trekking using the health information in this form, including medical conditions, medications, fitness and allergies, to plan my trek and keep me safe, as described in the{' '}
             <Link href="/privacy-policy" className="text-primary underline underline-offset-2" target="_blank">
-              Privacy Policy
+              Privacy policy
             </Link>
             .
           </>
@@ -329,7 +329,7 @@ export function BookingWizard({
               <input type="radio" name={id} value={option} checked={value === option} onChange={() => change(field.id, option)} className="peer sr-only" />
               <span
                 className={cn(
-                  'flex h-12 items-center rounded-lg border bg-background px-5 text-sm font-medium transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
+                  'flex h-12 items-center rounded-lg border bg-background px-5 text-sm font-medium transition-colors peer-checked:border-primary peer-checked:bg-cta peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
                   problem ? 'border-red-500' : 'border-input hover:bg-muted/60'
                 )}
               >
@@ -411,7 +411,7 @@ export function BookingWizard({
                   <span
                     className={cn(
                       'block h-1.5 rounded-full transition-colors',
-                      index === step ? 'bg-primary' : flaggedHere ? 'bg-red-500' : done ? 'bg-primary/45' : 'bg-border hover:bg-muted-foreground/40'
+                      index === step ? 'bg-cta' : flaggedHere ? 'bg-red-500' : done ? 'bg-primary/45' : 'bg-border hover:bg-muted-foreground/40'
                     )}
                   />
                 </button>
@@ -419,7 +419,7 @@ export function BookingWizard({
             )
           })}
         </ol>
-        <h2 ref={headingRef} tabIndex={-1} className="mt-2 text-2xl font-bold tracking-tight text-foreground outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="mt-2 text-2xl font-light tracking-tight text-foreground outline-none">
           {activeSection.title}
         </h2>
       </header>
@@ -444,7 +444,7 @@ export function BookingWizard({
                   return (
                     <div key={section.id}>
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold text-foreground">{section.title}</h3>
+                        <h3 className="text-sm font-medium text-foreground">{section.title}</h3>
                         <button type="button" onClick={() => goTo(sections.indexOf(section))} className="text-xs font-semibold text-primary hover:underline">
                           Edit
                         </button>
@@ -515,13 +515,13 @@ export function BookingWizard({
                 {downloading ? 'Preparing PDF…' : 'Download a copy'}
               </button>
             )}
-            <button type="submit" disabled={submitting} className={cn(buttonBase, 'bg-primary text-primary-foreground hover:bg-primary/90')}>
+            <button type="submit" disabled={submitting} className={cn(buttonBase, 'bg-cta text-white hover:bg-cta-hover')}>
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
               {submitting ? 'Sending…' : submitLabel}
             </button>
           </div>
         ) : (
-          <button type="button" onClick={next} className={cn(buttonBase, 'bg-primary text-primary-foreground hover:bg-primary/90')}>
+          <button type="button" onClick={next} className={cn(buttonBase, 'bg-cta text-white hover:bg-cta-hover')}>
             Next <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         )}

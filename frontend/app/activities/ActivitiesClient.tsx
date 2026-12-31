@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { ASK_LABEL, askHref } from '@/lib/cta'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
@@ -382,15 +383,15 @@ function ActivitiesContent({ initialActivities }: { initialActivities: PublicAct
       <main className="min-h-screen bg-background pt-16">
         <div className="px-4 md:px-6 py-6 md:py-8">
           <div className="container mx-auto max-w-6xl">
-            <section className="mb-6 rounded-2xl border border-border bg-gradient-to-r from-primary/5 via-background to-accent/10 p-6 md:p-8">
+            <section className="mb-6 rounded-2xl border border-border bg-white p-6 md:p-8">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
                 <div>
-                  <h1 className="text-2xl md:text-3xl font-bold text-foreground">Activities In Nepal</h1>
+                  <h1 className="text-2xl md:text-3xl font-light text-foreground">Activities in Nepal</h1>
                   <p className="text-sm md:text-base text-muted-foreground mt-2 max-w-2xl">
                     Explore curated day tours, adventure add-ons, cultural experiences, and wellness activities to complement your trek.
                   </p>
                 </div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground">
+                <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground">
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
                   {filteredActivities.length} matching activit{filteredActivities.length === 1 ? 'y' : 'ies'}
                 </div>
@@ -406,7 +407,7 @@ function ActivitiesContent({ initialActivities }: { initialActivities: PublicAct
               >
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1">
+                    <div className="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-1">
                       <Star className="w-3 h-3 fill-amber-700 text-amber-700" />
                       <span className="text-xs font-semibold text-amber-900">Top picks</span>
                     </div>
@@ -460,7 +461,7 @@ function ActivitiesContent({ initialActivities }: { initialActivities: PublicAct
                           key={`top-pick-dot-${index}`}
                           aria-label={`Go to top pick ${index + 1}`}
                           onClick={() => setTopPicksIndex(index)}
-                          className={`h-1.5 rounded-full transition-all ${isActive ? 'w-5 bg-primary' : 'w-1.5 bg-border'}`}
+                          className={`h-1.5 rounded-full transition-colors ${isActive ? 'w-5 bg-cta' : 'w-1.5 bg-border'}`}
                         />
                       )
                     })}
@@ -474,8 +475,8 @@ function ActivitiesContent({ initialActivities }: { initialActivities: PublicAct
             {/* Controls and Filters */}
             <div className="sticky top-16 z-20 mb-6 rounded-xl border border-border bg-background/95 backdrop-blur p-4 md:p-5">
               <div className="flex items-center gap-3 mb-4">
-                <h2 className="text-lg font-semibold text-foreground">All activities</h2>
-                <span className="text-xs bg-muted text-muted-foreground rounded-full px-3 py-1">
+                <h2 className="text-lg font-medium text-foreground">All activities</h2>
+                <span className="text-xs bg-muted text-muted-foreground rounded-lg px-3 py-1">
                   {filteredActivities.length} activit{filteredActivities.length === 1 ? 'y' : 'ies'}
                 </span>
               </div>
@@ -514,13 +515,13 @@ function ActivitiesContent({ initialActivities }: { initialActivities: PublicAct
                   <DrawerTrigger asChild>
                     <Button variant="outline" className="flex-1">
                       <SlidersHorizontal className="w-4 h-4 mr-1.5" />
-                      Filters & Sort
+                      Filters and sort
                       {activeFilterChips.length > 0 ? ` (${activeFilterChips.length})` : ''}
                     </Button>
                   </DrawerTrigger>
                   <DrawerContent className="max-h-[85vh]">
                     <DrawerHeader>
-                      <DrawerTitle>Filters & Sort</DrawerTitle>
+                      <DrawerTitle>Filters and sort</DrawerTitle>
                       <DrawerDescription>
                         Refine activities by category, tags, and sorting preferences.
                       </DrawerDescription>
@@ -671,7 +672,7 @@ function ActivitiesContent({ initialActivities }: { initialActivities: PublicAct
                           handleTagToggle(tag)
                         }
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground"
                     >
                       {chip.label}: {chip.value}
                       <X className="h-3 w-3" />
@@ -690,7 +691,7 @@ function ActivitiesContent({ initialActivities }: { initialActivities: PublicAct
                 <div className="flex flex-wrap justify-center gap-2.5">
                   <Button variant="outline" onClick={clearFilters}>Clear all filters</Button>
                   <Button asChild>
-                    <Link href="/contact">Ask for recommendations</Link>
+                    <Link href={askHref()}>{ASK_LABEL}</Link>
                   </Button>
                 </div>
               </div>
@@ -711,17 +712,17 @@ function ActivitiesContent({ initialActivities }: { initialActivities: PublicAct
               </div>
             )}
 
-            <section className="mt-10 rounded-2xl border border-border bg-gradient-to-r from-background via-primary/5 to-accent/5 p-6 md:p-8">
+            <section className="mt-10 rounded-2xl border border-border bg-white p-6 md:p-8">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                  <h3 className="text-xl md:text-2xl font-bold text-foreground">Not sure which activity fits your plan?</h3>
+                  <h3 className="text-xl md:text-2xl font-medium text-foreground">Not sure which activity fits your plan?</h3>
                   <p className="text-sm md:text-base text-muted-foreground mt-1.5">
                     Share your trek itinerary and we’ll suggest the best add-on activities based on your dates, fitness, and interests.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2.5">
                   <Button asChild>
-                    <Link href="/contact">Talk to an expert <ArrowRight className="w-4 h-4 ml-1" /></Link>
+                    <Link href={askHref()}>{ASK_LABEL}</Link>
                   </Button>
                   <Button asChild variant="outline">
                     <Link href="/guides">Read planning guides</Link>

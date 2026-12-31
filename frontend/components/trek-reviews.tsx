@@ -21,7 +21,7 @@ export function TrekReviews({ reviews, trekTitle }: { reviews: SiteReviews | nul
           <figure key={review.id} className="flex w-[85%] shrink-0 snap-center flex-col rounded-xl border border-border bg-card p-4 md:w-auto">
             <div className="mb-2 flex items-center justify-between gap-2">
               <Quote className="h-5 w-5 shrink-0 text-primary/40" aria-hidden="true" />
-              {review.mentionsTrek ? <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">Mentions this route</span> : null}
+              {review.mentionsTrek ? <span className="rounded-lg bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">Mentions this route</span> : null}
             </div>
             <blockquote className="line-clamp-[7] flex-1 text-sm leading-relaxed text-foreground/90">{review.text}</blockquote>
             <figcaption className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-3 text-sm">

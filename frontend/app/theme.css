@@ -8,9 +8,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-playfair);
-  --font-mono: 'Geist Mono', monospace;
+  --font-sans: var(--font-roboto), system-ui, sans-serif;
+  --font-serif: var(--font-roboto), system-ui, sans-serif; /* headings: Roboto Light */
+  --font-mono: var(--font-roboto-mono), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -19,6 +19,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-cta: var(--cta);
+  --color-cta-hover: var(--cta-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -47,4 +49,20 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Gele Trekking brand system (2027 redesign) */
+  --color-brand-navy: #282c62; /* text and headings */
+  --color-brand-ink-2: #4c5076; /* secondary text */
+  --color-brand-ink-3: #676a85; /* quiet text */
+  --color-brand-orange: #e84610; /* links and accents */
+  --color-brand-orange-ink: #b8380a; /* orange text on light backgrounds (readable) */
+  --color-brand-button: #d43f0d; /* buttons, white text */
+  --color-brand-button-hover: #c2390b;
+  --color-brand-yellow: #fed81e; /* small highlights only */
+  --color-brand-green: #2a3a19; /* statuses: "Open", "Rest day" */
+  --color-brand-mist: #f4f5f8; /* page background */
+  --color-brand-raised: #e9ebf1;
+  --color-brand-night: #1a1d42; /* footer */
+  --color-brand-line: rgb(40 44 98 / 0.1);
+  --color-brand-line-2: rgb(40 44 98 / 0.18);
 }

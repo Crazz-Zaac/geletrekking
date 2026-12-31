@@ -43,7 +43,7 @@ export const useCookieConsent = () => useContext(CookieContext)
 const buttonBase =
   'inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
 // Accept and Reject use the same style so neither choice is nudged.
-const choiceButton = `${buttonBase} bg-primary text-primary-foreground hover:bg-primary/90`
+const choiceButton = `${buttonBase} bg-cta text-white hover:bg-cta-hover`
 const secondaryButton = `${buttonBase} border border-border bg-background text-foreground hover:bg-muted`
 
 export function CookieConsentProvider({ children }: { children: ReactNode }) {
@@ -124,7 +124,7 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
               <Cookie className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <h2 id={headingId} className="text-base font-semibold">We respect your privacy</h2>
+              <h2 id={headingId} className="text-base font-medium">We respect your privacy</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 We use essential cookies to run this site. With your permission we also load maps and videos from Google and YouTube,
                 which may set their own cookies. We don&apos;t use advertising or tracking cookies.{' '}
@@ -169,7 +169,7 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
                       <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{category.description}</span>
                     </label>
                     {category.required ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
                         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Always on
                       </span>
                     ) : (
@@ -255,11 +255,11 @@ export function ConsentGate({
         This content is provided by {info?.providers.join(' and ') || 'a third party'}, who may set cookies. It loads only with your permission.
       </p>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-        <button type="button" onClick={() => allow(category)} className={cn(buttonBase, 'bg-primary text-primary-foreground hover:bg-primary/90')}>
+        <button type="button" onClick={() => allow(category)} className={cn(buttonBase, 'bg-cta text-white hover:bg-cta-hover')}>
           {loadLabel || `Load ${label}`}
         </button>
         {externalUrl && (
-          <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4">
+          <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline underline-offset-4">
             {externalLabel} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         )}

@@ -2,27 +2,25 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { TrekCardCompact, type TrekCardData } from '@/components/trek-card-compact'
+import type { TrekCardData } from '@/components/trek-card-compact'
+import { TrekCardPlain } from '@/components/trek-card-plain'
 
 const PER_VIEW = 6
 const ALL = 'All'
 
 /**
- * Homepage "Popular Trek Packages": region filter chips over a 3-column grid
- * (a swipeable row on phones). `treks` arrives already ranked: featured treks
- * in their admin order first, then the rest.
+ * Homepage "Treks": region filter chips over a 3-column grid. `treks` arrives
+ * already ranked: featured treks in their admin order first, then the rest.
  */
-export function PopularTreks({ treks, totalCount }: { treks: TrekCardData[]; totalCount: number }) {
+export function PopularTreks({ treks, totalCount, heading }: { treks: TrekCardData[]; totalCount: number; heading: string }) {
   const [region, setRegion] = useState<string>(ALL)
 
   const regions = useMemo(() => {
     const counts = new Map<string, number>()
     for (const trek of treks) counts.set(trek.region, (counts.get(trek.region) ?? 0) + 1)
-    return [...counts.entries()]
-      .filter(([name]) => name !== 'Other')
-      .sort((a, b) => b[1] - a[1])
+    // Every region gets a chip, so every trek can be reached; "Other" goes last.
+    return [...counts.entries()].sort((a, b) => Number(a[0] === 'Other') - Number(b[0] === 'Other') || b[1] - a[1])
   }, [treks])
 
   const shown = useMemo(
@@ -34,58 +32,48 @@ export function PopularTreks({ treks, totalCount }: { treks: TrekCardData[]; tot
   const viewAllCount = region === ALL ? totalCount : regions.find(([name]) => name === region)?.[1] ?? 0
 
   return (
-    <section className="bg-background py-16 md:py-20" aria-labelledby="popular-treks-heading">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:max-w-[69.5rem]">
-        <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <section id="treks" className="scroll-mt-16 py-16 md:py-24" aria-labelledby="treks-heading">
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-primary">Our Top Picks</p>
-            <h2 id="popular-treks-heading" className="text-balance font-serif text-4xl font-bold text-foreground">
-              Popular Trek Packages
-            </h2>
+            <p className="mb-3 text-sm text-brand-ink-3">Treks</p>
+            <h2 id="treks-heading" className="max-w-[22ch] text-[32px] font-light leading-[1.12] tracking-[-0.01em] md:text-[40px]">{heading}</h2>
           </div>
-          <Link
-            href={viewAllHref}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-          >
-            View all {viewAllCount > 0 ? `${viewAllCount} ` : ''}{region === ALL ? 'treks' : `${region} treks`}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          {regions.length > 1 ? (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter treks by region">
+              {[[ALL, treks.length] as const, ...regions].map(([name, count]) => {
+                const active = region === name
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setRegion(name)}
+                    className={cn(
+                      'inline-flex h-11 items-center gap-1 rounded-full border px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-ink sm:h-9',
+                      active ? 'border-brand-navy bg-brand-navy text-white' : 'border-brand-line-2 text-brand-ink-2 hover:bg-brand-raised'
+                    )}
+                  >
+                    {name}
+                    <span className={cn('font-mono text-xs', active ? 'text-white/70' : 'text-brand-ink-3')}>{count}</span>
+                  </button>
+                )
+              })}
+            </div>
+          ) : null}
         </div>
 
-        {regions.length > 1 && (
-          <div className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter treks by region">
-            {[[ALL, treks.length] as const, ...regions].map(([name, count]) => {
-              const active = region === name
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setRegion(name)}
-                  className={cn(
-                    'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                    active
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border bg-background text-foreground hover:border-primary/50 hover:bg-muted'
-                  )}
-                >
-                  {name === ALL ? 'All regions' : name}
-                  {name !== ALL && <span className={cn('text-xs', active ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{count}</span>}
-                </button>
-              )
-            })}
-          </div>
-        )}
-
-        {/* Phones: swipeable row with the next card peeking. Tablet+: grid. */}
-        <div
-          key={region}
-          className="-mx-4 flex snap-x snap-mandatory scroll-pl-4 gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(17.5rem,21rem))] sm:justify-center sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 animate-in fade-in duration-300"
-        >
+        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((trek) => (
-            <TrekCardCompact key={trek.id} trek={trek} className="w-[80%] shrink-0 snap-start sm:w-auto" />
+            <TrekCardPlain key={trek.id} trek={trek} />
           ))}
         </div>
+
+        <p className="mt-10">
+          <Link href={viewAllHref} className="font-medium text-brand-orange-ink underline underline-offset-4 transition-colors hover:text-brand-navy">
+            See all {viewAllCount > 0 ? `${viewAllCount} ` : ''}{region === ALL ? 'treks' : `${region} treks`}
+          </Link>
+        </p>
       </div>
     </section>
   )

@@ -29,7 +29,7 @@ export default async function PrivateBookingPage({ params }: PrivateBookingPageP
           <div className="mb-8 flex items-start gap-4">
             <Image src={settings?.logoUrl || '/geletrekking.png'} alt="Gele Trekking" width={56} height={56} className="h-14 w-14 shrink-0 rounded-lg border border-border object-cover" />
             <div>
-              <h1 className="text-2xl font-bold text-foreground md:text-3xl">Your booking form</h1>
+              <h1 className="text-2xl font-light text-foreground md:text-3xl">Your booking form</h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 This takes about 10 minutes. Please have your passport and travel insurance details to hand. This link is just for you.
               </p>

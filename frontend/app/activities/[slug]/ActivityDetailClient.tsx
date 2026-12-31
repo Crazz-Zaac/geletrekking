@@ -35,8 +35,8 @@ export function ActivityDetailClient({ activity }: { activity: PublicActivity })
       <main className="min-h-screen bg-[#F8F6F1] pt-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
           {/* Back Button */}
-          <Link href="/activities" className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/90 hover:bg-white text-gray-900 transition-colors text-sm font-medium mb-7 group w-fit rounded-full border border-[#E5DFD4] shadow-sm">
-            <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+          <Link href="/activities" className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/90 hover:bg-white text-gray-900 transition-colors text-sm font-medium mb-7 group w-fit rounded-lg border border-[#E5DFD4] shadow-sm">
+            <ArrowLeft size={16} className="transition-transform" />
             Back to all activities
           </Link>
 
@@ -45,7 +45,7 @@ export function ActivityDetailClient({ activity }: { activity: PublicActivity })
             <div className="max-w-3xl">
               <div className="flex flex-wrap items-center gap-2 mb-4">
                 {activity.isFeatured && (
-                  <span className="px-2.5 py-1 bg-amber-50 text-amber-700 text-[11px] font-bold uppercase tracking-[0.18em] rounded-full border border-amber-200/70">
+                  <span className="px-2.5 py-1 bg-amber-50 text-amber-700 text-[11px] font-bold rounded-lg border border-amber-200/70">
                     Bestseller
                   </span>
                 )}
@@ -53,7 +53,7 @@ export function ActivityDetailClient({ activity }: { activity: PublicActivity })
                   📍 {activity.category || 'Activity'}
                 </span>
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight leading-[1.08] max-w-2xl">
+              <h1 className="text-3xl md:text-4xl font-light text-gray-900 tracking-tight leading-[1.08] max-w-2xl">
                 {getActivityMenuLabel(activity)}
               </h1>
               <p className="mt-3 max-w-2xl text-sm md:text-base text-gray-600 leading-relaxed">
@@ -83,7 +83,7 @@ export function ActivityDetailClient({ activity }: { activity: PublicActivity })
                     alt={getActivityMenuLabel(activity)}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-1000"
+                    className="w-full h-full object-cover transition-transform duration-1000"
                   />
                 )}
                 {!activity.mainImage && (
@@ -98,7 +98,7 @@ export function ActivityDetailClient({ activity }: { activity: PublicActivity })
                 <div className="rounded-2xl bg-white border border-[#E5DFD4] px-4 py-3.5 shadow-sm flex items-center gap-3">
                   <Clock size={20} className="text-[#8B6B3D] shrink-0" />
                   <div>
-                    <span className="block text-[11px] uppercase tracking-[0.18em] text-gray-500 font-semibold">Duration</span>
+                    <span className="block text-[11px] text-gray-500 font-semibold">Duration</span>
                     <span className="block mt-1 font-semibold text-gray-900 text-[15px] leading-none">{activity.duration || '—'}</span>
                   </div>
                 </div>
@@ -106,7 +106,7 @@ export function ActivityDetailClient({ activity }: { activity: PublicActivity })
                 <div className="rounded-2xl bg-white border border-[#E5DFD4] px-4 py-3.5 shadow-sm flex items-center gap-3">
                   <Users size={20} className="text-[#8B6B3D] shrink-0" />
                   <div>
-                    <span className="block text-[11px] uppercase tracking-[0.18em] text-gray-500 font-semibold">Group Size</span>
+                    <span className="block text-[11px] text-gray-500 font-semibold">Group size</span>
                     <span className="block mt-1 font-semibold text-gray-900 text-[15px] leading-none">{activity.groupSizeMin}–{activity.groupSizeMax || '?'}</span>
                   </div>
                 </div>
@@ -115,7 +115,7 @@ export function ActivityDetailClient({ activity }: { activity: PublicActivity })
                   <div className="rounded-2xl bg-white border border-[#E5DFD4] px-4 py-3.5 shadow-sm flex items-center gap-3">
                     <Mountain size={20} className="text-[#8B6B3D] shrink-0" />
                     <div>
-                      <span className="block text-[11px] uppercase tracking-[0.18em] text-gray-500 font-semibold">Altitude</span>
+                      <span className="block text-[11px] text-gray-500 font-semibold">Altitude</span>
                       <span className="block mt-1 font-semibold text-gray-900 text-[15px] leading-none">{activity.maxAltitude}</span>
                     </div>
                   </div>
@@ -125,7 +125,7 @@ export function ActivityDetailClient({ activity }: { activity: PublicActivity })
                   <Star size={24} className="text-orange-400" />
                   <div className="flex flex-col">
                     <span className="font-bold text-gray-900 text-lg leading-none">4.8/5</span>
-                    <span className="text-sm text-gray-500 mt-1">Highly Rated</span>
+                    <span className="text-sm text-gray-500 mt-1">Highly rated</span>
                   </div>
                 </div> */}
               </div>
@@ -160,7 +160,7 @@ function BookingWidget({ activity }: { activity: PublicActivity }) {
       <div className="space-y-3 mb-6">
         <div className="rounded-2xl bg-[#F8F6F1] border border-[#E5DFD4] px-4 py-3 flex items-center justify-between">
           <div>
-            <span className="block text-[11px] uppercase tracking-[0.18em] text-gray-500 font-semibold">Trip style</span>
+            <span className="block text-[11px] text-gray-500 font-semibold">Trip style</span>
             <span className="block mt-1 text-sm font-medium text-gray-900">Guided trekking experience</span>
           </div>
           <Zap size={18} className="text-[#8B6B3D]" />
@@ -168,11 +168,11 @@ function BookingWidget({ activity }: { activity: PublicActivity }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-[#F8F6F1] border border-[#E5DFD4] px-4 py-3">
-            <span className="block text-[11px] uppercase tracking-[0.18em] text-gray-500 font-semibold">Duration</span>
+            <span className="block text-[11px] text-gray-500 font-semibold">Duration</span>
             <span className="block mt-1 text-sm font-medium text-gray-900">{activity.duration || '—'} days</span>
           </div>
           <div className="rounded-2xl bg-[#F8F6F1] border border-[#E5DFD4] px-4 py-3">
-            <span className="block text-[11px] uppercase tracking-[0.18em] text-gray-500 font-semibold">Group</span>
+            <span className="block text-[11px] text-gray-500 font-semibold">Group</span>
             <span className="block mt-1 text-sm font-medium text-gray-900">{activity.groupSizeMin}–{activity.groupSizeMax || '?'}</span>
           </div>
         </div>
@@ -218,7 +218,7 @@ function ActivityDetailTabs({ activity }: { activity: PublicActivity }) {
               onClick={() => setActiveTab(tab)}
               className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors whitespace-nowrap ${
                 activeTab === tab
-                  ? 'bg-[#004D67] text-white shadow-sm'
+                  ? 'bg-brand-navy text-white shadow-sm'
                   : 'text-gray-500 hover:text-gray-900 hover:bg-[#F8F6F1]'
               }`}
             >
@@ -253,10 +253,10 @@ function ActivityDetailTabs({ activity }: { activity: PublicActivity }) {
 
             {activity.tags && activity.tags.length > 0 && (
               <div className="mt-8">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">Tags</h3>
+                <h3 className="text-lg font-medium text-gray-900 mb-4">Tags</h3>
                 <div className="flex gap-2 flex-wrap">
                   {activity.tags.map((tag) => (
-                    <span key={tag} className="text-sm bg-[#F8F6F1] border border-[#E5DFD4] rounded-full px-3 py-1.5 text-gray-700 hover:border-gray-300 transition">
+                    <span key={tag} className="text-sm bg-[#F8F6F1] border border-[#E5DFD4] rounded-lg px-3 py-1.5 text-gray-700 hover:border-gray-300 transition">
                       #{tag}
                     </span>
                   ))}
@@ -274,7 +274,7 @@ function ActivityDetailTabs({ activity }: { activity: PublicActivity }) {
                 {activity.itinerary.map((item, idx) => (
                   <div key={idx} className="flex gap-4 pb-5 relative">
                     <div className="flex flex-col items-center flex-shrink-0">
-                      <div className="w-10 h-10 rounded-full bg-[#004D67] text-white text-xs font-bold flex items-center justify-center z-10 shadow-sm">
+                      <div className="w-10 h-10 rounded-full bg-brand-navy text-white text-xs font-bold flex items-center justify-center z-10 shadow-sm">
                         {item.day}
                       </div>
                       {idx < (activity.itinerary?.length || 0) - 1 && (
@@ -285,7 +285,7 @@ function ActivityDetailTabs({ activity }: { activity: PublicActivity }) {
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-base font-semibold text-gray-900">{item.title}</p>
                         {idx === 0 && activity.duration && (
-                          <span className="inline-block text-[11px] uppercase tracking-[0.18em] bg-white text-[#004D67] rounded-full px-2.5 py-1 font-semibold shrink-0 border border-[#D9E3E8]">
+                          <span className="inline-block text-[11px] bg-white text-brand-navy rounded-lg px-2.5 py-1 font-semibold shrink-0 border border-[#D9E3E8]">
                             {activity.duration} days
                           </span>
                         )}

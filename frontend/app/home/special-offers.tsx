@@ -21,7 +21,7 @@ export function OfferCard({ trek, className, showShare = true }: { trek: Trek; c
     <Link
       href={getTrekPath(trek)}
       className={cn(
-        'group relative flex overflow-hidden rounded-2xl border border-red-200/70 bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:border-red-500/25 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+        'group relative flex overflow-hidden rounded-2xl border border-red-200/70 bg-card shadow-sm transition-colors   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:border-red-500/25 motion-reduce:transition-none ',
         className
       )}
     >
@@ -32,7 +32,7 @@ export function OfferCard({ trek, className, showShare = true }: { trek: Trek; c
           alt={trek.title}
           fill
           loading="lazy"
-          className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+          className="object-cover transition-transform duration-500 motion-reduce:transition-none"
           sizes="(max-width: 639px) 128px, 176px"
           quality={60}
         />
@@ -44,11 +44,11 @@ export function OfferCard({ trek, className, showShare = true }: { trek: Trek; c
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col p-4">
-        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-red-600 dark:text-red-400">
+        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-red-600 dark:text-red-400">
           {ends ? <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" /> : <Tag className="h-3.5 w-3.5" aria-hidden="true" />}
           {ends ? `Offer ends ${ends}` : trek.offerType || 'Limited-time offer'}
         </p>
-        <h3 className="mt-1 font-serif text-base font-bold leading-snug text-foreground line-clamp-2 transition-colors group-hover:text-red-700 sm:text-lg">
+        <h3 className="mt-1 font-serif text-base font-light leading-snug text-foreground line-clamp-2 transition-colors group-hover:text-red-700 sm:text-lg">
           {trek.title}
         </h3>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -68,7 +68,7 @@ export function OfferCard({ trek, className, showShare = true }: { trek: Trek; c
           </p>
           <div className="flex shrink-0 items-center gap-2">
             {showShare ? <ShareTrek title={trek.title} path={getTrekPath(trek)} /> : null}
-            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-red-600 transition-all group-hover:gap-2 dark:text-red-400">
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-red-600 transition-colors group-hover:gap-2 dark:text-red-400">
               View deal
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>
@@ -90,8 +90,8 @@ export function SpecialOffers({ treks }: { treks: Trek[] }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-col justify-between gap-3 md:flex-row md:items-end">
           <div>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-red-600 dark:text-red-400">Limited Time Deals</p>
-            <h2 id="special-offers-heading" className="text-balance font-serif text-3xl font-bold text-foreground md:text-4xl">
+            <p className="mb-2 text-sm font-semibold text-red-600 dark:text-red-400">Limited Time Deals</p>
+            <h2 id="special-offers-heading" className="text-balance font-serif text-3xl font-light text-foreground md:text-4xl">
               Special Offer Treks
             </h2>
           </div>

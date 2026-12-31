@@ -1,0 +1,172 @@
+import { Alt, formatMetres } from '@/components/altitude'
+import type { ItineraryRow } from '@/lib/trek-itinerary'
+
+type ChartRow = ItineraryRow & { altitude: number }
+
+const HEIGHT = 300
+const BASELINE = 264
+const TOP = 64
+const LEFT = 48
+
+/** One drawing of the profile at a given width (a wide one for desktop, a narrow one for phones). */
+function ProfileSvg({
+  rows,
+  width,
+  fontSize,
+  className,
+  onSelect,
+}: {
+  rows: ChartRow[]
+  width: number
+  fontSize: number
+  className?: string
+  onSelect?: (day: number) => void
+}) {
+  const right = width - 16
+  const altitudes = rows.map((row) => row.altitude)
+  const highest = Math.max(...altitudes)
+  const lo = Math.floor(Math.min(...altitudes) / 1000) * 1000
+  const top = Math.max(highest, lo + 1000)
+  const span = Math.floor(top / 1000) * 1000 - lo
+  const step = span > 5000 ? 2000 : 1000
+  const ticks: number[] = []
+  for (let tick = lo; tick <= top; tick += step) ticks.push(tick)
+
+  const n = rows.length
+  const xOf = (index: number) => (n === 1 ? (LEFT + right) / 2 : LEFT + (index * (right - LEFT)) / (n - 1))
+  const yOf = (altitude: number) => BASELINE - ((altitude - lo) / (top - lo)) * (BASELINE - TOP)
+  const points = rows.map((row, index) => [xOf(index), yOf(row.altitude)] as const)
+  const curve = points
+    .map(([x, y], index) => {
+      if (index === 0) return `M${x.toFixed(1)},${y.toFixed(1)}`
+      const [px, py] = points[index - 1]
+      const mid = ((px + x) / 2).toFixed(1)
+      return `C${mid},${py.toFixed(1)} ${mid},${y.toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}`
+    })
+    .join(' ')
+  const area = `${curve} L${xOf(n - 1).toFixed(1)},${BASELINE} L${LEFT},${BASELINE} Z`
+
+  const peakIndex = altitudes.indexOf(highest)
+  const peak = rows[peakIndex]
+  const peakX = xOf(peakIndex)
+  const anchor = peakX < LEFT + 90 ? 'start' : peakX > right - 90 ? 'end' : 'middle'
+  const labelEvery = Math.max(1, Math.ceil(n / ((right - LEFT) / (fontSize * 2.6))))
+  const column = (right - LEFT) / Math.max(n - 1, 1)
+
+  return (
+    <svg viewBox={`0 0 ${width} ${HEIGHT}`} className={className} aria-hidden="true" style={{ fontSize }}>
+      <g>
+        {ticks.map((tick) => (
+          <g key={tick}>
+            <line x1={LEFT} x2={right} y1={yOf(tick)} y2={yOf(tick)} className="stroke-brand-line" />
+            <text x={LEFT - 8} y={yOf(tick) + 4} textAnchor="end" className="fill-brand-ink-3 font-mono">
+              {tick.toLocaleString('en-US')}
+            </text>
+          </g>
+        ))}
+      </g>
+      <path d={area} fill="#fff1b0" opacity={0.7} />
+      <path d={curve} fill="none" className="stroke-brand-navy" strokeWidth={1.75} strokeLinecap="round" />
+      {rows.map((row, index) => {
+        const isPeak = index === peakIndex
+        return (
+          <circle
+            key={row.day}
+            cx={xOf(index)}
+            cy={yOf(row.altitude)}
+            r={isPeak ? 5 : 3}
+            strokeWidth={1.5}
+            strokeDasharray={!isPeak && row.isAcclimatisation ? '2 2' : undefined}
+            className={
+              isPeak
+                ? 'fill-brand-yellow stroke-brand-navy'
+                : row.isAcclimatisation
+                  ? 'fill-brand-mist stroke-brand-ink-3'
+                  : 'fill-brand-mist stroke-brand-navy'
+            }
+          />
+        )
+      })}
+      <text x={peakX} y={yOf(highest) - 14} textAnchor={anchor} className="fill-brand-navy font-mono font-medium">
+        {peak.place} ▲ {formatMetres(highest)}
+      </text>
+      {rows.map((row, index) =>
+        index % labelEvery === 0 || index === n - 1 ? (
+          <text key={row.day} x={xOf(index)} y={HEIGHT - 12} textAnchor="middle" className="fill-brand-ink-3 font-mono">
+            {row.day}
+          </text>
+        ) : null
+      )}
+      {onSelect
+        ? rows.map((row, index) => (
+            <rect
+              key={row.day}
+              x={xOf(index) - column / 2}
+              y={0}
+              width={column}
+              height={HEIGHT}
+              fill="transparent"
+              className="cursor-pointer"
+              onClick={() => onSelect(row.day)}
+            >
+              <title>{`Day ${row.day}, ${row.place}, ${formatMetres(row.altitude)}`}</title>
+            </rect>
+          ))
+        : null}
+    </svg>
+  )
+}
+
+/**
+ * Overnight altitude by day, drawn from the trek's itinerary (Admin > Treks > Itinerary).
+ * Rendered as static SVG, so it needs no JavaScript and reads the same everywhere.
+ */
+export function AltitudeProfile({
+  rows,
+  highestPoint,
+  highestPointPlace,
+  onSelect,
+}: {
+  rows: ChartRow[]
+  /** The trek's highest point, which can be above any overnight stop (e.g. Kala Patthar). */
+  highestPoint?: number
+  highestPointPlace?: string
+  /** Admin preview: click a day to open it. */
+  onSelect?: (day: number) => void
+}) {
+  if (rows.length < 2) return null
+  const highest = Math.max(...rows.map((row) => row.altitude))
+  const peak = rows.find((row) => row.altitude === highest) as ChartRow
+  const first = rows[0]
+  const label = `Overnight altitude by day, from ${formatMetres(first.altitude)} in ${first.place} to ${formatMetres(highest)} at ${peak.place} on day ${peak.day}${
+    rows[rows.length - 1].altitude < highest ? ' and back down' : ''
+  }.`
+
+  return (
+    <figure className="mb-8 mt-2">
+      <div role="img" aria-label={label}>
+        <ProfileSvg rows={rows} width={960} fontSize={11} className="hidden h-auto w-full sm:block" onSelect={onSelect} />
+        <ProfileSvg rows={rows} width={440} fontSize={13} className="h-auto w-full sm:hidden" onSelect={onSelect} />
+      </div>
+      <figcaption className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-brand-ink-3">
+        <span>Overnight altitude, metres, by day</span>
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full border-[1.5px] border-brand-navy bg-brand-yellow" />
+          Highest night
+        </span>
+        {rows.some((row) => row.isAcclimatisation) ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full border-[1.5px] border-dashed border-brand-ink-3" />
+            Rest day for acclimatisation
+          </span>
+        ) : null}
+        {highestPoint && highestPoint > highest ? (
+          <span>
+            Highest point <Alt metres={highestPoint} className="text-brand-ink-2" />
+            {highestPointPlace ? ` ${highestPointPlace}` : ''}
+          </span>
+        ) : null}
+      </figcaption>
+    </figure>
+  )
+}

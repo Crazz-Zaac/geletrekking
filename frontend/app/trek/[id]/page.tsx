@@ -5,8 +5,8 @@ import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
 import { getTrekByIdentifier } from '@/lib/api';
 import { getTrekPath } from '@/lib/trek-path';
-import TrekDetailClient from './TrekDetailClient';
-import { getBlogs, getSiteReviews, getTrustSummary } from '@/lib/api';
+import TrekDetailClient, { type TrekGuide } from './TrekDetailClient';
+import { getBlogs, getCachedAbout, getSiteReviews } from '@/lib/api';
 import { pickRelatedGuides } from '@/lib/related-guides';
 import { JsonLd } from '@/components/json-ld';
 import { breadcrumbJsonLd, buildMetadata, faqJsonLd, trekJsonLd, trekSeoDescription, trekSeoTitle } from '@/lib/seo';
@@ -47,8 +47,12 @@ export default async function TrekDetailPage({ params }: TrekDetailPageProps) {
   }
 
   const canonicalPath = getTrekPath(trek);
-  const [trust, reviews, posts] = await Promise.all([getTrustSummary(), getSiteReviews(), getBlogs().catch(() => [])]);
+  const [reviews, posts, about] = await Promise.all([getSiteReviews(), getBlogs().catch(() => []), getCachedAbout()]);
   const relatedGuides = pickRelatedGuides(trek, posts);
+  // Gele's name and photo for the "Planned, and usually led, by" strip (Admin > About > Team).
+  const team = about?.teamMembers ?? [];
+  const lead = team.find((member) => /gele/i.test(member.name)) ?? team[0];
+  const guide: TrekGuide | null = lead ? { name: lead.name, imageUrl: lead.imageUrl || undefined } : null;
 
   if (`/trek/${encodeURIComponent(trekId)}` !== canonicalPath) {
     permanentRedirect(canonicalPath);
@@ -66,7 +70,7 @@ export default async function TrekDetailPage({ params }: TrekDetailPageProps) {
         ]),
       ].filter(Boolean) as Record<string, unknown>[]} />
       <Navbar />
-      <TrekDetailClient trek={trek} trust={trust} reviews={reviews} relatedGuides={relatedGuides} />
+      <TrekDetailClient trek={trek} reviews={reviews} relatedGuides={relatedGuides} guide={guide} />
       <Footer />
     </>
   );

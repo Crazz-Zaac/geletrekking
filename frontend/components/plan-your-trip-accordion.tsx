@@ -109,9 +109,9 @@ export function PlanYourTripAccordion({ initialCategory = 'Logistics' }: Props) 
               setExpandedItems(new Set())
             }}
             className={cn(
-              'px-4 py-2 rounded-lg font-semibold text-sm transition-all',
+              'px-4 py-2 rounded-lg font-semibold text-sm transition-colors',
               activeCategory === column.title
-                ? 'bg-primary text-primary-foreground'
+                ? 'bg-cta text-white'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80'
             )}
           >
@@ -137,7 +137,7 @@ export function PlanYourTripAccordion({ initialCategory = 'Logistics' }: Props) 
                   <GuideIcon name={guide.icon} />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-semibold text-foreground line-clamp-2">
+                  <h3 className="font-medium text-foreground line-clamp-2">
                     {guide.title}
                   </h3>
                   <p className="text-sm text-muted-foreground line-clamp-1">
@@ -161,21 +161,21 @@ export function PlanYourTripAccordion({ initialCategory = 'Logistics' }: Props) 
                   {guide.content.split('\n').map((line, idx) => {
                     if (line.startsWith('# ')) {
                       return (
-                        <h1 key={idx} className="text-lg font-bold mt-3 mb-2">
+                        <h1 key={idx} className="text-lg font-light mt-3 mb-2">
                           {line.slice(2)}
                         </h1>
                       )
                     }
                     if (line.startsWith('## ')) {
                       return (
-                        <h2 key={idx} className="text-base font-semibold mt-3 mb-1">
+                        <h2 key={idx} className="text-base font-medium mt-3 mb-1">
                           {line.slice(3)}
                         </h2>
                       )
                     }
                     if (line.startsWith('### ')) {
                       return (
-                        <h3 key={idx} className="text-sm font-semibold mt-2 mb-1 text-foreground/90">
+                        <h3 key={idx} className="text-sm font-medium mt-2 mb-1 text-foreground/90">
                           {line.slice(4)}
                         </h3>
                       )
@@ -201,12 +201,12 @@ export function PlanYourTripAccordion({ initialCategory = 'Logistics' }: Props) 
                   })}
                 </div>
 
-                {/* Read Full Guide Link */}
+                {/* Read full guide Link */}
                 <Link
                   href={`/guides/${guide.slug}`}
                   className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
                 >
-                  Read Full Guide
+                  Read full guide
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>

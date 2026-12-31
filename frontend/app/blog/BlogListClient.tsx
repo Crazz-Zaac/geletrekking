@@ -164,10 +164,10 @@ function BlogContent({ initialPosts, page }: { initialPosts: UiBlogPost[]; page:
         <section className="border-b border-border bg-muted/30">
           <div className="container mx-auto grid gap-8 px-4 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-end md:px-6 md:py-16">
             <div className="max-w-2xl">
-              <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
+              <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-primary">
                 <Compass className="h-4 w-4" aria-hidden="true" /> Trekking journal
               </p>
-              <h1 className="font-serif text-4xl font-bold leading-tight text-foreground md:text-5xl">Stories from the trail</h1>
+              <h1 className="font-serif text-4xl font-light leading-tight text-foreground md:text-5xl">Stories from the trail</h1>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
                 Trip reports, route notes and life in the Himalaya, written by the Gele Trekking team and the trekkers we guide.
               </p>
@@ -199,7 +199,7 @@ function BlogContent({ initialPosts, page }: { initialPosts: UiBlogPost[]; page:
                     onClick={() => handleTagChange(tag)}
                     aria-pressed={active}
                     className={cn(
-                      'shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                      'shrink-0 rounded-full px-4 py-3 text-sm sm:py-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                       active ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     )}
                   >
@@ -219,7 +219,7 @@ function BlogContent({ initialPosts, page }: { initialPosts: UiBlogPost[]; page:
                 <select
                   value={sortBy}
                   onChange={(event) => handleSortChange(event.target.value as BlogSortOption)}
-                  className="h-9 rounded-lg border border-border bg-background px-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30"
+                  className="h-11 rounded-lg border border-border bg-background px-2.5 text-sm sm:h-9 text-foreground outline-none focus:ring-2 focus:ring-primary/30"
                 >
                   <option value="latest">Newest</option>
                   <option value="oldest">Oldest</option>
@@ -246,7 +246,7 @@ function BlogContent({ initialPosts, page }: { initialPosts: UiBlogPost[]; page:
               <BookOpen className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
               <p className="mt-3 font-medium text-foreground">{posts.length === 0 ? 'No stories published yet.' : 'No stories match your search.'}</p>
               {posts.length > 0 && (
-                <button type="button" onClick={clearAll} className="mt-4 rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted">
+                <button type="button" onClick={clearAll} className="mt-4 rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted">
                   Show all stories
                 </button>
               )}
@@ -258,9 +258,9 @@ function BlogContent({ initialPosts, page }: { initialPosts: UiBlogPost[]; page:
               {gridPosts.length > 0 && (
                 <div>
                   {featuredPost ? (
-                    <h2 className="mb-6 font-serif text-2xl font-bold text-foreground">More stories</h2>
+                    <h2 className="mb-6 font-serif text-2xl font-light text-foreground">More stories</h2>
                   ) : !isFiltered && currentPage > 1 ? (
-                    <h2 className="mb-6 font-serif text-2xl font-bold text-foreground">Older stories, page {currentPage}</h2>
+                    <h2 className="mb-6 font-serif text-2xl font-light text-foreground">Older stories, page {currentPage}</h2>
                   ) : null}
                   <div className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                     {gridPosts.map((post) => (
@@ -275,16 +275,16 @@ function BlogContent({ initialPosts, page }: { initialPosts: UiBlogPost[]; page:
           )}
 
           {/* Next step */}
-          <aside className="mt-16 grid gap-6 overflow-hidden rounded-3xl bg-primary px-6 py-8 text-primary-foreground md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:px-10">
+          <aside className="mt-16 grid gap-6 overflow-hidden rounded-3xl bg-brand-navy px-6 py-8 text-white md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:px-10">
             <div>
-              <h2 className="font-serif text-2xl font-bold md:text-3xl">Planning your own trek?</h2>
+              <h2 className="font-serif text-2xl font-light md:text-3xl">Planning your own trek?</h2>
               <p className="mt-2 max-w-xl text-primary-foreground/80">Permits, gear, altitude and seasons: our planning guides cover what to sort out before you fly.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/guides" className="inline-flex items-center gap-2 rounded-full bg-background px-5 py-2.5 text-sm font-semibold text-foreground transition hover:bg-background/90">
+              <Link href="/guides" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-background px-5 py-2.5 text-sm font-medium text-foreground transition hover:bg-background/90">
                 Planning guides <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href="/packing-list" className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/40 px-5 py-2.5 text-sm font-semibold transition hover:bg-primary-foreground/10">
+              <Link href="/packing-list" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/40 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary-foreground/10">
                 Free packing list
               </Link>
             </div>
@@ -330,7 +330,7 @@ function Byline({ author }: { author: string }) {
   if (!author) return null;
   return (
     <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary" aria-hidden="true">
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary" aria-hidden="true">
         {author.trim().charAt(0)}
       </span>
       {author}
@@ -347,12 +347,12 @@ function BlogCard({ post }: { post: UiBlogPost }) {
           alt={`Cover photo for “${post.title}”`}
           fill
           loading="lazy"
-          className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+          className="object-cover transition-transform duration-500 motion-reduce:transition-none"
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
         />
       </div>
       <PostMeta post={post} className="mt-4" />
-      <h3 className="mt-2 font-serif text-xl font-bold leading-snug text-foreground line-clamp-2 transition-colors group-hover:text-primary">
+      <h3 className="mt-2 font-serif text-xl font-light leading-snug text-foreground line-clamp-2 transition-colors group-hover:text-primary">
         {post.title}
       </h3>
       {post.excerpt && <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-2">{post.excerpt}</p>}
@@ -367,7 +367,7 @@ function FeaturedBlogCard({ post }: { post: UiBlogPost }) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="group grid overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
+      className="group grid overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-muted md:aspect-auto md:min-h-[24rem]">
         <Image
@@ -376,19 +376,19 @@ function FeaturedBlogCard({ post }: { post: UiBlogPost }) {
           fill
           preload
           fetchPriority="high"
-          className="object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
+          className="object-cover transition-transform duration-700 motion-reduce:transition-none"
           sizes="(max-width: 768px) 100vw, 60vw"
         />
       </div>
       <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
-        <span className="w-fit rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[oklch(0.5_0.14_55)]">Latest story</span>
-        <h2 className="font-serif text-2xl font-bold leading-tight text-foreground transition-colors group-hover:text-primary md:text-4xl">{post.title}</h2>
+        <span className="w-fit rounded-lg bg-accent/15 px-3 py-1 text-xs font-semibold text-[oklch(0.5_0.14_55)]">Latest story</span>
+        <h2 className="font-serif text-2xl font-light leading-tight text-foreground transition-colors group-hover:text-primary md:text-4xl">{post.title}</h2>
         {post.excerpt && <p className="leading-relaxed text-muted-foreground line-clamp-3">{post.excerpt}</p>}
         <PostMeta post={post} />
         <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
           <Byline author={post.author} />
           <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-            Read story <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            Read story <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
           </span>
         </div>
       </div>

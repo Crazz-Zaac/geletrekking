@@ -687,7 +687,7 @@ export default function AdminAboutPage() {
                     />
                   </Field>
                 </FieldGrid>
-                <Field label="Licences and awards" hint="One per line, e.g. “Recommended Trip Leader Award, 2016”. Shown on the author page.">
+                <Field label="Licences and awards" hint="One per line, e.g. “Highly Commended, Exodus Leader Awards 2016”. Shown on the author page.">
                   <TextArea
                     rows={3}
                     value={(editingMember.credentials || []).join('\n')}

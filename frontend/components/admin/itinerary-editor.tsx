@@ -4,7 +4,7 @@ import { useMemo, useState, type ComponentProps } from 'react'
 import { AlertTriangle, ArrowDown, ArrowUp, BedDouble, ChevronDown, ChevronsDownUp, ChevronsUpDown, Mountain, Plus, Route, Trash2 } from 'lucide-react'
 import { Field } from '@/components/admin/form-kit'
 import { MarkdownEditor } from '@/components/admin/markdown-editor'
-import { AltitudeChart } from '@/components/trek-itinerary'
+import { AltitudeProfile } from '@/components/altitude-profile'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -202,7 +202,7 @@ export function ItineraryEditor({
       </div>
 
       {chartRows.length >= 2 ? (
-        <AltitudeChart rows={chartRows} selected={null} onSelect={(day) => reveal(days.findIndex((item) => item.day === day))} />
+        <AltitudeProfile rows={chartRows} onSelect={(day) => reveal(days.findIndex((item) => item.day === day))} />
       ) : null}
 
       <datalist id="itinerary-stay-options">

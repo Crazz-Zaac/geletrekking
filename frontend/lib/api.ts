@@ -341,6 +341,8 @@ export interface AdminHero {
   overlay?: string
   ctaText?: string
   ctaLink?: string
+  /** Blog post slugs for the homepage "Trek guides" block, in order (up to three). */
+  featuredGuides?: string[]
 }
 export interface AdminAboutHighlight {
   title: string
@@ -731,6 +733,7 @@ function inferRegion(name: string): Trek['region'] {
   if (text.includes('langtang')) return 'Langtang'
   if (text.includes('mustang')) return 'Mustang'
   if (text.includes('manaslu')) return 'Manaslu'
+  if (text.includes('kathmandu')) return 'Kathmandu Valley'
   return 'Other'
 }
 function toNumber(value?: string | number): number | undefined {
@@ -774,8 +777,9 @@ function mapTrek(trek: BackendTrek): Trek {
   // First sentence of the plain text (the description is markdown), for trek cards.
   const plainDescription = stripMarkdown(fullDescription)
   const shortDescription = plainDescription.match(/^.+?[.!?](?=\s|$)/)?.[0] || plainDescription
-  const knownRegions: Trek['region'][] = ['Everest', 'Annapurna', 'Langtang', 'Mustang', 'Manaslu', 'Other']
-  const regionFromDb = trek.region as Trek['region']
+  const knownRegions: Trek['region'][] = ['Everest', 'Annapurna', 'Langtang', 'Mustang', 'Manaslu', 'Kathmandu Valley', 'Other']
+  // "Kathmandu" (as typed in the admin) is the Kathmandu Valley region.
+  const regionFromDb = (/^kathmandu( valley)?$/i.test(trek.region?.trim() || '') ? 'Kathmandu Valley' : trek.region) as Trek['region']
   const region: Trek['region'] = knownRegions.includes(regionFromDb)
     ? regionFromDb
     : inferRegion(title)

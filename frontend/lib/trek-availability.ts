@@ -155,3 +155,17 @@ export function buildDepartures(
   }
   return starts.map((date) => ({ start_date: date, end_date: addCalendarDays(date, days - 1) }))
 }
+
+/** "17–31 Jan 2027", "21 Feb – 7 Mar 2027", "28 Dec 2026 – 11 Jan 2027" (design style). */
+export function formatDepartureRange(startDate: string, endDate: string): string {
+  const start = parseCalendarDate(startDate)
+  const end = parseCalendarDate(endDate)
+  if (!start || !end) return `${startDate} – ${endDate}`
+  const day = (d: Date) => d.getUTCDate()
+  const month = (d: Date) => new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(d)
+  const year = (d: Date) => d.getUTCFullYear()
+  if (year(start) !== year(end)) return `${day(start)} ${month(start)} ${year(start)} – ${day(end)} ${month(end)} ${year(end)}`
+  if (month(start) !== month(end)) return `${day(start)} ${month(start)} – ${day(end)} ${month(end)} ${year(end)}`
+  if (day(start) === day(end)) return `${day(start)} ${month(start)} ${year(start)}`
+  return `${day(start)}–${day(end)} ${month(end)} ${year(end)}`
+}
