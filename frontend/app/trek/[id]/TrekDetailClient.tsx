@@ -872,7 +872,7 @@ export default function TrekDetailClient({
             )}
             <p className="mt-4 text-sm text-brand-ink-2">
               A 15–20% deposit confirms your place. Other dates on request.{' '}
-              <Link href="/terms" className={TEXT_LINK}>Payment terms</Link>
+              <Link href="/terms-and-conditions" className={TEXT_LINK}>Payment terms</Link>
             </p>
           </section>
 
@@ -1040,7 +1040,7 @@ export default function TrekDetailClient({
           </button>
           <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={cn(BUTTON_QUIET, 'mt-2 w-full')}>{CALL_LABEL}</a>
           <p className="mt-3.5 text-center text-[13px] leading-5 text-brand-ink-3">
-            15–20% deposit to confirm · <Link href="/terms" className="transition-colors hover:text-brand-navy">free date changes within a year</Link>
+            15–20% deposit to confirm · <Link href="/terms-and-conditions" className="transition-colors hover:text-brand-navy">free date changes within a year</Link>
           </p>
         </aside>
       </div>
