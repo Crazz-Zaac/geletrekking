@@ -21,12 +21,10 @@ import {
   BUTTON_QUIET_ON_PHOTO,
   CALL_LABEL,
   CALL_URL,
-  GOOGLE_ALL_REVIEWS_URL,
-  GOOGLE_WRITE_REVIEW_URL,
 } from '@/lib/cta';
 import { addCalendarDays, formatDepartureRange, getDepartureRanges, type DepartureStatus } from '@/lib/trek-availability';
 import { buildItineraryRows } from '@/lib/trek-itinerary';
-import { pickTrekReviews } from '@/lib/trek-reviews';
+import { GoogleReviewsCarousel } from '@/components/google-reviews-carousel';
 import type { Trek } from '@/lib/data';
 import { TrekItinerary } from '@/components/trek-itinerary';
 import { renderTrekDescription } from '@/lib/trek-markdown';
@@ -265,7 +263,6 @@ export default function TrekDetailClient({
   if (trek.bestSeason) addFact('Best months', trek.bestSeason, trek.bestSeason)
   if (trek.wifiAvailability) addFact('Wi-Fi', trek.wifiAvailability, trek.wifiAvailability)
 
-  const pickedReviews = reviews?.available ? pickTrekReviews(reviews.reviews, trek.title) : []
 
   const scrollToAsk = () => {
     const node = document.getElementById(ASK_SECTION_ID)
@@ -601,31 +598,7 @@ export default function TrekDetailClient({
 
           <section id="reviews" className={SECTION}>
             <h2 className={H2}>What trekkers say</h2>
-            {pickedReviews.length > 0 ? (
-              <div className="grid gap-8">
-                {pickedReviews.map((review) => (
-                  <figure key={review.id}>
-                    <blockquote className="line-clamp-4 max-w-[52ch] text-[19px] leading-[1.5] md:text-[21px]">“{review.text}”</blockquote>
-                    <figcaption className="mt-3 text-sm text-brand-ink-3">
-                      <b className="font-medium text-brand-navy">{review.name}</b>
-                      {review.url ? (
-                        <> · <a href={review.url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-brand-navy">on Google</a></>
-                      ) : null}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            ) : null}
-            <p className="mt-6 text-sm text-brand-ink-2">
-              {reviews?.averageRating && reviews.totalReviewCount ? (
-                <>
-                  <span className="font-mono font-medium text-brand-navy">{reviews.averageRating.toFixed(1)}</span> from {reviews.totalReviewCount} Google reviews ·{' '}
-                </>
-              ) : null}
-              <a href={GOOGLE_ALL_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>Read all reviews</a>
-              {' · '}
-              <a href={reviews?.writeReviewUrl || GOOGLE_WRITE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>Write a review</a>
-            </p>
+            <GoogleReviewsCarousel data={reviews} trekTitle={trek.title} />
           </section>
 
           {trekFaqs.length > 0 ? (
