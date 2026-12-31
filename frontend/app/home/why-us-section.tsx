@@ -44,7 +44,7 @@ export function WhyUsSection({ founder }: { founder: AdminAboutTeamMember | null
             <p className="mt-2 max-w-[46ch] text-brand-ink-2">
               Confirm with a 15–20% deposit and pay the rest by bank transfer before the trek or in cash when you arrive. Change your dates free of charge
               within a year.{' '}
-              <Link href="/terms" className="font-medium text-brand-orange-ink underline underline-offset-4 transition-colors hover:text-brand-navy">
+              <Link href="/terms-and-conditions" className="font-medium text-brand-orange-ink underline underline-offset-4 transition-colors hover:text-brand-navy">
                 Payment terms
               </Link>
             </p>
