@@ -11,7 +11,7 @@ const { X509Certificate } = require('crypto');
 const cron = require('node-cron');
 const sendEmail = require('../utils/sendEmail');
 
-const ALERT_DAYS = Number(process.env.SSL_ALERT_DAYS || 21);
+const ALERT_DAYS = Number(process.env.SSL_ALERT_DAYS || 30);
 const CHECK_HOST = process.env.SSL_CHECK_HOST || 'nginx';
 const CHECK_PORT = Number(process.env.SSL_CHECK_PORT || 443);
 const SERVERNAME = process.env.SSL_CHECK_SERVERNAME || 'geletrekking.com';
