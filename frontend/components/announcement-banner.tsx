@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { AlertCircle, AlertTriangle, CheckCircle, Info, X } from 'lucide-react'
+import { useLiveAlerts } from '@/lib/alert-schedule'
 import { getAlertsByType, type AdminAlert } from '@/lib/api'
 
 const iconMap = {
@@ -19,6 +20,8 @@ export function AnnouncementBanner() {
   const [alerts, setAlerts] = useState<AdminAlert[]>([])
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
   const [isLoading, setIsLoading] = useState(true)
+  // Only alerts inside their schedule; updates the second one starts or ends.
+  const liveAlerts = useLiveAlerts(alerts)
 
   useEffect(() => {
     const loadAlerts = async () => {
@@ -35,7 +38,7 @@ export function AnnouncementBanner() {
     void loadAlerts()
   }, [])
 
-  const visibleAlerts = alerts.filter((alert) => !dismissed.has(alert._id || ''))
+  const visibleAlerts = liveAlerts.filter((alert) => !dismissed.has(alert._id || ''))
 
   if (isLoading || visibleAlerts.length === 0) {
     return null
