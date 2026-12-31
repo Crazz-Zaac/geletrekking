@@ -36,6 +36,8 @@ type BookingWizardProps = {
   submitLabel: string
   /** Information shown above a step's questions, by section id. */
   sectionNotes?: Record<string, ReactNode>
+  /** Answered already (e.g. from a link) and summed up in a section note: not shown unless they need attention. */
+  collapsedFields?: string[]
   onSubmit: (details: { captchaToken: string; honeypot: string }) => Promise<BookingSubmitResult>
   onDownloadCopy?: () => Promise<void>
 }
@@ -68,6 +70,7 @@ export function BookingWizard({
   onRestoreDraft,
   submitLabel,
   sectionNotes,
+  collapsedFields,
   onSubmit,
   onDownloadCopy,
 }: BookingWizardProps) {
@@ -245,6 +248,7 @@ export function BookingWizard({
     if (!isFieldVisible(field)) return null
     const id = `booking-${field.id}`
     const problem = flagged.has(field.id) ? getFieldProblem(field, form) : null
+    if (collapsedFields?.includes(field.id) && !problem) return null
     const notice = problem ? null : getFieldNotice(field, form)
     const messageId = problem || notice ? `${id}-message` : undefined
     const value = String(form[field.id] ?? '')
