@@ -3,6 +3,11 @@ import { getActivities, getAdminAbout, getBlogs, getGuides, getTreks } from '@/l
 import { authorPath } from '@/lib/authors'
 import { SITE_URL } from '@/lib/seo'
 import { getTrekPath } from '@/lib/trek-path'
+import { makeRedirectMatcher } from '@/lib/redirect-match'
+import { REDIRECTS } from '@/redirects.mjs'
+
+/** Addresses that redirect elsewhere (an old post still marked published, say) are left out. */
+const redirectsAway = makeRedirectMatcher(REDIRECTS)
 
 const staticRoutes = [
   '',
@@ -45,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getAdminAbout().catch(() => null),
   ])
 
-  return [
+  const entries = [
     ...staticRoutes.map((path) => route(path)),
     ...treks.map((trek) => route(getTrekPath(trek), trek.updatedAt)),
     ...blogs.map((post) => route(`/blog/${post.slug}`, post.updatedAt)),
@@ -53,4 +58,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...activities.map((activity) => route(`/activities/${activity.slug}`, activity.updatedAt)),
     ...(about?.teamMembers || []).map((member) => route(authorPath(member.name), about?.updatedAt)),
   ]
+  return entries.filter((entry) => !redirectsAway(entry.url.slice(SITE_URL.length) || '/'))
 }
