@@ -38,11 +38,13 @@ import { InquiryForm, type InquiryPrefill } from '@/components/inquiry-form';
 import {
   ASK_SECTION_ID,
   ASK_TREK_LABEL,
+  BOOK_LABEL,
   BUTTON_PRIMARY,
   BUTTON_QUIET,
   BUTTON_QUIET_ON_PHOTO,
   CALL_LABEL,
   CALL_URL,
+  bookHref,
 } from '@/lib/cta';
 import { addCalendarDays, departureStatusLabel, formatDepartureRange, getDepartureRanges, type DepartureRange, type DepartureStatus } from '@/lib/trek-availability';
 import { buildItineraryRows, samePlace } from '@/lib/trek-itinerary';
@@ -283,6 +285,10 @@ export default function TrekDetailClient({
   const [downloadingItinerary, setDownloadingItinerary] = useState(false);
   const [inquiryPrefill, setInquiryPrefill] = useState<InquiryPrefill | null>(null);
   const [showAllDepartures, setShowAllDepartures] = useState(false);
+  /** Departure start date chosen in "Cost and dates" (YYYY-MM-DD); passed to the pre-booking form. */
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  /** Set once the visitor picks a package; until then the booking link carries no package. */
+  const [tierChosen, setTierChosen] = useState(false);
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [tabsStuck, setTabsStuck] = useState(false);
@@ -486,15 +492,26 @@ export default function TrekDetailClient({
     }, 1500)
   }
 
-  const inquireAbout = (choice: InquiryPrefill) => {
-    setInquiryPrefill(choice)
-    scrollToAsk()
-  }
-
   const chooseTier = (name: string) => {
     setSelectedTier(name)
+    setTierChosen(true)
     setInquiryPrefill({ packageTier: name })
   }
+
+  /** Pick or unpick a departure: it goes into the pre-booking link and the inquiry form below. */
+  const chooseDeparture = (range: DepartureRange) => {
+    const picking = selectedDate !== range.startDate
+    setSelectedDate(picking ? range.startDate : null)
+    if (picking) setInquiryPrefill({ departure: formatDepartureRange(range.startDate, range.endDate) })
+  }
+
+  // The pre-booking form, with the date and package chosen on this page (if any).
+  const selectedDeparture = departures.find((range) => range.startDate === selectedDate) || null
+  const bookLink = bookHref({
+    trek: trek.slug || trek.id,
+    date: selectedDeparture?.startDate,
+    packageName: showPackages && tierChosen ? selectedTier : null,
+  })
 
   // Underline the tab for the section being read.
   useEffect(() => {
@@ -593,7 +610,7 @@ export default function TrekDetailClient({
             <p className="text-sm text-white/80">{perPerson}</p>
             <div className="mt-4 hidden justify-end gap-2.5 lg:flex">
               <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={BUTTON_QUIET_ON_PHOTO}>{CALL_LABEL}</a>
-              <button type="button" onClick={scrollToAsk} className={BUTTON_PRIMARY}>{ASK_TREK_LABEL}</button>
+              <Link href={bookLink} className={BUTTON_PRIMARY}>{BOOK_LABEL}</Link>
             </div>
           </div>
         </div>
@@ -653,7 +670,7 @@ export default function TrekDetailClient({
             )}
           >
             From <b className="font-mono font-medium text-brand-navy tabular-nums">{usd(startingPrice)}</b>
-            <button type="button" tabIndex={tabsStuck ? 0 : -1} onClick={scrollToAsk} className={cn(BUTTON_PRIMARY, 'h-9 rounded-lg px-3.5 text-sm')}>Ask Gele</button>
+            <Link href={bookLink} tabIndex={tabsStuck ? 0 : -1} className={cn(BUTTON_PRIMARY, 'h-9 rounded-lg px-3.5 text-sm')}>{BOOK_LABEL}</Link>
           </span>
         </div>
       </nav>
@@ -822,11 +839,11 @@ export default function TrekDetailClient({
                       {season.ranges.map((range) => {
                         const label = formatDepartureRange(range.startDate, range.endDate)
                         const short = chipLabel(range)
-                        // Screen readers hear the visible text plus the year: "Ask about 14–26 Mar 2027, 2 spots left".
+                        const picked = range.startDate === selectedDate
+                        // Screen readers hear the visible text plus the year: "14–26 Mar 2027, 2 spots left", and whether it is chosen.
                         const inner = (
                           <>
                             <span className="font-mono text-sm font-medium tabular-nums">
-                              {range.status !== 'booked' ? <span className="sr-only">Ask about </span> : null}
                               {short}
                               {short !== label ? <span className="sr-only">{label.slice(short.length)}</span> : null}
                               <span className="sr-only">,</span>
@@ -844,10 +861,15 @@ export default function TrekDetailClient({
                             ) : (
                               <button
                                 type="button"
-                                onClick={() => inquireAbout({ departure: label })}
+                                aria-pressed={picked}
+                                onClick={() => chooseDeparture(range)}
                                 className={cn(
                                   'inline-grid min-w-[132px] gap-0.5 rounded-[10px] border bg-white px-3.5 py-2 text-left transition-colors hover:border-brand-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-ink',
-                                  range.status === 'guaranteed' ? 'border-brand-green-mid/45' : 'border-brand-line-2'
+                                  picked
+                                    ? 'border-brand-navy shadow-[0_0_0_1px_var(--color-brand-navy)]'
+                                    : range.status === 'guaranteed'
+                                      ? 'border-brand-green-mid/45'
+                                      : 'border-brand-line-2'
                                 )}
                               >
                                 {inner}
@@ -871,7 +893,11 @@ export default function TrekDetailClient({
                 <button type="button" onClick={scrollToAsk} className={TEXT_LINK}>Ask Gele for your dates</button>
               </p>
             )}
-            <p className="mt-4 text-sm text-brand-ink-2">
+            {/* A line, not another button: the page already has its main button. */}
+            <p className="mt-4 text-sm text-brand-ink-2" data-testid="prebook-line">
+              Already decided? <Link href={bookLink} className={TEXT_LINK}>Use the pre-booking form</Link>
+            </p>
+            <p className="mt-2 text-sm text-brand-ink-2">
               A 15–20% deposit confirms your place. Other dates on request.{' '}
               <Link href="/terms-and-conditions" className={TEXT_LINK}>Payment terms</Link>
             </p>
@@ -1018,12 +1044,12 @@ export default function TrekDetailClient({
             </div>
           ) : null}
           <div className="my-5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-y border-brand-line py-4 text-sm text-brand-ink-2">
-            {nextDeparture ? (
+            {selectedDeparture || nextDeparture ? (
               <>
-                <span>Next departure</span>
-                <span className={cn('font-medium', STATUS_TEXT[nextDeparture.status])}>{departureStatusLabel(nextDeparture)}</span>
-                <b className="font-mono font-medium text-brand-navy tabular-nums">{formatDepartureRange(nextDeparture.startDate, nextDeparture.endDate)}</b>
-                <a href="#cost" className={TEXT_LINK}>All dates</a>
+                <span>{selectedDeparture ? 'Your departure' : 'Next departure'}</span>
+                <span className={cn('font-medium', STATUS_TEXT[(selectedDeparture || nextDeparture)!.status])}>{departureStatusLabel((selectedDeparture || nextDeparture)!)}</span>
+                <b className="font-mono font-medium text-brand-navy tabular-nums">{formatDepartureRange((selectedDeparture || nextDeparture)!.startDate, (selectedDeparture || nextDeparture)!.endDate)}</b>
+                <a href="#cost" className={TEXT_LINK}>{selectedDeparture ? 'Change' : 'All dates'}</a>
               </>
             ) : (
               <>
@@ -1032,13 +1058,9 @@ export default function TrekDetailClient({
               </>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => inquireAbout(showPackages ? { packageTier: selectedTier } : {})}
-            className={cn(BUTTON_PRIMARY, 'w-full')}
-          >
-            {ASK_TREK_LABEL}
-          </button>
+          <Link href={bookLink} className={cn(BUTTON_PRIMARY, 'w-full')}>
+            {BOOK_LABEL}
+          </Link>
           <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={cn(BUTTON_QUIET, 'mt-2 w-full')}>{CALL_LABEL}</a>
           <p className="mt-3.5 text-center text-[13px] leading-5 text-brand-ink-3">
             15–20% deposit to confirm · <Link href="/terms-and-conditions" className="transition-colors hover:text-brand-navy">free date changes within a year</Link>
@@ -1053,7 +1075,7 @@ export default function TrekDetailClient({
             <div className="text-xs text-brand-ink-3">From</div>
             <div className="font-mono text-lg font-medium tabular-nums">{usd(startingPrice)}</div>
           </div>
-          <button type="button" onClick={scrollToAsk} className={cn(BUTTON_PRIMARY, 'h-11 px-4 text-sm')}>{ASK_TREK_LABEL}</button>
+          <Link href={bookLink} className={cn(BUTTON_PRIMARY, 'h-11 px-4 text-sm')}>{BOOK_LABEL}</Link>
         </div>
       </div>
     </main>

@@ -142,8 +142,27 @@ export const defaultBookingFormConfig: BookingFormConfig = [
   },
 ]
 
+/** Packages on the public /book form; links use them in lower case (?package=comfort). */
+export const PRE_BOOKING_PACKAGES = ['Economic', 'Comfort'] as const
+const GROUP_SIZE_OPTIONS = [...Array.from({ length: 15 }, (_, index) => String(index + 1)), '16 or more']
+
 /** The public /book form. Not editable per link. */
 export const preBookingFormConfig: BookingFormConfig = [
+  {
+    // First: people commit more easily once they've picked their trip.
+    id: 'trek',
+    title: 'Your Trip',
+    fields: [
+      { id: 'nameOfTrekRoute', label: 'Name of Trek Route', type: 'select', required: true },
+      { id: 'trekStartDate', label: 'Trek Start Date', type: 'date', required: true },
+      { id: 'trekEndDate', label: 'Trek End Date', type: 'date', required: true },
+      { id: 'packageTier', label: 'Package', type: 'select', required: true, options: [...PRE_BOOKING_PACKAGES] },
+      { id: 'groupSize', label: 'Group Size (people)', type: 'select', required: true, options: GROUP_SIZE_OPTIONS },
+      { id: 'tripType', label: 'Trip', type: 'select', required: true, options: ['Group', 'Private'] },
+      { id: 'roomPreference', label: 'Room', type: 'select', required: true, options: ['Shared (included)', 'Private (extra charge)'] },
+      { id: 'insuranceDetailsLater', label: 'Will you provide us with your travel insurance details when you meet your guide?', type: 'checkbox', required: true },
+    ],
+  },
   {
     id: 'personal',
     title: 'Personal Information',
@@ -154,18 +173,6 @@ export const preBookingFormConfig: BookingFormConfig = [
       { id: 'email', label: 'Email', type: 'email', required: true, placeholder: 'you@example.com' },
       // No date of birth, gender or passport fields here: we only need them once a
       // booking is confirmed, and the private booking form asks for them then.
-    ],
-  },
-  {
-    id: 'trek',
-    title: 'Trek Details',
-    fields: [
-      { id: 'nameOfTrekRoute', label: 'Name of Trek Route', type: 'select', required: true },
-      { id: 'trekStartDate', label: 'Trek Start Date', type: 'date', required: true },
-      { id: 'trekEndDate', label: 'Trek End Date', type: 'date', required: true },
-      { id: 'tripType', label: 'Trip', type: 'select', required: true, options: ['Group', 'Private'] },
-      { id: 'roomPreference', label: 'Room', type: 'select', required: true, options: ['Shared (included)', 'Private (extra charge)'] },
-      { id: 'insuranceDetailsLater', label: 'Will you provide us with your travel insurance details when you meet your guide?', type: 'checkbox', required: true },
     ],
   },
   {

@@ -1,12 +1,40 @@
 import Image from "next/image";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { PreBookingForm } from "@/components/pre-booking-form";
+import { PreBookingForm, type PreBookingPreset } from "@/components/pre-booking-form";
 import { getAdminSettings, getTreks } from "@/lib/api";
+import type { Trek } from "@/lib/data";
+import { PRE_BOOKING_PACKAGES } from "@/lib/booking-form-config";
+import { addCalendarDays, parseCalendarDate } from "@/lib/trek-availability";
 import { CalendarDays, Mail, MapPinned, Users } from "lucide-react";
 
-export default async function BookPage() {
-  const [treks, settings] = await Promise.all([getTreks(), getAdminSettings()]);
+type SearchParams = Record<string, string | string[] | undefined>;
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() || "";
+
+/**
+ * The trip chosen on a trek page: /book?trek=<slug>&date=<YYYY-MM-DD>&package=<economic|comfort>.
+ * Unknown treks, bad dates and other packages are ignored.
+ */
+function presetFromLink(params: SearchParams, treks: Trek[]): PreBookingPreset | undefined {
+  const slug = first(params.trek).toLowerCase();
+  const trek = slug ? treks.find((item) => item.slug?.toLowerCase() === slug || item.id === slug) : undefined;
+  if (!trek) return undefined;
+
+  const date = first(params.date);
+  const startDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && parseCalendarDate(date) ? date : undefined;
+  // End date: the departure's own, or the trek's length from the start date.
+  const departure = startDate ? trek.availabilityRanges?.find((range) => range.startDate === startDate) : undefined;
+  const endDate = departure?.endDate || (startDate && trek.duration > 0 ? addCalendarDays(startDate, trek.duration - 1) : undefined);
+
+  const pkg = first(params.package).toLowerCase();
+  const packageTier = PRE_BOOKING_PACKAGES.find((name) => name.toLowerCase() === pkg);
+
+  return { trekTitle: trek.title, startDate, endDate, packageTier };
+}
+
+export default async function BookPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const [treks, settings, params] = await Promise.all([getTreks(), getAdminSettings(), searchParams]);
+  const preset = presetFromLink(params, treks);
   const heroImageUrl = (settings.bookingHeroImageUrl || "").trim();
 
   return (
@@ -42,15 +70,16 @@ export default async function BookPage() {
                 <p className="mb-6 text-sm text-muted-foreground md:text-base">
                   Tell us about your trip so we can check your dates and prepare the next steps. It takes only a few minutes. We don't ask for your date of birth, gender or passport details here; we only need them once your booking is confirmed.
                 </p>
-                <PreBookingForm treks={treks} requireTrek />
+                {/* Keyed by the link, so following another trek's link starts from that trek. */}
+                <PreBookingForm key={JSON.stringify(preset ?? null)} treks={treks} requireTrek preset={preset} />
               </div>
 
               <aside aria-label="Good to know" className="space-y-6">
                 {[
                   { icon: MapPinned, title: "Not sure which trek?", text: "Choose \"Custom trek route / not sure yet\" and we'll help you decide." },
                   { icon: CalendarDays, title: "Flexible dates are welcome", text: "If your dates are approximate, pick your best estimate and tell us under Additional Information." },
-                  { icon: Users, title: "Groups and private trips", text: "Choose Group or Private in the form, and tell us your group size under Additional Information." },
-                  { icon: Mail, title: "Reply within 24 hours", text: "We send the response to the email address you provide in the form." },
+                  { icon: Users, title: "Groups and private trips", text: "Choose your group size, and Group or Private, in the first step." },
+                  { icon: Mail, title: "Reply within a few hours", text: "Gele replies within a few hours, Nepal time, to the email address you give in the form." },
                 ].map(({ icon: Icon, title, text }) => (
                   <div key={title} className="flex items-start gap-3">
                     <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />

@@ -10,6 +10,27 @@ export const ASK_TREK_LABEL = 'Ask Gele about this trek'
 export const CALL_LABEL = 'Free 15-min call'
 export const CALL_URL = GELE_CALL_URL
 
+/** Trek pages: the main button opens the pre-booking form for that trek. */
+export const BOOK_LABEL = 'Book now'
+
+/** Packages the pre-booking form understands, as they appear in links. */
+export const BOOK_PACKAGES = ['economic', 'comfort'] as const
+export type BookPackage = (typeof BOOK_PACKAGES)[number]
+
+/**
+ * Link to the pre-booking form: /book?trek=<slug>&date=<YYYY-MM-DD>&package=<economic|comfort>.
+ * Date and package are only added when chosen on the page; anything else is left out.
+ */
+export function bookHref({ trek, date, packageName }: { trek?: string; date?: string | null; packageName?: string | null } = {}) {
+  const params = new URLSearchParams()
+  if (trek) params.set('trek', trek)
+  if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) params.set('date', date)
+  const pkg = packageName?.trim().toLowerCase()
+  if (pkg && (BOOK_PACKAGES as readonly string[]).includes(pkg)) params.set('package', pkg)
+  const query = params.toString()
+  return query ? `/book?${query}` : '/book'
+}
+
 /** The inquiry form's id on /contact and on trek pages. */
 export const ASK_SECTION_ID = 'ask'
 

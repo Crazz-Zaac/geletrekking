@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import type { Trek } from '@/lib/data'
 import { submitPreBookingSubmission } from '@/lib/api'
@@ -32,19 +32,56 @@ const PAYMENT_NOTE = (
   </div>
 )
 
+/** Shown at the top of step 1. */
+const TRIP_SUMMARY = (
+  <p data-testid="trip-summary" className="rounded-lg border border-primary/20 bg-primary/5 p-4 text-sm leading-relaxed text-foreground">
+    Deposit 15–20% confirms your place, the rest on arrival. Gele replies within a few hours, Nepal time.
+  </p>
+)
+
+/** Trip chosen before arriving, from /book?trek=…&date=…&package=… */
+export interface PreBookingPreset {
+  trekTitle: string
+  startDate?: string
+  endDate?: string
+  packageTier?: string
+}
+
+const PRESET_FIELDS = { trekTitle: 'nameOfTrekRoute', startDate: 'trekStartDate', endDate: 'trekEndDate', packageTier: 'packageTier' } as const
+
+function presetValues(preset?: PreBookingPreset): Record<string, string> {
+  if (!preset) return {}
+  return Object.fromEntries(
+    (Object.keys(PRESET_FIELDS) as (keyof typeof PRESET_FIELDS)[]).filter((key) => preset[key]).map((key) => [PRESET_FIELDS[key], String(preset[key])])
+  )
+}
+
+/** "14 Mar 2027" */
+const formatDay = (iso: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : iso
+
 interface PreBookingFormProps {
   trek?: Trek
   treks?: Trek[]
   requireTrek?: boolean
+  preset?: PreBookingPreset
 }
 
-export function PreBookingForm({ trek, treks = [], requireTrek = true }: PreBookingFormProps) {
+export function PreBookingForm({ trek, treks = [], requireTrek = true, preset }: PreBookingFormProps) {
   const [submitted, setSubmitted] = useState(false)
   const [formStartedAt] = useState<number>(() => Date.now())
+  const presetAnswers = useMemo(() => presetValues(preset), [preset])
   const [form, setForm] = useState<BookingFormState>(() => ({
     ...createEmptyBookingFormState(preBookingFormConfig, trek),
     nameOfTrekRoute: trek?.title || '',
+    ...presetAnswers,
   }))
+  // A trip from the link is summed up in one line; "Change" shows its fields again.
+  const [changingTrip, setChangingTrip] = useState(false)
+  const collapsedFields = preset && !changingTrip ? Object.keys(presetAnswers) : []
+  useEffect(() => {
+    if (changingTrip) document.getElementById('booking-nameOfTrekRoute')?.focus()
+  }, [changingTrip])
 
   const { settings } = useSiteSettings()
   const selectedTrek = useMemo(() => treks.find((item) => item.title === form.nameOfTrekRoute) || trek, [form.nameOfTrekRoute, trek, treks])
@@ -204,8 +241,35 @@ export function PreBookingForm({ trek, treks = [], requireTrek = true }: PreBook
       }}
       draftKey="pre-booking"
       // Skip answers to questions this form no longer asks.
-      onRestoreDraft={(draft) => setForm((prev) => ({ ...prev, ...Object.fromEntries(Object.entries(draft).filter(([id]) => id in prev)) }))}
-      sectionNotes={{ payment: PAYMENT_NOTE }}
+      // The trip in the link wins over an older draft.
+      onRestoreDraft={(draft) => setForm((prev) => ({ ...prev, ...Object.fromEntries(Object.entries(draft).filter(([id]) => id in prev)), ...presetAnswers }))}
+      collapsedFields={collapsedFields}
+      sectionNotes={{
+        payment: PAYMENT_NOTE,
+        trek: (
+          <div className="space-y-3">
+            {collapsedFields.length > 0 ? (
+              <p data-testid="booking-line" className="flex flex-wrap items-baseline gap-x-2 text-base text-foreground">
+                <span>
+                  <span className="font-medium">Booking:</span>{' '}
+                  {/* Only what the line stands in for; anything still to choose stays below. */}
+                  {[
+                    form.nameOfTrekRoute,
+                    collapsedFields.includes('trekStartDate') && form.trekStartDate ? formatDay(String(form.trekStartDate)) : '',
+                    collapsedFields.includes('packageTier') ? form.packageTier : '',
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                </span>
+                <button type="button" onClick={() => setChangingTrip(true)} className="text-sm font-medium text-primary underline underline-offset-2 hover:text-foreground">
+                  Change
+                </button>
+              </p>
+            ) : null}
+            {TRIP_SUMMARY}
+          </div>
+        ),
+      }}
       submitLabel="Submit pre-booking form"
       onSubmit={handleSubmit}
     />
