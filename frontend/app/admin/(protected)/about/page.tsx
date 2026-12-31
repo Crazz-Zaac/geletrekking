@@ -406,7 +406,7 @@ export default function AdminAboutPage() {
                     <TextArea rows={3} value={form.heroSubtitle || ''} onChange={(e) => setForm((prev) => ({ ...prev, heroSubtitle: e.target.value }))} />
                   </Field>
                 </div>
-                <ImageUrlField label="Header photo" value={form.heroImageUrl} onChange={(heroImageUrl) => setForm((prev) => ({ ...prev, heroImageUrl }))} size="header" hint="Shown faintly behind the heading." />
+                <ImageUrlField label="Header photo" value={form.heroImageUrl} onChange={(heroImageUrl) => setForm((prev) => ({ ...prev, heroImageUrl }))} size="header" hint="Shown behind the heading, darkened on the left so the text stays readable." />
               </div>
             </Block>
 
