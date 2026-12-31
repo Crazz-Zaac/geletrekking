@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ASK_LABEL, BUTTON_PRIMARY, askHref } from '@/lib/cta'
-import { ArrowRight, CheckCircle2, Mail, MapPinned, Plane, Send, ShieldCheck, Sparkles, Truck } from 'lucide-react'
+import { ASK_LABEL, ASK_SECTION_ID, BUTTON_PRIMARY } from '@/lib/cta'
+import { CheckCircle2, MapPinned, Plane, Sparkles, Truck } from 'lucide-react'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
-import { TurnstileWidget } from '@/components/turnstile-widget'
-import { submitContactMessage } from '@/lib/api'
+import { InquiryForm } from '@/components/inquiry-form'
+import { useTrekLinks } from '@/components/trek-links'
 
 type Region = 'everest' | 'annapurna' | 'langtang' | 'manaslu'
 type Fitness = 'easy' | 'moderate' | 'strong'
@@ -103,35 +103,11 @@ export default function PlanMyTrekPage() {
       comfort: false,
     },
   })
-  const [contact, setContact] = useState({ name: '', email: '', phone: '', notes: '' })
-  const [honeypot, setHoneypot] = useState('')
-  const [formStartedAt, setFormStartedAt] = useState<number>(() => Date.now())
-  const [captchaToken, setCaptchaToken] = useState('')
-  const [turnstileRenderKey, setTurnstileRenderKey] = useState(0)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
-  const [submitError, setSubmitError] = useState('')
-
-  const rawTurnstileSiteKey = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '').trim()
-  const hasPlaceholderTurnstileKey = /your_turnstile_site_key|your-site-key|changeme|placeholder/i.test(
-    rawTurnstileSiteKey
-  )
-  const turnstileSiteKey = hasPlaceholderTurnstileKey ? '' : rawTurnstileSiteKey
-  const requiresCaptcha = Boolean(turnstileSiteKey)
+  const trekOptions = useTrekLinks().map((link) => ({ title: link.title, slug: link.href.replace(/^\/trek\//, '') }))
 
   const updatePlan = (patch: Partial<typeof plan>) => {
     setPlan((current) => ({ ...current, ...patch }))
-    setSubmitError('')
   }
-
-  const updateContact = (patch: Partial<typeof contact>) => {
-    setContact((current) => ({ ...current, ...patch }))
-    setSubmitError('')
-  }
-
-  const isContactReady = Boolean(contact.name.trim()) && Boolean(contact.email.trim())
-  const isCaptchaReady = !requiresCaptcha || Boolean(captchaToken)
-  const canSubmit = !submitting && isContactReady && isCaptchaReady
 
   const estimate = useMemo(() => {
     const base = regionOptions[plan.region].baseDays
@@ -172,12 +148,9 @@ export default function PlanMyTrekPage() {
       fitnessAdjustments[plan.fitness].note,
       transportAdjustments[plan.transport].note,
       comfortAdjustments[plan.comfort].note,
-      '',
-      contact.phone ? `Phone / WhatsApp: ${contact.phone}` : '',
-      contact.notes ? `Traveller notes: ${contact.notes}` : '',
     ].filter((line, index, lines) => line !== '' || lines[index - 1] !== '')
       .join('\n')
-  }, [contact.notes, contact.phone, estimate, plan])
+  }, [estimate, plan])
 
   const setInterest = (key: keyof typeof plan.interests) => {
     setPlan((current) => ({
@@ -187,49 +160,6 @@ export default function PlanMyTrekPage() {
         [key]: !current.interests[key],
       },
     }))
-    setSubmitError('')
-  }
-
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault()
-
-    if (!isContactReady) {
-      setSubmitError('Please add your name and email so we can send the plan back to you.')
-      return
-    }
-
-    if (requiresCaptcha && !captchaToken) {
-      setSubmitError('Please complete captcha verification before emailing this plan.')
-      return
-    }
-
-    setSubmitting(true)
-    setSubmitError('')
-
-    const result = await submitContactMessage({
-      name: contact.name,
-      email: contact.email,
-      message: planMessage,
-      website: honeypot,
-      formStartedAt,
-      captchaToken,
-    })
-
-    setSubmitting(false)
-
-    if (!result.success) {
-      setSubmitError(result.message)
-      if (result.message.toLowerCase().includes('captcha')) {
-        setCaptchaToken('')
-        setTurnstileRenderKey((value) => value + 1)
-      }
-      return
-    }
-
-    setSubmitted(true)
-    setCaptchaToken('')
-    setFormStartedAt(Date.now())
-    setTurnstileRenderKey((value) => value + 1)
   }
 
   return (
@@ -254,7 +184,7 @@ export default function PlanMyTrekPage() {
 
         <section className="py-10 md:py-14">
           <div className="container mx-auto grid gap-8 px-4 md:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
-            <form className="space-y-6" onSubmit={handleSubmit}>
+            <div className="space-y-6">
               <div className="rounded-lg border border-border bg-card p-5 shadow-sm md:p-6">
                 <div className="mb-5 flex items-center gap-3">
                   <MapPinned className="h-5 w-5 text-primary" />
@@ -378,92 +308,7 @@ export default function PlanMyTrekPage() {
                   ))}
                 </div>
               </div>
-
-              <div className="rounded-lg border border-border bg-card p-5 shadow-sm md:p-6">
-                <div className="mb-5 flex items-center gap-3">
-                  <Mail className="h-5 w-5 text-primary" />
-                  <h2 className="text-xl font-medium text-foreground">Email this plan</h2>
-                </div>
-                {submitted ? (
-                  <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300">
-                    <CheckCircle2 className="mb-2 h-5 w-5" />
-                    Your trek plan has been sent. Our team will review it and reply with practical route options.
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {submitError ? <p className="text-sm text-red-600">{submitError}</p> : null}
-                    <div className="grid gap-4 md:grid-cols-2">
-                      <input
-                        value={contact.name}
-                        onChange={(event) => updateContact({ name: event.target.value })}
-                        className="rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                        placeholder="Full name *"
-                        required
-                      />
-                      <input
-                        type="email"
-                        value={contact.email}
-                        onChange={(event) => updateContact({ email: event.target.value })}
-                        className="rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                        placeholder="Email address *"
-                        required
-                      />
-                    </div>
-                    <input
-                      value={contact.phone}
-                      onChange={(event) => updateContact({ phone: event.target.value })}
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                      placeholder="Phone / WhatsApp"
-                    />
-                    <textarea
-                      value={contact.notes}
-                      onChange={(event) => updateContact({ notes: event.target.value })}
-                      className="min-h-28 w-full resize-none rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                      placeholder="Anything we should know about dates, budget, previous altitude experience, or travel constraints?"
-                    />
-                    <input
-                      type="text"
-                      name="website"
-                      value={honeypot}
-                      onChange={(event) => setHoneypot(event.target.value)}
-                      autoComplete="off"
-                      tabIndex={-1}
-                      className="hidden"
-                      aria-hidden="true"
-                    />
-                    {requiresCaptcha ? (
-                      <div className="rounded-lg bg-muted/30 p-4">
-                        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
-                          <ShieldCheck className="h-4 w-4 text-primary" />
-                          Security verification
-                        </div>
-                        <TurnstileWidget
-                          key={turnstileRenderKey}
-                          siteKey={turnstileSiteKey}
-                          onVerify={(token) => {
-                            setCaptchaToken(token)
-                            setSubmitError('')
-                          }}
-                          onExpire={() => setCaptchaToken('')}
-                          onError={() => {
-                            setCaptchaToken('')
-                            setSubmitError('Captcha failed to load. Verify Turnstile site key domain settings and disable ad blockers for this site.')
-                          }}
-                        />
-                      </div>
-                    ) : null}
-                    <button
-                      type="submit"
-                      disabled={!canSubmit}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cta px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      <Send className="h-4 w-4" />
-                      {submitting ? 'Sending plan...' : 'Email This Plan'}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </form>
+            </div>
 
             <aside className="lg:sticky lg:top-24 lg:self-start">
               <div className="rounded-lg border border-border bg-card p-5 shadow-sm md:p-6">
@@ -492,11 +337,24 @@ export default function PlanMyTrekPage() {
                     The final itinerary depends on exact route, permits, weather buffers, lodge availability, and your arrival/departure dates.
                   </p>
                 </div>
-                <Link href={askHref()} className={`${BUTTON_PRIMARY} mt-5 w-full`}>
+                <Link href={`#${ASK_SECTION_ID}`} className={`${BUTTON_PRIMARY} mt-5 w-full`}>
                   {ASK_LABEL}
                 </Link>
               </div>
             </aside>
+          </div>
+        </section>
+
+        {/* The site's one inquiry form; the plan above is sent along with the message. */}
+        <section className="pb-14 md:pb-20">
+          <div className="container mx-auto px-4 md:px-6">
+            <div id={ASK_SECTION_ID} className="scroll-mt-24 rounded-2xl border border-brand-line bg-white p-6 md:p-8 max-w-3xl">
+              <h2 className="text-[28px] font-light leading-tight text-brand-navy md:text-[32px]">{ASK_LABEL}</h2>
+              <p className="mt-2 max-w-xl text-brand-ink-2">Send this plan to Gele with your details, and he’ll suggest the trek and dates that fit. Nothing to pay until you decide.</p>
+              <div className="mt-6">
+                <InquiryForm treks={trekOptions} details={planMessage} source="Plan my trek" />
+              </div>
+            </div>
           </div>
         </section>
       </main>

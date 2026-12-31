@@ -22,6 +22,8 @@ interface InquiryFormProps {
   treks?: TrekOption[]
   /** Pre-selects a trek in the list, e.g. from /contact?trek=everest-base-camp-trek. */
   initialTrekSlug?: string
+  /** Extra lines sent with the message, such as the plan from /plan-my-trek. */
+  details?: string
   /** Each new object is applied once. */
   prefill?: InquiryPrefill | null
   source?: string
@@ -47,13 +49,17 @@ function usd(value: number) {
   return `US$${value.toLocaleString('en-US')}`
 }
 
+/** Shown when the security check or the server fails; the WhatsApp link follows it. */
+const SEND_FAILED = 'We couldn’t send this.'
+
 function validate(fields: Fields): FieldErrors {
   const errors: FieldErrors = {}
   if (!fields.name.trim()) errors.name = 'Please enter your name.'
   if (!fields.email.trim()) errors.email = 'Please enter your email, so Gele can reply.'
   else if (!EMAIL_PATTERN.test(fields.email.trim())) errors.email = 'This email address looks incomplete.'
   const people = Number(fields.people)
-  if (fields.people.trim() && (!Number.isInteger(people) || people < 1 || people > 50)) errors.people = 'Enter a number from 1 to 50.'
+  if (fields.people.trim() && (!Number.isInteger(people) || people < 1)) errors.people = 'Enter the number of people.'
+  else if (people > 15) errors.people = 'Our groups are 2 to 15 people. For a bigger group, enter 15 and tell Gele in your message.'
   return errors
 }
 
@@ -62,7 +68,7 @@ function validate(fields: Fields): FieldErrors {
  * The button is always clickable: it checks the fields when pressed and shows
  * each problem next to its field. Spam protection is invisible Turnstile.
  */
-export function InquiryForm({ trek, treks = [], initialTrekSlug, prefill, source }: InquiryFormProps) {
+export function InquiryForm({ trek, treks = [], initialTrekSlug, prefill, source, details }: InquiryFormProps) {
   const id = useId()
   const { settings, social } = useSiteSettings()
   const { whatsappUrl } = getContactLinks(settings.email, social.whatsapp, settings.phone)
@@ -162,7 +168,7 @@ export function InquiryForm({ trek, treks = [], initialTrekSlug, prefill, source
     const captchaToken = siteKey ? await waitForToken(10000) : ''
     if (siteKey && !captchaToken) {
       setSubmitting(false)
-      setFormError('We couldn’t confirm you’re not a robot. Please try again in a moment, or message Gele on WhatsApp.')
+      setFormError(SEND_FAILED)
       setCaptchaKey((value) => value + 1)
       return
     }
@@ -178,6 +184,7 @@ export function InquiryForm({ trek, treks = [], initialTrekSlug, prefill, source
         fields.packageTier && fields.packageTier !== NOT_SURE ? `Choose Package: ${fields.packageTier}` : '',
         fields.departure ? `Preferred Date: ${fields.departure}` : '',
         fields.people.trim() ? `Group Size: ${fields.people.trim()}` : '',
+        details?.trim() ? `\n${details.trim()}` : '',
       ]
         .filter(Boolean)
         .join('\n'),
@@ -192,7 +199,7 @@ export function InquiryForm({ trek, treks = [], initialTrekSlug, prefill, source
     setCaptchaKey((value) => value + 1)
 
     if (!result.success) {
-      setFormError(result.message)
+      setFormError(SEND_FAILED)
       return
     }
     setSent(true)
@@ -221,7 +228,7 @@ export function InquiryForm({ trek, treks = [], initialTrekSlug, prefill, source
 
   const input =
     'min-h-11 w-full rounded-lg border bg-white px-3 py-2.5 text-[15px] text-brand-navy outline-none transition-colors placeholder:text-brand-ink-3 focus:border-brand-orange-ink'
-  const field = (name: keyof Fields, label: string, control: (props: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string; className: string }) => React.ReactNode, wide = false) => {
+  const field = (name: keyof Fields, label: string, control: (props: { id: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string; className: string }) => React.ReactNode, wide = false, hint?: React.ReactNode) => {
     const controlId = `${id}-${name}`
     const errorId = `${controlId}-error`
     const error = errors[name]
@@ -234,7 +241,7 @@ export function InquiryForm({ trek, treks = [], initialTrekSlug, prefill, source
           'aria-describedby': error ? errorId : undefined,
           className: cn(input, error ? 'border-brand-button' : 'border-brand-line-2'),
         })}
-        {error ? <p id={errorId} className="text-sm text-brand-button">{error}</p> : null}
+        {error ? <p id={errorId} className="text-sm text-brand-button">{error}</p> : hint ? <p className="text-sm text-brand-ink-3">{hint}</p> : null}
       </div>
     )
   }
@@ -251,8 +258,8 @@ export function InquiryForm({ trek, treks = [], initialTrekSlug, prefill, source
         <input {...props} name="phone" type="tel" autoComplete="tel" value={fields.phone} onChange={(e) => update({ phone: e.target.value })} />
       ))}
       {field('people', 'Number of people', (props) => (
-        <input {...props} name="people" type="number" min={1} max={50} inputMode="numeric" value={fields.people} onChange={(e) => update({ people: e.target.value })} />
-      ))}
+        <input {...props} name="people" type="number" min={1} max={15} inputMode="numeric" value={fields.people} onChange={(e) => update({ people: e.target.value })} />
+      ), false, fields.people.trim() === '1' ? 'Trekking solo is fine: Gele runs it as a private trek and quotes the price for one.' : 'Groups are 2 to 15 people.')}
 
       {!trek && treks.length > 0
         ? field('trek', 'Preferred trek', (props) => (
@@ -304,12 +311,25 @@ export function InquiryForm({ trek, treks = [], initialTrekSlug, prefill, source
 
       {siteKey ? (
         <div className="sm:col-span-2">
-          <TurnstileWidget key={captchaKey} siteKey={siteKey} invisible theme="light" onVerify={setToken} onExpire={() => setToken('')} />
+          <TurnstileWidget key={captchaKey} siteKey={siteKey} theme="light" onVerify={setToken} onExpire={() => setToken('')} />
         </div>
       ) : null}
 
       {formError ? (
-        <p role="alert" className="text-sm text-brand-button sm:col-span-2">{formError}</p>
+        <p role="alert" className="text-sm text-brand-button sm:col-span-2">
+          {formError}
+          {whatsappUrl ? (
+            <>
+              {' '}Please{' '}
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4 hover:text-brand-navy">
+                message Gele on WhatsApp
+              </a>
+              , so your question isn’t lost.
+            </>
+          ) : (
+            ' Please email Gele instead, so your question isn’t lost.'
+          )}
+        </p>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-4 sm:col-span-2">

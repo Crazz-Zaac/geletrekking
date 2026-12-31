@@ -39,12 +39,12 @@ export function OfferRibbon({ size = 140 }: { size?: number }) {
  * trek, which keeps itineraries, FAQs and descriptions out of the page HTML. */
 export type TrekCardData = Pick<
   Trek,
-  'id' | 'slug' | 'title' | 'region' | 'image' | 'duration' | 'difficulty' | 'maxAltitude' | 'price' | 'originalPrice' | 'hasOffer' | 'offerType' | 'offerDiscountPercent' | 'offerValidTo'
+  'id' | 'slug' | 'title' | 'region' | 'image' | 'duration' | 'difficulty' | 'maxAltitude' | 'shortSummary' | 'price' | 'originalPrice' | 'hasOffer' | 'offerType' | 'offerDiscountPercent' | 'offerValidTo'
 >
 
 export function toTrekCardData(trek: Trek): TrekCardData {
-  const { id, slug, title, region, image, duration, difficulty, maxAltitude, price, originalPrice, hasOffer, offerType, offerDiscountPercent, offerValidTo } = trek
-  return { id, slug, title, region, image, duration, difficulty, maxAltitude, price, originalPrice, hasOffer, offerType, offerDiscountPercent, offerValidTo }
+  const { id, slug, title, region, image, duration, difficulty, maxAltitude, shortSummary, price, originalPrice, hasOffer, offerType, offerDiscountPercent, offerValidTo } = trek
+  return { id, slug, title, region, image, duration, difficulty, maxAltitude, shortSummary, price, originalPrice, hasOffer, offerType, offerDiscountPercent, offerValidTo }
 }
 
 export function TrekCardCompact({ trek, className }: { trek: TrekCardData; className?: string }) {

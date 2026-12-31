@@ -30,8 +30,6 @@ interface TurnstileWidgetProps {
   onError?: (reason?: string) => void
   onExpire?: () => void
   theme?: 'light' | 'dark' | 'auto'
-  /** Run in the background with no visible box (shown only if a challenge needs a click). */
-  invisible?: boolean
 }
 
 const TURNSTILE_SCRIPT_ID = 'cf-turnstile-script'
@@ -43,7 +41,6 @@ export function TurnstileWidget({
   onError,
   onExpire,
   theme = 'auto',
-  invisible = false,
 }: TurnstileWidgetProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const widgetIdRef = useRef<string | null>(null)
@@ -51,7 +48,6 @@ export function TurnstileWidget({
   const onErrorRef = useRef(onError)
   const onExpireRef = useRef(onExpire)
   const [isReady, setIsReady] = useState(false)
-  const [loadError, setLoadError] = useState<string | null>(null)
   // Cloudflare's script and challenge iframe (~250 KB) load only when the form is
   // about to be seen, not with the page: forms sit below the fold on trek pages.
   const [nearViewport, setNearViewport] = useState(false)
@@ -84,7 +80,6 @@ export function TurnstileWidget({
 
   useEffect(() => {
     if (!nearViewport) return
-    setLoadError(null)
 
     if (window.turnstile) {
       setIsReady(true)
@@ -98,7 +93,7 @@ export function TurnstileWidget({
       } else {
         const onLoad = () => setIsReady(true)
         const onScriptError = () => {
-          setLoadError('Unable to load captcha script. Check network or ad blocker settings.')
+          console.warn('Turnstile: Unable to load captcha script. Check network or ad blocker settings.')
           onErrorRef.current?.('script-load-failed')
         }
         existingScript.addEventListener('load', onLoad, { once: true })
@@ -118,7 +113,7 @@ export function TurnstileWidget({
     script.defer = true
     script.onload = () => setIsReady(true)
     script.onerror = () => {
-      setLoadError('Unable to load captcha script. Check network or ad blocker settings.')
+      console.warn('Turnstile: Unable to load captcha script. Check network or ad blocker settings.')
       onErrorRef.current?.('script-load-failed')
     }
     document.head.appendChild(script)
@@ -132,16 +127,15 @@ export function TurnstileWidget({
   useEffect(() => {
     if (!isReady || !containerRef.current || !window.turnstile) return
 
-    setLoadError(null)
-
     try {
       widgetIdRef.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
         theme,
-        ...(invisible ? { appearance: 'interaction-only' as const } : {}),
+        // Most visitors see nothing; Cloudflare shows a checkbox only when it needs a click.
+        appearance: 'interaction-only' as const,
         callback: (token) => onVerifyRef.current(token),
         'error-callback': () => {
-          setLoadError('Captcha verification failed. Confirm your site key domain settings in Cloudflare.')
+          console.warn('Turnstile: Captcha verification failed. Confirm your site key domain settings in Cloudflare.')
           onErrorRef.current?.('verification-error')
         },
         'expired-callback': () => {
@@ -151,7 +145,7 @@ export function TurnstileWidget({
         },
       })
     } catch {
-      setLoadError('Captcha failed to initialize. Verify your Turnstile site key and allowed domains.')
+      console.warn('Turnstile: Captcha failed to initialize. Verify your Turnstile site key and allowed domains.')
       onErrorRef.current?.('render-failed')
     }
 
@@ -161,12 +155,9 @@ export function TurnstileWidget({
       }
       widgetIdRef.current = null
     }
-  }, [isReady, siteKey, theme, invisible])
+  }, [isReady, siteKey, theme])
 
   return (
-    <div className="space-y-2">
-      <div ref={containerRef} className={invisible ? '' : 'min-h-[65px]'} />
-      {loadError ? <p className="text-xs text-destructive">{loadError}</p> : null}
-    </div>
+    <div ref={containerRef} />
   )
 }

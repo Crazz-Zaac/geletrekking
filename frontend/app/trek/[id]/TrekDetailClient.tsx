@@ -204,6 +204,7 @@ export default function TrekDetailClient({
   const [downloadingItinerary, setDownloadingItinerary] = useState(false);
   const [inquiryPrefill, setInquiryPrefill] = useState<InquiryPrefill | null>(null);
   const [showAllDepartures, setShowAllDepartures] = useState(false);
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('overview');
   const tabsRef = useRef<HTMLDivElement | null>(null);
   const { settings, social } = useSiteSettings()
@@ -240,10 +241,13 @@ export default function TrekDetailClient({
 
   const facts: { label: string; value: ReactNode; text: string }[] = []
   const addFact = (label: string, value: ReactNode, text: string) => facts.push({ label, value, text })
+  // "Moderate, at high altitude": the grade alone undersells routes that go above 4,000 m.
+  const difficultyText = trek.difficulty ? `${trek.difficulty}${trek.maxAltitude >= 4000 ? ', at high altitude' : ''}` : ''
   if (trek.duration > 0) {
     const text = `${trek.duration} days${trek.startPoint ? `, from ${trek.startPoint}` : ''}`
     addFact('Duration', text, text)
   }
+  if (difficultyText) addFact('Difficulty', difficultyText, difficultyText)
   if (trek.maxAltitude > 0) {
     addFact('Highest point', <><Alt metres={trek.maxAltitude} />{trek.maxAltitudePlace ? ` ${trek.maxAltitudePlace}` : ''}</>, `${trek.maxAltitude.toLocaleString('en-US')} m${trek.maxAltitudePlace ? ` ${trek.maxAltitudePlace}` : ''}`)
   }
@@ -262,6 +266,8 @@ export default function TrekDetailClient({
   if (trek.transportation) addFact('Getting there', trek.transportation, trek.transportation)
   if (trek.bestSeason) addFact('Best months', trek.bestSeason, trek.bestSeason)
   if (trek.wifiAvailability) addFact('Wi-Fi', trek.wifiAvailability, trek.wifiAvailability)
+  // The PDF summary lists difficulty on its own line.
+  const pdfFacts = facts.filter((fact) => fact.label !== 'Difficulty')
 
 
   const scrollToAsk = () => {
@@ -325,10 +331,10 @@ export default function TrekDetailClient({
         ].filter((item) => Boolean(item.url)),
         summary: [
           { label: 'Price', value: `From ${usd(startingPrice)} per person` },
-          { label: 'Difficulty', value: trek.difficulty },
-          ...facts.slice(0, 2).map(({ label, text }) => ({ label, value: text })),
+          { label: 'Difficulty', value: difficultyText },
+          ...pdfFacts.slice(0, 2).map(({ label, text }) => ({ label, value: text })),
         ],
-        details: facts.slice(2).map(({ label, text }) => ({ label, value: text })),
+        details: pdfFacts.slice(2).map(({ label, text }) => ({ label, value: text })),
         packages: orderedPricingTiers,
         essentials: tripEssentials,
         equipment,
@@ -361,7 +367,7 @@ export default function TrekDetailClient({
           <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-white/90">
             <span>From <b className="font-mono font-medium text-white tabular-nums">{usd(startingPrice)}</b></span>
             {trek.duration > 0 ? <span>{trek.duration} days</span> : null}
-            {trek.difficulty ? <span>{trek.difficulty}</span> : null}
+            {difficultyText ? <span>{difficultyText}</span> : null}
             {trek.maxAltitude > 0 ? (
               <span><Alt metres={trek.maxAltitude} className="text-sm" />{trek.maxAltitudePlace ? ` ${trek.maxAltitudePlace}` : ''}</span>
             ) : null}
@@ -436,7 +442,20 @@ export default function TrekDetailClient({
 
             <h3 className={H3}>About the trek</h3>
             {/* Markdown (subheadings, lists, links); rendered on the server so search engines get the full text. */}
-            <div className="markdown-content trek-description" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+            {/* On phones the text starts shortened (still all in the HTML) to keep the page short; "Read more" opens it. */}
+            <div className={cn('relative', !descriptionOpen && 'max-md:max-h-[26rem] max-md:overflow-hidden')}>
+              <div id="trek-description" className="markdown-content trek-description" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+              {!descriptionOpen ? <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-brand-mist to-transparent md:hidden" /> : null}
+            </div>
+            <button
+              type="button"
+              onClick={() => setDescriptionOpen((open) => !open)}
+              aria-expanded={descriptionOpen}
+              aria-controls="trek-description"
+              className="mt-2 inline-flex min-h-11 items-center font-medium text-brand-orange-ink underline underline-offset-4 transition-colors hover:text-brand-navy md:hidden"
+            >
+              {descriptionOpen ? 'Show less' : 'Read more about this trek'}
+            </button>
 
             {tripEssentials.length > 0 ? (
               <>
@@ -446,7 +465,7 @@ export default function TrekDetailClient({
                     <details key={item.title} className="group border-b border-brand-line">
                       <summary className="relative flex min-h-12 cursor-pointer list-none flex-col justify-center py-3 pr-8 [&::-webkit-details-marker]:hidden">
                         <span className="font-medium">{item.title}</span>
-                        {item.summary ? <span className="text-sm text-brand-ink-3">{item.summary}</span> : null}
+                        {item.summary ? <span className="text-sm text-brand-ink-3 max-md:hidden max-md:group-open:block">{item.summary}</span> : null}
                         <span aria-hidden="true" className="absolute right-1 top-1/2 -translate-y-1/2 font-mono text-xl text-brand-ink-3 transition-transform group-open:rotate-45">+</span>
                       </summary>
                       {item.detail ? <p className="max-w-[64ch] pb-5 text-brand-ink-2">{item.detail}</p> : null}
@@ -459,14 +478,15 @@ export default function TrekDetailClient({
             {trek.gallery.length > 0 ? (
               <>
                 <h3 className={H3}>Photos</h3>
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                {/* Phones: one sideways row of photos; larger screens: a grid. */}
+                <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 md:grid md:grid-cols-3 md:overflow-visible [&::-webkit-scrollbar]:hidden">
                   {trek.gallery.slice(0, 6).map((img, idx) => (
-                    <div key={`${img}-${idx}`} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-brand-raised">
+                    <div key={`${img}-${idx}`} className="relative aspect-[4/3] w-[72%] shrink-0 snap-start overflow-hidden rounded-xl bg-brand-raised sm:w-[45%] md:w-auto">
                       <Image
                         src={img}
                         alt={trek.galleryAlts?.[idx]?.trim() || `${trek.title} gallery ${idx + 1}`}
                         fill
-                        sizes="(max-width: 767px) 45vw, (max-width: 1023px) 30vw, 250px"
+                        sizes="(max-width: 639px) 72vw, (max-width: 767px) 45vw, (max-width: 1023px) 30vw, 250px"
                         className="object-cover"
                       />
                     </div>
@@ -582,9 +602,9 @@ export default function TrekDetailClient({
 
             <h3 className={H3}>What to pack</h3>
             {equipment.length > 0 ? (
-              <ul className="sm:columns-2 sm:gap-x-10">
+              <ul className="columns-2 gap-x-4 sm:gap-x-10">
                 {equipment.map((item) => (
-                  <li key={item} className="relative break-inside-avoid border-b border-brand-line py-2 pl-7 text-brand-ink-2 before:absolute before:left-0 before:top-3 before:h-3.5 before:w-3.5 before:rounded before:border before:border-brand-line-2">
+                  <li key={item} className="relative break-inside-avoid border-b border-brand-line py-2 pl-7 text-[15px] text-brand-ink-2 sm:text-base before:absolute before:left-0 before:top-3 before:h-3.5 before:w-3.5 before:rounded before:border before:border-brand-line-2">
                     {item}
                   </li>
                 ))}

@@ -140,6 +140,8 @@ const trekPackageSchema = new mongoose.Schema(
     // number of acclimatization/rest days recommended
     acclimatization_days: { type: Number },
 
+    // About 100 characters for trek cards ("15 days to the foot of Everest, highest point 5,545 m").
+    short_summary: { type: String, trim: true, maxlength: 160, default: "" },
     // typical hours of activity per day, e.g. "5-7 hrs"
     daily_activity_hours: { type: String },
 

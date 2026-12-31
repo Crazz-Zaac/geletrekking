@@ -31,6 +31,8 @@ export interface Trek {
   maxAltitude: number
   /** Where the highest point is, e.g. Kala Patthar. */
   maxAltitudePlace?: string
+  /** Short card line from the admin (about 100 characters). */
+  shortSummary?: string
   price: number
   pricingTiers?: TrekPricingTier[]
   groupSize: string

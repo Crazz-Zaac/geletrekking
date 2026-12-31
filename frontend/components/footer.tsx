@@ -62,7 +62,11 @@ export function Footer() {
   useEffect(() => {
     let cancelled = false
     void getTrustSummary().then((data) => {
-      if (!cancelled && data) setAssociations(data.associations)
+      if (!cancelled && data) {
+        // The footer shows the trade bodies (NTB, TAAN, NMA); the About page shows the full list.
+        const bodies = data.associations.filter((item) => /tourism board|trekking agencies|mountaineering/i.test(item.name))
+        setAssociations(bodies.length > 0 ? bodies : data.associations)
+      }
     })
     return () => {
       cancelled = true
