@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ChevronDown, CircleAlert, Download, Info, Loader2, Send } from 'lucide-react'
+import { useSiteSettings } from '@/hooks/use-site-settings'
+import { getContactLinks } from '@/lib/contact-links'
 import type { BookingFormConfig, BookingFormFieldConfig, BookingFormState } from '@/lib/booking-form-config'
 import {
   autocompleteFor,
@@ -78,8 +80,24 @@ export function BookingWizard({
   const [submitting, setSubmitting] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [honeypot, setHoneypot] = useState('')
-  const [captchaToken, setCaptchaToken] = useState('')
   const [captchaRenderKey, setCaptchaRenderKey] = useState(0)
+  // The security check runs in the background; submit waits briefly for its token.
+  const tokenRef = useRef('')
+  const waitersRef = useRef<Array<(token: string) => void>>([])
+  const [offerWhatsApp, setOfferWhatsApp] = useState(false)
+  const { settings, social } = useSiteSettings()
+  const { whatsappUrl } = getContactLinks(settings.email, social.whatsapp, settings.phone)
+  const acceptToken = (value: string) => {
+    tokenRef.current = value
+    if (value) waitersRef.current.splice(0).forEach((resolve) => resolve(value))
+  }
+  const waitForToken = (ms: number) =>
+    tokenRef.current
+      ? Promise.resolve(tokenRef.current)
+      : new Promise<string>((resolve) => {
+          waitersRef.current.push(resolve)
+          window.setTimeout(() => resolve(tokenRef.current), ms)
+        })
   const rootRef = useRef<HTMLFormElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const edited = useRef(false)
@@ -179,26 +197,33 @@ export function BookingWizard({
       return
     }
     if (!checkEverything()) return
-    if (siteKey && !captchaToken) {
-      setBanner('Please complete the security check below, then submit.')
-      return
-    }
     setSubmitting(true)
     setBanner(null)
+    setOfferWhatsApp(false)
+    const token = siteKey ? await waitForToken(10000) : ''
+    if (siteKey && !token) {
+      setSubmitting(false)
+      setBanner('We couldn’t send this.')
+      setOfferWhatsApp(true)
+      acceptToken('')
+      setCaptchaRenderKey((value) => value + 1)
+      return
+    }
     try {
-      const result = await onSubmit({ captchaToken, honeypot })
+      const result = await onSubmit({ captchaToken: token, honeypot })
       if (result.ok) {
         edited.current = false
         clearBookingDraft(draftKey)
         return
       }
-      setBanner(result.message)
-      if (result.message.toLowerCase().includes('captcha')) {
-        setCaptchaToken('')
-        setCaptchaRenderKey((value) => value + 1)
-      }
+      setBanner(result.message.toLowerCase().includes('captcha') ? 'We couldn’t send this.' : result.message)
+      setOfferWhatsApp(true)
+      // Each token works once; get a fresh one for the next try.
+      acceptToken('')
+      setCaptchaRenderKey((value) => value + 1)
     } catch (err) {
-      setBanner(err instanceof Error ? err.message : "We couldn't send your form. Please try again.")
+      setBanner('We couldn’t send this.')
+      setOfferWhatsApp(true)
     } finally {
       setSubmitting(false)
     }
@@ -428,7 +453,18 @@ export function BookingWizard({
           {banner && (
             <p role="alert" className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
               <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              {banner}
+              <span>
+                {banner}
+                {offerWhatsApp && whatsappUrl ? (
+                  <>
+                    {' '}Please{' '}
+                    <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">
+                      message Gele on WhatsApp
+                    </a>
+                    , so nothing is lost. Your answers are saved on this device.
+                  </>
+                ) : null}
+              </span>
             </p>
           )}
 
@@ -477,21 +513,8 @@ export function BookingWizard({
               </div>
             ))}
             {isLastStep && siteKey && (
-              <div className="space-y-2 sm:col-span-2">
-                <p className="text-sm font-medium text-foreground">Security check</p>
-                <TurnstileWidget
-                  key={captchaRenderKey}
-                  siteKey={siteKey}
-                  onVerify={(value) => {
-                    setCaptchaToken(value)
-                    setBanner(null)
-                  }}
-                  onExpire={() => setCaptchaToken('')}
-                  onError={() => {
-                    setCaptchaToken('')
-                    setBanner("The security check couldn't load. Please turn off any ad blocker for this page and reload it.")
-                  }}
-                />
+              <div className="sm:col-span-2">
+                <TurnstileWidget key={captchaRenderKey} siteKey={siteKey} onVerify={acceptToken} onExpire={() => acceptToken('')} onError={() => acceptToken('')} />
               </div>
             )}
           </div>

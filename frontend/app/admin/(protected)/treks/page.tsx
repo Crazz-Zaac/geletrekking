@@ -102,6 +102,7 @@ type TrekForm = {
   group_size_min: number
   group_size_max: number
   tour_type: string
+  short_summary: string
   transportation: string
   start_point: string
   end_point: string
@@ -221,6 +222,7 @@ const initialForm: TrekForm = {
   group_size_max: 15,
   tour_type: '',
   transportation: '',
+  short_summary: '',
   start_point: '',
   end_point: '',
   price_usd: 0,
@@ -291,6 +293,7 @@ function formToPayload(form: TrekForm): Partial<AdminTrek> {
     tour_type: form.tour_type.trim() || undefined,
     transportation: form.transportation.trim() || undefined,
     start_point: form.start_point.trim() || undefined,
+    short_summary: form.short_summary.trim(),
     end_point: form.end_point.trim() || undefined,
     price_usd: usdPrices.length > 0 ? Math.min(...usdPrices) : form.price_usd,
     price_gbp: gbpPrices.length > 0 ? Math.min(...gbpPrices) : form.price_gbp,
@@ -366,6 +369,7 @@ function trekToForm(item: AdminTrek): TrekForm {
     transportation: item.transportation || '',
     start_point: item.start_point || '',
     end_point: item.end_point || '',
+    short_summary: item.short_summary || '',
     // During a live offer the API returns the sale price here; the form edits the regular price.
     price_usd: item.original_price_usd || item.price_usd || 0,
     price_gbp: item.original_price_gbp || item.price_gbp || 0,

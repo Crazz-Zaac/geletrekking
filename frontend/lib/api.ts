@@ -113,6 +113,7 @@ export interface AdminTrek {
   max_altitude_meters?: number
   max_altitude_place?: string
   trip_length_km?: number
+  short_summary?: string
   acclimatization_days?: number
   daily_activity_hours?: string
   wifi_availability?: string
@@ -630,6 +631,7 @@ interface BackendTrek {
   is_optional?: boolean
   tour_type?: string
   transportation?: string
+  short_summary?: string
   itinerary_pdf_url?: string
   season_tag?: string
   is_featured?: boolean
@@ -854,6 +856,7 @@ function mapTrek(trek: BackendTrek): Trek {
     shortDescription,
     fullDescription,
     image: trek.image_url || '/images/hero-himalaya.jpg',
+    shortSummary: trek.short_summary?.trim() || undefined,
     highlights: normalizeListItems(trek.highlights),
     itinerary: (trek.itinerary || []).map((day) => ({
       day: day.day,
