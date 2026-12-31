@@ -116,7 +116,7 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
         <section
           role="region"
           aria-labelledby={headingId}
-          className="fixed inset-x-3 bottom-3 z-[100000] max-h-[85dvh] overflow-y-auto rounded-2xl border border-border bg-background p-5 text-foreground shadow-2xl sm:inset-x-auto sm:left-4 sm:max-w-md md:left-6"
+          className="fixed inset-x-3 bottom-3 z-[100000] max-h-[85dvh] overflow-y-auto rounded-2xl border border-border bg-background p-5 text-foreground shadow-2xl sm:inset-x-auto sm:left-4 sm:w-[min(40rem,calc(100vw-2rem))] sm:p-6 md:left-6"
           style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
         >
           <div className="flex items-start gap-3">
@@ -134,14 +134,14 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
               </p>
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
             <button type="button" onClick={() => save(NONE)} className={choiceButton}>
               Reject all
             </button>
             <button type="button" onClick={() => save(ALL)} className={choiceButton}>
               Accept all
             </button>
-            <button type="button" onClick={openPreferences} className={cn(secondaryButton, 'col-span-2')}>
+            <button type="button" onClick={openPreferences} className={cn(secondaryButton, 'col-span-2 sm:col-span-1')}>
               Customize
             </button>
           </div>

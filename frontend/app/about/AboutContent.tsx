@@ -270,9 +270,10 @@ export function AboutContent({
       {/* Hero: the founder's story up front */}
       <section className="relative overflow-hidden bg-brand-navy text-white">
         {about?.heroImageUrl ? (
-          <Image src={about.heroImageUrl} alt="Gele Trekking team and the Nepal Himalaya" aria-hidden="true" fill preload fetchPriority="high" sizes="100vw" className="object-cover opacity-25" />
+          <Image src={about.heroImageUrl} alt="" aria-hidden="true" fill preload fetchPriority="high" sizes="100vw" className="object-cover object-center" />
         ) : null}
-        <div className="absolute inset-0 bg-gradient-to-r from-brand-navy via-brand-navy/90 to-brand-navy/60" />
+        {/* Darkened behind the text (left on wide screens, all over on phones) so the photo shows and the heading stays readable. */}
+        <div className="absolute inset-0 bg-brand-navy/70 lg:bg-transparent lg:bg-[linear-gradient(90deg,rgba(40,44,98,0.88)_0%,rgba(40,44,98,0.7)_45%,rgba(40,44,98,0.25)_100%)]" />
         <div className="container relative mx-auto grid items-center gap-10 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
             <p className="mb-3 text-xs font-semibold text-accent">{heroTitle}</p>
