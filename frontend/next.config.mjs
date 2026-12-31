@@ -31,6 +31,12 @@ const nextConfig = {
   productionBrowserSourceMaps: false,
   async redirects() {
     return [
+      // Old addresses that returned 404, each sent to the page that replaced it (31 Dec 2026).
+      { source: "/treks", destination: "/destinations", statusCode: 301 },
+      { source: "/blog/day-hikes-near-lalitpur", destination: "/blog/day-hikes-lalitpur-kathmandu", statusCode: 301 },
+      { source: "/blog/everest-base-camp-april-may-spring-guide", destination: "/blog/everest-base-camp-trek-april-may", statusCode: 301 },
+      { source: "/blog/gokyo-cho-la-everest-base-camp-guide", destination: "/blog/gokyo-cho-la-pass-trek-guide", statusCode: 301 },
+      { source: "/trek/gokyo-cho-la-pass-via-everest-base-camp", destination: "/trek/gokyo-cho-la-pass-via-everest-base-camp-trek", statusCode: 301 },
       {
         // Old EBC post merged into the 2027 guide (the old post is unpublished).
         // A true 301; the site's automatic old-address redirects answer 308.
