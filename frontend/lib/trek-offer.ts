@@ -1,3 +1,4 @@
+import { formatDate } from '@/lib/admin-format'
 export type OfferStatus = { state: 'live' | 'scheduled' | 'ended'; label: string }
 
 export function salePrice(regular: number, percent: number): number {
@@ -8,8 +9,7 @@ export function percentOff(regular: number, sale: number): number {
   return regular > 0 && sale > 0 && sale < regular ? Math.round(((regular - sale) / regular) * 100) : 0
 }
 
-const shortDate = (date: string) =>
-  new Date(`${date}T00:00:00.000Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const shortDate = (date: string) => formatDate(date)
 
 /** Mirrors the backend: the start and end dates both count as part of the offer. */
 export function offerStatus(from: string, to: string, today: string): OfferStatus {

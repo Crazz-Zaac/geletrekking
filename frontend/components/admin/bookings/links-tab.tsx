@@ -170,7 +170,7 @@ export function LinksTab({
         {sorted.length === 0 ? (
           <EmptyState icon={<LinkIcon className="h-5 w-5" />} title="No links yet" description="Links you create will appear here." />
         ) : (
-          <ul className="max-h-[70vh] divide-y divide-border overflow-auto">
+          <ul className="divide-y divide-border">
             {sorted.map((link) => {
               const state = linkState(link)
               const path = link.path || (link.token ? `/private-booking/${link.token}` : '')

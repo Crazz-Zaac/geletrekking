@@ -23,6 +23,8 @@ const getInviteUrl = (req, token) => {
 exports.createInvite = async (req, res) => {
   const { email } = req.body
   const normalized = normalizeEmail(email)
+  // Admins can read bookings and guest details; editors only manage content.
+  const role = req.body?.role === 'admin' ? 'admin' : 'editor'
 
   if (!normalized) {
     return res.status(400).json({ message: 'Email is required.' })
@@ -40,7 +42,7 @@ exports.createInvite = async (req, res) => {
 
     await AdminInvite.create({
       email: normalized,
-      role: 'editor',
+      role,
       tokenHash,
       expiresAt,
       createdBy: req.user._id,
@@ -55,7 +57,7 @@ exports.createInvite = async (req, res) => {
         [
           `Hello,`,
           '',
-          `You've been invited to join the Gele Trekking admin team as an editor.`,
+          `You've been invited to join the Gele Trekking admin team as ${role === 'admin' ? 'an admin' : 'an editor'}.`,
           '',
           `Create your account here: ${inviteUrl}`,
           '',

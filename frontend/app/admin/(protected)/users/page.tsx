@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDateTime } from '@/lib/admin-format'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -180,7 +181,7 @@ export default function AdminUsersPage() {
   const formatDate = (dateStr: string | undefined | null) => {
     if (!dateStr) return 'N/A'
     const date = new Date(dateStr)
-    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString()
+    return formatDateTime(date)
   }
 
   const isExpired = (expiresAt: string | undefined) => {
@@ -238,8 +239,8 @@ export default function AdminUsersPage() {
       <AdminPageHeader title="Users" description="Who can access the admin dashboard." />
 
       <FormSection
-        title="Invite an editor"
-        description="Editors manage content (treks, blog, gallery, FAQ…). They can't change site settings, users or security. Invitations expire after 48 hours."
+        title="Invite a team member"
+        description="Give each person their own login, so the audit log shows who changed what. Team members manage treks, the blog, bookings and messages; only a superadmin can change site settings, users or security. Invitations expire after 48 hours."
       >
         <form
           className="flex flex-col gap-3 sm:flex-row sm:items-start"
@@ -314,7 +315,7 @@ export default function AdminUsersPage() {
         {loading ? (
           <div className="h-16 animate-pulse rounded-lg bg-muted" />
         ) : invites.length === 0 ? (
-          <EmptyState icon={<UserPlus className="h-5 w-5" />} title="No invitations yet" description="Invite an editor above." />
+          <EmptyState icon={<UserPlus className="h-5 w-5" />} title="No invitations yet" description="Invite a team member above." />
         ) : (
           <ul className="divide-y divide-border">
             {invites.map((invite) => {

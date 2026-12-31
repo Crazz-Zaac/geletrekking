@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDateTime } from '@/lib/admin-format'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -73,7 +74,7 @@ function SidebarNav({ role, pathname, collapsed, notifications, onNavigate }: Si
           {collapsed ? (
             <div className="mx-auto mb-2 h-px w-6 bg-border" aria-hidden="true" />
           ) : (
-            <p className="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+            <p className="mb-1.5 px-2 text-xs text-muted-foreground">
               {group.label}
             </p>
           )}
@@ -93,12 +94,12 @@ function SidebarNav({ role, pathname, collapsed, notifications, onNavigate }: Si
                     aria-current={isActive ? 'page' : undefined}
                     title={collapsed ? `${item.label}${count ? ` (${count} unread)` : ''}` : undefined}
                     className={cn(
-                      'group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors',
+                      'group relative flex h-9 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       collapsed && 'justify-center px-0',
                       isActive
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                        ? 'bg-secondary font-medium text-primary'
+                        : 'text-[#4d5168] hover:bg-muted hover:text-foreground'
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -106,14 +107,9 @@ function SidebarNav({ role, pathname, collapsed, notifications, onNavigate }: Si
                     {!collapsed && item.external && <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-label="opens in a new tab" />}
                     {count > 0 && (
                       collapsed ? (
-                        <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500" aria-hidden="true" />
+                        <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#d43f0d]" aria-hidden="true" />
                       ) : (
-                        <span
-                          className={cn(
-                            'min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold leading-5',
-                            isActive ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-red-500 text-white'
-                          )}
-                        >
+                        <span className="min-w-5 text-right font-mono text-xs font-medium text-[#b8380a]">
                           {formatCount(count)}
                           <span className="sr-only"> unread</span>
                         </span>
@@ -251,7 +247,7 @@ export default function ProtectedAdminLayout({ children }: { children: React.Rea
   const unread = notifications?.totalUnread || 0
 
   return (
-    <div className="admin-ui min-h-screen bg-muted/30 text-foreground">
+    <div className="admin-ui min-h-screen bg-background text-foreground">
       <a
         href="#admin-main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:shadow"
@@ -262,11 +258,11 @@ export default function ProtectedAdminLayout({ children }: { children: React.Rea
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border bg-card transition-[width] duration-200 lg:flex',
+          'fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-border bg-[#fbfbfc] transition-[width] duration-200 lg:flex',
           collapsed ? 'w-[72px]' : 'w-64'
         )}
       >
-        <div className="flex h-16 items-center border-b border-border px-3">
+        <div className="flex h-14 items-center border-b border-border px-3">
           <Brand collapsed={collapsed} />
         </div>
         <SidebarNav role={role} pathname={pathname} collapsed={collapsed} notifications={notifications} />
@@ -289,7 +285,7 @@ export default function ProtectedAdminLayout({ children }: { children: React.Rea
         <SheetContent side="left" className="flex w-72 flex-col gap-0 p-0">
           <SheetTitle className="sr-only">Admin navigation</SheetTitle>
           <SheetDescription className="sr-only">Pages in the admin dashboard</SheetDescription>
-          <div className="flex h-16 items-center border-b border-border px-3">
+          <div className="flex h-14 items-center border-b border-border px-3">
             <Brand collapsed={false} />
           </div>
           <SidebarNav
@@ -305,7 +301,7 @@ export default function ProtectedAdminLayout({ children }: { children: React.Rea
       <div className={cn('flex min-h-screen flex-col transition-[padding] duration-200', collapsed ? 'lg:pl-[72px]' : 'lg:pl-64')}>
         {/* Top bar */}
         <header
-          className="sticky z-20 flex h-16 items-center gap-2 border-b border-border bg-background/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/70 md:px-6"
+          className="sticky z-20 flex h-14 items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur md:px-8"
           style={{ top: 'env(safe-area-inset-top, 0px)' }}
         >
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation">
@@ -313,10 +309,7 @@ export default function ProtectedAdminLayout({ children }: { children: React.Rea
           </Button>
 
           <div className="min-w-0 flex-1">
-            {active && (
-              <p className="hidden text-xs text-muted-foreground sm:block">{active.group.label}</p>
-            )}
-            <p className="truncate text-sm font-semibold text-foreground sm:text-base">{active?.item.label || 'Admin'}</p>
+            <p className="truncate text-sm font-medium text-foreground">{active?.item.label || 'Admin'}</p>
           </div>
 
           <Button
@@ -337,7 +330,7 @@ export default function ProtectedAdminLayout({ children }: { children: React.Rea
               <Button variant="ghost" size="icon" className="relative" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}>
                 <Bell className="h-5 w-5" />
                 {unread > 0 && (
-                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#d43f0d] px-1 text-[10px] font-medium text-white">
                     {formatCount(unread)}
                   </span>
                 )}
@@ -363,7 +356,7 @@ export default function ProtectedAdminLayout({ children }: { children: React.Rea
                     >
                       <span className="font-medium">{item.description}</span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">
-                        {item.title} · {new Date(item.createdAt).toLocaleString()}
+                        {item.title} · {formatDateTime(item.createdAt)}
                       </span>
                     </Link>
                   ))
@@ -378,10 +371,14 @@ export default function ProtectedAdminLayout({ children }: { children: React.Rea
             </PopoverContent>
           </Popover>
 
+          <Button variant="outline" size="sm" asChild className="hidden md:inline-flex">
+            <a href="/" target="_blank" rel="noopener noreferrer">View site</a>
+          </Button>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-9 gap-2 px-1.5" aria-label="Account menu">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
                   {initials(user)}
                 </span>
               </Button>

@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDateTime } from '@/lib/admin-format'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -355,7 +356,7 @@ export default function AdminAboutPage() {
       ) : (
         <>
           {/* Section jump bar */}
-          <nav aria-label="About page sections" className="sticky top-16 z-20 -mx-1 overflow-x-auto bg-background/90 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+          <nav aria-label="About page sections" className="sticky top-14 z-20 -mx-1 overflow-x-auto bg-background/90 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/75">
             <ul className="flex w-max gap-1.5">
               {sections.map((section) => (
                 <li key={section.id}>
@@ -760,7 +761,7 @@ export default function AdminAboutPage() {
           onSave={() => void onSave()}
           onDiscard={dirty ? onDiscard : undefined}
           saveLabel="Save about page"
-          status={!dirty && !saving && lastUpdatedAt ? `Last saved ${new Date(lastUpdatedAt).toLocaleString()}` : undefined}
+          status={!dirty && !saving && lastUpdatedAt ? `Last saved ${formatDateTime(lastUpdatedAt)}` : undefined}
         />
       )}
     </div>

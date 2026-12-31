@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDateTime } from '@/lib/admin-format'
 import { useEffect, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ import { AlertCircle, CheckCircle, ChevronLeft, ChevronRight } from 'lucide-reac
 import { cn } from '@/lib/utils'
 
 const ACTIONS = [
+  'admin.login',
   'auth.login',
   'auth.logout',
   'auth.2fa.setup',
@@ -36,7 +38,53 @@ const ACTIONS = [
   'gallery.create',
   'gallery.update',
   'gallery.delete',
+  'booking.status',
+  'booking.trip',
+  'booking.review_request.send',
 ]
+
+const WEEK = 7 * 24 * 60 * 60 * 1000
+
+/** Failed sign-ins in the last 7 days (moved here from the dashboard). */
+function FailedSignIns({ token }: { token: string }) {
+  const [logs, setLogs] = useState<AuditLog[] | null>(null)
+  useEffect(() => {
+    if (!token) return
+    listAuditLogs(token, { action: 'admin.login', outcome: 'failure', limit: 100 })
+      .then((response) => {
+        const since = Date.now() - WEEK
+        setLogs((response.logs || []).filter((log) => log.createdAt && new Date(log.createdAt).getTime() >= since))
+      })
+      .catch(() => setLogs([]))
+  }, [token])
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Failed sign-ins in the last 7 days</CardTitle>
+        <CardDescription>Repeated failures from one IP address may mean someone is guessing passwords.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {logs === null ? (
+          <div className="h-10 animate-pulse rounded-md bg-muted" />
+        ) : logs.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No failed sign-ins in the last 7 days.</p>
+        ) : (
+          <ul className="divide-y divide-border text-sm">
+            {logs.map((log, index) => (
+              <li key={log._id || index} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span className="truncate">{log.actorEmail || 'Unknown account'}</span>
+                <span className="text-xs text-muted-foreground">
+                  {String(log.meta?.reason || log.action).replace(/_/g, ' ')} · {log.ip || 'unknown IP'} · {formatDateTime(log.createdAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
 
 export default function AdminAuditLogsPage() {
   const [logs, setLogs] = useState<AuditLog[]>([])
@@ -99,7 +147,7 @@ export default function AdminAuditLogsPage() {
   const formatDate = (dateStr: string | undefined) => {
     if (!dateStr) return 'N/A'
     const date = new Date(dateStr)
-    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString()
+    return formatDateTime(date)
   }
 
   const getActionLabel = (act: string) => {
@@ -111,7 +159,7 @@ export default function AdminAuditLogsPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">Audit Logs</h1>
+          <h1 className="text-2xl font-normal">Audit logs</h1>
           <p className="text-muted-foreground mt-1">View security and activity logs</p>
         </div>
         <Card className="border-yellow-200 dark:border-yellow-800 bg-yellow-50/50 dark:bg-yellow-950/20">
@@ -132,9 +180,11 @@ export default function AdminAuditLogsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold">Audit Logs</h1>
-        <p className="text-muted-foreground mt-1">Security and activity logs for compliance and monitoring</p>
+        <h1 className="text-2xl font-normal">Audit logs</h1>
+        <p className="text-muted-foreground mt-1">Who signed in and what they changed.</p>
       </div>
+
+      <FailedSignIns token={token} />
 
       {/* Error */}
       {error && (
@@ -221,7 +271,7 @@ export default function AdminAuditLogsPage() {
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>Activity Logs</CardTitle>
+            <CardTitle>Activity logs</CardTitle>
             <CardDescription>
               Showing {offset + 1} to {Math.min(offset + limit, total)} of {total} entries
             </CardDescription>

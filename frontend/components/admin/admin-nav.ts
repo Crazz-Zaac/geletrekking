@@ -21,7 +21,7 @@ import {
   Users,
   type LucideIcon, CalendarClock } from 'lucide-react'
 
-export type AdminRole = 'editor' | 'superadmin'
+export type AdminRole = 'editor' | 'admin' | 'superadmin'
 
 export type AdminNavItem = {
   label: string

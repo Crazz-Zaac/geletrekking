@@ -264,7 +264,7 @@ export function MarkdownEditor({ value, onChange, id, rows = 8, placeholder, pre
           {...aria}
           // Border/ring come from the wrapper.
           style={{ border: 0, boxShadow: 'none', borderRadius: 0 }}
-          className="field-sizing-content block max-h-[36rem] min-h-32 w-full resize-y bg-transparent px-3.5 py-3 font-mono text-[13px] leading-relaxed outline-none"
+          className="field-sizing-content block min-h-32 w-full resize-y bg-transparent px-3.5 py-3 text-[15px] leading-6 outline-none"
         />
       ) : (
         <div

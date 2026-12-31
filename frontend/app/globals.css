@@ -6,7 +6,7 @@
 @source not '../components/admin';
 
 :root {
-  /* Gele Trekking brand (2027 redesign). The admin keeps its own palette: see .admin-ui below. */
+  /* Gele Trekking brand (2027 redesign). The admin has its own palette: see .admin-ui below. */
   --background: #f4f5f8;                     /* mountain mist */
   --foreground: #282c62;                     /* brand navy: text and headings */
   --card: #ffffff;
@@ -65,30 +65,32 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Admin keeps the original palette (the brand redesign is for the public site). */
+/* The admin has its own, quieter palette. */
 :root:has(.admin-ui),
 .admin-ui {
-  --background: oklch(0.98 0.005 95);        /* warm off-white, like snow */
-  --foreground: oklch(0.18 0.01 250);        /* deep slate charcoal */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.01 250);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.01 250);
-  --primary: oklch(0.38 0.1 220);
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.92 0.04 220);
-  --secondary-foreground: oklch(0.25 0.06 220);
-  --accent: oklch(0.72 0.16 65);
-  --accent-foreground: oklch(0.18 0.01 250);
-  --muted: oklch(0.94 0.006 95);
-  --muted-foreground: oklch(0.52 0.01 250);
+  /* Admin (2027 redesign): neutral grey and white surfaces, brand navy for
+     buttons and the selected item. Orange is kept for things that need attention. */
+  --background: #f6f7f9;
+  --foreground: #1d2040;
+  --card: #ffffff;
+  --card-foreground: #1d2040;
+  --popover: #ffffff;
+  --popover-foreground: #1d2040;
+  --primary: #282c62;
+  --primary-foreground: #ffffff;
+  --secondary: #eceefa;
+  --secondary-foreground: #282c62;
+  --accent: #eef0f4;
+  --accent-foreground: #1d2040;
+  --muted: #eef0f4;
+  --muted-foreground: #5f6379;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.88 0.008 220);
-  --input: oklch(0.88 0.008 220);
-  --ring: oklch(0.38 0.1 220);
+  --border: rgba(29, 32, 64, 0.12);
+  --input: rgba(29, 32, 64, 0.2);
+  --ring: #282c62;
   --cta: var(--primary);
-  --cta-hover: color-mix(in oklch, var(--primary) 90%, black);
+  --cta-hover: #1f2350;
 }
 
 .dark {
