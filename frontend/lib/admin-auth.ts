@@ -71,5 +71,5 @@ export function getAdminLoginPath(): string {
 }
 
 export function isAdminRole(user: AdminUser | null): boolean {
-  return !!user && (user.role === 'editor' || user.role === 'superadmin')
+  return !!user && (user.role === 'editor' || user.role === 'admin' || user.role === 'superadmin')
 }

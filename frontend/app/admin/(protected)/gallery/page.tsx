@@ -97,7 +97,7 @@ export default function AdminGalleryPage() {
 
   const token = getAdminToken()
   const role = getAdminUser()?.role
-  const canDelete = role === 'editor' || role === 'superadmin'
+  const canDelete = role === 'editor' || role === 'admin' || role === 'superadmin'
 
   const refresh = async () => {
     setLoading(true)

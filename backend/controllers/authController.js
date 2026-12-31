@@ -68,7 +68,7 @@ const toSafeUser = (user) => ({
   id: user._id,
   name: user.name || user.username,
   email: user.email,
-  role: normalizeRole(user.role),
+  role: user.role === 'admin' ? 'admin' : normalizeRole(user.role),
   twoFactorEnabled: !!user.twoFactorEnabled,
   requiresTwoFactorSetup: normalizeRole(user.role) === 'superadmin' && !user.twoFactorEnabled,
 });
