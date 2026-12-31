@@ -115,6 +115,8 @@ export interface AdminTrek {
   max_altitude_meters?: number
   max_altitude_place?: string
   short_summary?: string
+  warning_title?: string
+  warning_text?: string
   trip_length_km?: number
   acclimatization_days?: number
   daily_activity_hours?: string
@@ -633,6 +635,8 @@ interface BackendTrek {
   max_altitude_meters?: number
   max_altitude_place?: string
   short_summary?: string
+  warning_title?: string
+  warning_text?: string
   trip_length_km?: number
   acclimatization_days?: number
   daily_activity_hours?: string
@@ -858,6 +862,8 @@ function mapTrek(trek: BackendTrek): Trek {
     maxAltitude: trek.max_altitude_meters || 0,
     maxAltitudePlace: trek.max_altitude_place?.trim() || undefined,
     shortSummary: trek.short_summary?.trim() || undefined,
+    warningTitle: trek.warning_title?.trim() || undefined,
+    warningText: trek.warning_text?.trim() || undefined,
     tripLengthKm: trek.trip_length_km,
     acclimatizationDays: trek.acclimatization_days,
     dailyActivityHours: trek.daily_activity_hours,

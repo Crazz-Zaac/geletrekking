@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSPrope
 import Image from 'next/image';
 import Link from 'next/link';
 import {
+  AlertTriangle,
   Backpack,
   BedDouble,
   CalendarDays,
@@ -465,11 +466,13 @@ export default function TrekDetailClient({
       : []),
   ]
 
+  const hasWarning = Boolean(trek.warningTitle || trek.warningText)
+
   const tabs = [
     { id: 'overview', label: 'Overview' },
     ...(trek.itinerary.length > 0 ? [{ id: 'route', label: 'Route' }] : []),
     { id: 'cost', label: 'Cost and dates' },
-    ...(beforeYouGo.length > 0 || equipment.length > 0 ? [{ id: 'know', label: 'Before you go' }] : []),
+    ...(beforeYouGo.length > 0 || equipment.length > 0 || hasWarning ? [{ id: 'know', label: 'Before you go' }] : []),
     { id: 'reviews', label: 'Reviews' },
     ...(trekFaqs.length > 0 ? [{ id: 'faq', label: 'Questions' }] : []),
   ]
@@ -865,7 +868,7 @@ export default function TrekDetailClient({
             </p>
           </section>
 
-          {beforeYouGo.length > 0 || equipment.length > 0 ? (
+          {beforeYouGo.length > 0 || equipment.length > 0 || hasWarning ? (
             <section id="know" className={SECTION}>
               <h2 className={H2}>Before you go</h2>
               {beforeYouGo.length > 0 ? (
@@ -894,6 +897,19 @@ export default function TrekDetailClient({
                       <div key={item.title} className="grid grid-cols-[36px_minmax(0,1fr)] gap-3.5 border-t border-brand-line py-[18px]">{head}</div>
                     )
                   })}
+                </div>
+              ) : null}
+
+              {/* The trek's own safety warning (Admin > Treks > Essentials). */}
+              {hasWarning ? (
+                <div role="note" className="mt-4 grid grid-cols-[36px_minmax(0,1fr)] gap-3.5 rounded-xl border border-brand-orange-ink/20 bg-brand-orange-soft px-[18px] py-4">
+                  <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-white text-brand-orange-ink">
+                    <AlertTriangle aria-hidden="true" strokeWidth={1.6} className="h-[18px] w-[18px]" />
+                  </span>
+                  <div className="min-w-0 self-center">
+                    {trek.warningTitle ? <b className="block font-medium">{trek.warningTitle}</b> : null}
+                    {trek.warningText ? <p className="whitespace-pre-line text-[15px] leading-[23px] text-brand-ink-2">{trek.warningText}</p> : null}
+                  </div>
                 </div>
               ) : null}
 
