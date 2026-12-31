@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { usePathname } from 'next/navigation'
-import { ASK_LABEL, BOOK_LABEL, askHref, bookHref } from '@/lib/cta'
+import { BOOK_LABEL, bookHref } from '@/lib/cta'
 import { useTrekLinks } from '@/components/trek-links'
 import { GlobalAlertBanner } from '@/components/global-alert-banner'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
@@ -43,12 +43,12 @@ function displaySiteName(name?: string) {
 }
 
 export function Navbar() {
-  // One main button: on a trek page it opens the pre-booking form for that trek.
+  // One main button: "Book now", the pre-booking form (with the trek filled in on a trek page).
   const pathname = usePathname() || ""
   const onTrekPage = pathname.startsWith("/trek/")
   const trekSlug = onTrekPage ? decodeURIComponent(pathname.slice("/trek/".length).split("/")[0] || "") : ""
-  const askLink = onTrekPage ? bookHref({ trek: trekSlug }) : askHref()
-  const askLabel = onTrekPage ? BOOK_LABEL : ASK_LABEL
+  const askLink = bookHref({ trek: trekSlug || undefined })
+  const askLabel = BOOK_LABEL
   const { settings, social } = useSiteSettings()
   const activitiesEnabled = settings.navigation?.activitiesEnabled ?? true
 

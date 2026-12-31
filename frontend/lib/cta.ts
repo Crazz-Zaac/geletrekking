@@ -2,6 +2,7 @@
  * The site's two calls to action (2027 redesign). Only these two appear together:
  *   1. "Ask Gele about a trek" → the one inquiry form (on /contact, or the trek page's own "Ask Gele" section)
  *   2. "Free 15-min call" → Gele's cal.com page
+ * The menu bar's own button is "Book now" → the pre-booking form (/book).
  */
 import { GELE_CALL_URL } from '@/lib/contact-links'
 
@@ -10,7 +11,7 @@ export const ASK_TREK_LABEL = 'Ask Gele about this trek'
 export const CALL_LABEL = 'Free 15-min call'
 export const CALL_URL = GELE_CALL_URL
 
-/** Trek pages: the main button opens the pre-booking form for that trek. */
+/** The menu bar's button: the pre-booking form, with the trek filled in on a trek page. */
 export const BOOK_LABEL = 'Book now'
 
 /** Packages the pre-booking form understands, as they appear in links. */
