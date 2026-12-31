@@ -3,6 +3,7 @@ import { cleanTags } from '@/lib/blog-tags'
 import { getTrekPath } from '@/lib/trek-path'
 import type { Trek } from '@/lib/data'
 import { parseAltitude } from '@/lib/trek-itinerary'
+import { parseBestMonths } from '@/lib/best-months'
 import { stripMarkdown } from '@/lib/seo'
 export interface UiBlogPost {
   id: string
@@ -865,6 +866,7 @@ function mapTrek(trek: BackendTrek): Trek {
     pricingTiers: pricingTiers.length > 0 ? pricingTiers : undefined,
     groupSize,
     bestSeason: trek.best_season || 'All year',
+    bestMonths: trek.best_months?.length ? [...trek.best_months].sort((a, b) => a - b) : parseBestMonths(trek.best_season || ''),
     availabilityRanges: (trek.availability || [])
       .filter((range) => range.start_date && range.end_date)
       .map((range) => ({

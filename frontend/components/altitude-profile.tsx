@@ -65,8 +65,8 @@ function ProfileSvg({
           </g>
         ))}
       </g>
-      <path d={area} fill="#fff1b0" opacity={0.7} />
-      <path d={curve} fill="none" className="stroke-brand-navy" strokeWidth={1.75} strokeLinecap="round" />
+      <path d={area} className="fill-brand-yellow-soft" />
+      <path d={curve} fill="none" className="stroke-brand-navy" strokeWidth={2} strokeLinecap="round" />
       {rows.map((row, index) => {
         const isPeak = index === peakIndex
         return (
@@ -74,12 +74,12 @@ function ProfileSvg({
             key={row.day}
             cx={xOf(index)}
             cy={yOf(row.altitude)}
-            r={isPeak ? 5 : 3}
+            r={isPeak ? 5.5 : 3.5}
             strokeWidth={1.5}
             strokeDasharray={!isPeak && row.isAcclimatisation ? '2 2' : undefined}
             className={
               isPeak
-                ? 'fill-brand-yellow stroke-brand-navy'
+                ? 'fill-brand-orange stroke-brand-navy'
                 : row.isAcclimatisation
                   ? 'fill-brand-mist stroke-brand-ink-3'
                   : 'fill-brand-mist stroke-brand-navy'
@@ -151,7 +151,7 @@ export function AltitudeProfile({
       <figcaption className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-brand-ink-3">
         <span>Overnight altitude, metres, by day</span>
         <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full border-[1.5px] border-brand-navy bg-brand-yellow" />
+          <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full border-[1.5px] border-brand-navy bg-brand-orange" />
           Highest night
         </span>
         {rows.some((row) => row.isAcclimatisation) ? (

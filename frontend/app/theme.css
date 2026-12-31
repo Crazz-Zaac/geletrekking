@@ -62,6 +62,10 @@
   --color-brand-green: #2a3a19; /* statuses: "Open", "Rest day" */
   --color-brand-mist: #f4f5f8; /* page background */
   --color-brand-raised: #e9ebf1;
+  --color-brand-orange-soft: #fdeee7; /* "Highest point" tags, warnings */
+  --color-brand-yellow-soft: #fff4bf; /* altitude profile fill, day tags */
+  --color-brand-green-mid: #3d6b2c; /* ticks, "Open" dots */
+  --color-brand-green-soft: #e8f1e3; /* best months */
   --color-brand-night: #1a1d42; /* footer */
   --color-brand-line: rgb(40 44 98 / 0.1);
   --color-brand-line-2: rgb(40 44 98 / 0.18);
