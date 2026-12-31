@@ -38,7 +38,6 @@ import { InquiryForm, type InquiryPrefill } from '@/components/inquiry-form';
 import {
   ASK_SECTION_ID,
   ASK_TREK_LABEL,
-  BOOK_LABEL,
   BUTTON_PRIMARY,
   BUTTON_QUIET,
   BUTTON_QUIET_ON_PHOTO,
@@ -291,9 +290,7 @@ export default function TrekDetailClient({
   const [tierChosen, setTierChosen] = useState(false);
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('overview');
-  const [tabsStuck, setTabsStuck] = useState(false);
   const tabsRef = useRef<HTMLDivElement | null>(null);
-  const glanceRef = useRef<HTMLDivElement | null>(null);
   const { settings, social } = useSiteSettings()
 
   const fallbackFaqs = getTrekFAQBySlug(trek.slug)?.faqs || []
@@ -513,6 +510,15 @@ export default function TrekDetailClient({
     packageName: showPackages && tierChosen ? selectedTier : null,
   })
 
+  /** Side panel: ask about this trek with the package (and date) chosen on the page. */
+  const askFromPanel = () => {
+    setInquiryPrefill({
+      ...(showPackages ? { packageTier: selectedTier } : {}),
+      ...(selectedDeparture ? { departure: formatDepartureRange(selectedDeparture.startDate, selectedDeparture.endDate) } : {}),
+    })
+    scrollToAsk()
+  }
+
   // Underline the tab for the section being read.
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -525,17 +531,6 @@ export default function TrekDetailClient({
     })
     return () => observer.disconnect()
   }, [tabIds])
-
-  // Once the facts strip has scrolled away, the tab bar shows the price and the button.
-  useEffect(() => {
-    const node = glanceRef.current
-    if (!node) return
-    const observer = new IntersectionObserver(([entry]) => setTabsStuck(!entry.isIntersecting && entry.boundingClientRect.top < 0), {
-      rootMargin: '-116px 0px 0px 0px',
-    })
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
 
   // Phones: keep the current tab in view inside the scrolling tab bar.
   useEffect(() => {
@@ -610,7 +605,7 @@ export default function TrekDetailClient({
             <p className="text-sm text-white/80">{perPerson}</p>
             <div className="mt-4 hidden justify-end gap-2.5 lg:flex">
               <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={BUTTON_QUIET_ON_PHOTO}>{CALL_LABEL}</a>
-              <Link href={bookLink} className={BUTTON_PRIMARY}>{BOOK_LABEL}</Link>
+              <button type="button" onClick={scrollToAsk} className={BUTTON_PRIMARY}>{ASK_TREK_LABEL}</button>
             </div>
           </div>
         </div>
@@ -618,7 +613,7 @@ export default function TrekDetailClient({
 
       {/* The trek at a glance, over the bottom of the photo. */}
       {kpis.length > 0 ? (
-        <div ref={glanceRef} className="relative z-10 mx-auto -mt-16 max-w-[1200px] px-4 sm:px-8 md:-mt-[72px]">
+        <div className="relative z-10 mx-auto -mt-16 max-w-[1200px] px-4 sm:px-8 md:-mt-[72px]">
           <div className="overflow-hidden rounded-2xl border border-brand-line bg-white shadow-[0_12px_32px_-12px_rgba(24,26,64,0.22)]">
             <dl
               className="-ml-px -mt-px grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(var(--kpi-cols),minmax(0,1fr))]"
@@ -646,7 +641,7 @@ export default function TrekDetailClient({
         </div>
       ) : null}
 
-      {/* Tabs; once the facts have scrolled away, the price and the button join them on wide screens. */}
+      {/* Tabs only: the price and the main button stay in the side panel and the phone bar. */}
       <nav aria-label="On this page" className="sticky top-16 z-40 mt-8 border-b border-brand-line bg-brand-mist/95 backdrop-blur-md">
         <div ref={tabsRef} className="relative mx-auto flex h-[52px] max-w-[1200px] gap-6 overflow-x-auto px-4 [scrollbar-width:none] sm:gap-7 sm:px-8 [&::-webkit-scrollbar]:hidden">
           {tabs.map((tab) => (
@@ -662,16 +657,6 @@ export default function TrekDetailClient({
               {tab.label}
             </a>
           ))}
-          <span
-            aria-hidden={!tabsStuck}
-            className={cn(
-              'ml-auto hidden shrink-0 items-center gap-3 text-sm text-brand-ink-2 transition-opacity duration-200 lg:flex',
-              tabsStuck ? 'opacity-100' : 'pointer-events-none opacity-0'
-            )}
-          >
-            From <b className="font-mono font-medium text-brand-navy tabular-nums">{usd(startingPrice)}</b>
-            <Link href={bookLink} tabIndex={tabsStuck ? 0 : -1} className={cn(BUTTON_PRIMARY, 'h-9 rounded-lg px-3.5 text-sm')}>{BOOK_LABEL}</Link>
-          </span>
         </div>
       </nav>
 
@@ -1058,9 +1043,9 @@ export default function TrekDetailClient({
               </>
             )}
           </div>
-          <Link href={bookLink} className={cn(BUTTON_PRIMARY, 'w-full')}>
-            {BOOK_LABEL}
-          </Link>
+          <button type="button" onClick={askFromPanel} className={cn(BUTTON_PRIMARY, 'w-full')}>
+            {ASK_TREK_LABEL}
+          </button>
           <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={cn(BUTTON_QUIET, 'mt-2 w-full')}>{CALL_LABEL}</a>
           <p className="mt-3.5 text-center text-[13px] leading-5 text-brand-ink-3">
             15–20% deposit to confirm · <Link href="/terms-and-conditions" className="transition-colors hover:text-brand-navy">free date changes within a year</Link>
@@ -1075,7 +1060,7 @@ export default function TrekDetailClient({
             <div className="text-xs text-brand-ink-3">From</div>
             <div className="font-mono text-lg font-medium tabular-nums">{usd(startingPrice)}</div>
           </div>
-          <Link href={bookLink} className={cn(BUTTON_PRIMARY, 'h-11 px-4 text-sm')}>{BOOK_LABEL}</Link>
+          <button type="button" onClick={scrollToAsk} className={cn(BUTTON_PRIMARY, 'h-11 px-4 text-sm')}>{ASK_TREK_LABEL}</button>
         </div>
       </div>
     </main>
