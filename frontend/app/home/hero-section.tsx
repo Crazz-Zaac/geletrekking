@@ -11,8 +11,6 @@ import { Alt } from '@/components/altitude'
 
 const DEFAULT_TITLE = 'Trek Nepal with a guide who started as a porter'
 const DEFAULT_SUBTITLE = 'Gele leads most of our treks himself, after years leading groups for Exodus and Intrepid.'
-/** Navy, darker at the top (for the menu) and bottom (for the departures strip). Phones: room under the strip for the WhatsApp button. */
-const DEFAULT_OVERLAY = 'linear-gradient(180deg, rgba(24,26,64,0.6) 0%, rgba(24,26,64,0.3) 45%, rgba(24,26,64,0.75) 100%)'
 
 function formatDeparture(date: string) {
   return new Date(`${date}T00:00:00.000Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -24,7 +22,7 @@ export function HeroSection({
   rating,
   reviewCount,
 }: {
-  /** Admin > Homepage hero: headline, message, photo and overlay. */
+  /** Admin > Homepage hero: headline, message and photo. */
   hero: AdminHero | null
   departures: NextDeparture<Trek>[]
   rating: number | null
@@ -34,40 +32,52 @@ export function HeroSection({
   const subtitle = hero?.subtitle?.trim() || DEFAULT_SUBTITLE
   const customImage = hero?.backgroundImage?.trim()
   const image = customImage || DEFAULT_HERO_IMAGE
-  const overlay = hero?.overlay?.trim() || DEFAULT_OVERLAY
   const ratingLabel = rating ? rating.toFixed(1) : SITE_METRICS.googleReviewRating
 
   return (
-    // Navy shows while the photo loads.
-    <section className="relative flex min-h-[max(620px,100svh)] flex-col bg-brand-navy text-white">
-      <Image src={image} alt={customImage ? 'Trekkers on a Himalayan trail in Nepal with snow-capped peaks' : DEFAULT_HERO_ALT} fill sizes="100vw" preload fetchPriority="high" loading="eager" className="object-cover object-[50%_40%]" />
-      <div aria-hidden="true" className="absolute inset-0" style={{ background: overlay }} />
-
-      <div className="relative mx-auto w-full max-w-[1200px] px-5 sm:px-8">
-        <div className="max-w-[640px] pb-12 pt-28 md:pt-[168px]">
-          <h1 className="whitespace-pre-line text-[42px] font-light leading-[1.04] tracking-[-0.025em] md:text-[68px]">{title}</h1>
-          <p className="mt-5 max-w-[34rem] text-[17px] leading-[26px] text-white/85 md:text-[19px] md:leading-[29px]">{subtitle}</p>
-          {/* The site's two calls to action, and only these two. */}
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={askHref()} className={BUTTON_PRIMARY}>{ASK_LABEL}</Link>
-            <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={BUTTON_QUIET_ON_PHOTO}>{CALL_LABEL}</a>
-          </div>
-          <p className="mt-6 text-sm text-white/80">
-            <b className="font-mono font-medium text-white">{ratingLabel}</b>
-            {reviewCount ? ` from ${reviewCount} Google reviews` : ' on Google'} · 15–20% deposit, rest on arrival · Change dates within a year
-          </p>
+    <>
+      {/* Split hero: text on its own calm navy ground, photo beside it with no tint.
+          Phones (under 860px): photo on top at 4:3, text below. pt-16 clears the fixed menu. */}
+      <section className="@container grid bg-brand-night pt-16 text-white min-[860px]:min-h-[600px] min-[860px]:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]">
+        <div className="relative aspect-[4/3] bg-brand-navy min-[860px]:order-2 min-[860px]:aspect-auto">
+          <Image
+            src={image}
+            alt={customImage ? 'Trekkers on a Himalayan trail in Nepal with snow-capped peaks' : DEFAULT_HERO_ALT}
+            fill
+            sizes="(min-width: 860px) 54vw, 100vw"
+            preload
+            fetchPriority="high"
+            loading="eager"
+            className="object-cover object-[50%_30%]"
+          />
+          {customImage ? null : (
+            <p className="absolute bottom-3.5 right-4 rounded-md bg-brand-night/70 px-2 py-1 font-mono text-xs text-white/85">
+              Gele at Everest Base Camp, 2016 <Alt metres={5364} />
+            </p>
+          )}
         </div>
-      </div>
 
-      {customImage ? null : (
-        <p className="absolute bottom-[120px] right-8 z-[1] hidden font-mono text-xs text-white/75 lg:block">
-          Gele at Everest Base Camp, 2016 <Alt metres={5364} />
-        </p>
-      )}
+        {/* Left edge lines up with the 1200px page container (and the departures strip below). */}
+        <div className="self-center pb-10 pl-5 pr-5 pt-8 min-[640px]:pl-8 min-[640px]:pr-8 min-[860px]:py-16 min-[860px]:pl-[max(32px,calc((100cqw-1200px)/2+32px))] min-[860px]:pr-12">
+          <div className="max-w-[520px]">
+            <h1 className="whitespace-pre-line text-balance text-[38px] font-light leading-[1.08] tracking-[-0.02em] min-[860px]:text-[clamp(40px,4.6vw,60px)]">{title}</h1>
+            <p className="mt-5 max-w-[44ch] text-[17px] leading-[26px] text-white/90 md:text-lg md:leading-7">{subtitle}</p>
+            {/* The site's two calls to action, and only these two. */}
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href={askHref()} className={BUTTON_PRIMARY}>{ASK_LABEL}</Link>
+              <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={BUTTON_QUIET_ON_PHOTO}>{CALL_LABEL}</a>
+            </div>
+            <p className="mt-6 text-sm text-white/80">
+              <b className="font-mono font-medium text-white">{ratingLabel}</b>
+              {reviewCount ? ` from ${reviewCount} Google reviews` : ' on Google'} · 15–20% deposit, rest on arrival · Change dates within a year
+            </p>
+          </div>
+        </div>
+      </section>
 
-      {/* Next departures, on the photo's lower edge, from the trek calendars. */}
+      {/* Next departures, below the hero (not over the photo), from the trek calendars. Phones: room under it for the WhatsApp button. */}
       {departures.length > 0 ? (
-        <div className="relative mt-auto border-t border-white/20">
+        <div className="border-t border-white/15 bg-brand-night text-white">
           <div className="mx-auto grid max-w-[1200px] px-5 py-3 sm:px-8 md:min-h-[88px] md:grid-cols-[160px_repeat(3,minmax(0,1fr))] md:items-center md:gap-6 md:py-0 max-sm:pb-20">
             <h2 className="py-2 text-sm font-normal text-white/70">Next departures</h2>
             {departures.map(({ trek, startDate, status, spotsLeft }) => (
@@ -88,6 +98,6 @@ export function HeroSection({
           </div>
         </div>
       ) : null}
-    </section>
+    </>
   )
 }

@@ -201,8 +201,8 @@ export function Navbar() {
     <header
       className={cn(
         'fixed top-0 left-0 right-0 z-50 transition-colors duration-300',
-        // See-through only over the photo heroes (homepage, trek pages); solid navy elsewhere.
-        scrolled || !(pathname === '/' || onTrekPage)
+        // See-through only over the trek-page photo hero; solid navy elsewhere (the homepage hero has its own navy text column).
+        scrolled || !onTrekPage
           ? 'bg-brand-night/95 backdrop-blur-md'
           : // A darker band at the top keeps the white name and links readable over any photo.
             'bg-[linear-gradient(180deg,rgb(26_29_66/0.92)_0%,rgb(26_29_66/0.72)_100%)] backdrop-blur-sm'

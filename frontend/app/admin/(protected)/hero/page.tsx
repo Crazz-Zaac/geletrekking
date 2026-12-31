@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Input } from '@/components/ui/input'
 import { BlogPostPicker } from '@/components/admin/blog-post-picker'
 import {
   AdminPageHeader,
@@ -20,7 +19,6 @@ import { AdminHero, getAdminHero, getBlogs, updateAdminHero, type UiBlogPost } f
 import { ASK_LABEL, CALL_LABEL } from '@/lib/cta'
 import { DEFAULT_HERO_IMAGE } from '@/lib/home'
 import { getAdminToken } from '@/lib/admin-auth'
-import { cn } from '@/lib/utils'
 
 const defaultHero: AdminHero = {
   title: '',
@@ -31,13 +29,6 @@ const defaultHero: AdminHero = {
   ctaLink: '/destinations',
   featuredGuides: [],
 }
-
-const OVERLAY_PRESETS = [
-  { label: 'Navy (default)', value: '' },
-  { label: 'Soft', value: 'linear-gradient(to bottom, rgba(0,0,0,0.25), rgba(0,0,0,0.45))' },
-  { label: 'Dark', value: 'linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.75))' },
-  { label: 'Bottom fade', value: 'linear-gradient(to bottom, rgba(0,0,0,0.1) 30%, rgba(0,0,0,0.8))' },
-]
 
 const normalizeHeroForm = (hero: AdminHero): AdminHero => ({
   ...defaultHero,
@@ -53,7 +44,6 @@ export default function AdminHeroPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [customOverlay, setCustomOverlay] = useState(false)
   const [blogPosts, setBlogPosts] = useState<UiBlogPost[]>([])
   const { dirty, markSaved, baseline } = useDirtyState(form)
   useUnsavedChangesWarning(dirty)
@@ -67,7 +57,6 @@ export default function AdminHeroPage() {
       const data = normalizeHeroForm(await getAdminHero())
       setForm(data)
       markSaved(data)
-      setCustomOverlay(!OVERLAY_PRESETS.some((preset) => preset.value === (data.overlay || '')))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load hero section')
     } finally {
@@ -110,8 +99,7 @@ export default function AdminHeroPage() {
     if (saved) setForm(saved)
   }
 
-  const overlay = form.overlay || 'linear-gradient(180deg, rgba(24,26,64,0.6) 0%, rgba(24,26,64,0.3) 45%, rgba(24,26,64,0.75) 100%)'
-  const background = `${overlay}, url('${form.backgroundImage || DEFAULT_HERO_IMAGE}')`
+  const photo = form.backgroundImage?.trim() || DEFAULT_HERO_IMAGE
 
   return (
     <div className="space-y-8">
@@ -124,12 +112,14 @@ export default function AdminHeroPage() {
         <>
           {/* Live preview */}
           <section aria-label="Live preview" className="overflow-hidden rounded-xl border border-border shadow-sm">
-            <div className="relative flex min-h-64 items-center bg-[#282c62] bg-cover bg-[50%_40%] px-6 py-12 md:min-h-80 md:px-10" style={{ backgroundImage: background }}>
-              <div className="max-w-xl">
-                <h2 className="whitespace-pre-line text-3xl font-light leading-tight text-white md:text-5xl">
+            {/* Same split as the homepage: text on navy, photo beside it with no tint. */}
+            <div className="relative grid bg-[#1a1d42] md:min-h-80 md:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]">
+              <div className="aspect-[4/3] bg-[#282c62] bg-cover bg-no-repeat bg-[50%_30%] md:order-2 md:aspect-auto" style={{ backgroundImage: `url('${photo}')` }} />
+              <div className="self-center px-6 py-8 md:px-8">
+                <h2 className="whitespace-pre-line text-3xl font-light leading-tight text-white md:text-4xl">
                   {form.title || 'Your headline'}
                 </h2>
-                <p className="mt-3 max-w-xl whitespace-pre-line text-sm text-white/85 md:text-base">
+                <p className="mt-3 whitespace-pre-line text-sm text-white/90 md:text-base">
                   {form.subtitle || 'Supporting message under the headline.'}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-2">
@@ -141,57 +131,14 @@ export default function AdminHeroPage() {
             </div>
           </section>
 
-          <FormSection title="Background" description="The overlay keeps the text readable.">
+          <FormSection title="Photo" description="Shown beside the text on computers and above it on phones, with no darkening.">
             <ImageUrlField
-              label="Background photo"
+              label="Hero photo"
               value={form.backgroundImage}
               onChange={(value) => set('backgroundImage', value)}
               size="hero"
-              hint="Phones crop the sides. Leave empty to use Gele at Everest Base Camp, 2016."
+              hint="Keep the subject near the middle: computers crop the sides, phones show it at 4:3. Leave empty to use Gele at Everest Base Camp, 2016."
             />
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-foreground">Darken overlay</p>
-              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Overlay">
-                {OVERLAY_PRESETS.map((preset) => {
-                  const selected = !customOverlay && (form.overlay || '') === preset.value
-                  return (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => {
-                        setCustomOverlay(false)
-                        set('overlay', preset.value)
-                      }}
-                      className={cn(
-                        'rounded-full border px-3.5 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                        selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:bg-muted'
-                      )}
-                    >
-                      {preset.label}
-                    </button>
-                  )
-                })}
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={customOverlay}
-                  onClick={() => setCustomOverlay(true)}
-                  className={cn(
-                    'rounded-full border px-3.5 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    customOverlay ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:bg-muted'
-                  )}
-                >
-                  Custom
-                </button>
-              </div>
-            </div>
-            {customOverlay && (
-              <Field label="Custom overlay (CSS)" hint="Example: linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0.8))">
-                <Input className="h-10 font-mono text-xs" placeholder="linear-gradient(…)" value={form.overlay || ''} onChange={(e) => set('overlay', e.target.value)} />
-              </Field>
-            )}
           </FormSection>
 
           <FormSection title="Text" description="Keep the headline short and the message to one or two sentences.">
