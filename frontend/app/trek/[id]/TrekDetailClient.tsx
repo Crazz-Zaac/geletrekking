@@ -44,7 +44,7 @@ import {
   CALL_LABEL,
   CALL_URL,
 } from '@/lib/cta';
-import { addCalendarDays, formatDepartureRange, getDepartureRanges, type DepartureRange, type DepartureStatus } from '@/lib/trek-availability';
+import { addCalendarDays, departureStatusLabel, formatDepartureRange, getDepartureRanges, type DepartureRange, type DepartureStatus } from '@/lib/trek-availability';
 import { buildItineraryRows, samePlace } from '@/lib/trek-itinerary';
 import { bestSeasonText, seasonTag } from '@/lib/best-months';
 import { GoogleReviewsCarousel } from '@/components/google-reviews-carousel';
@@ -68,12 +68,9 @@ interface TrekDetailClientProps {
 const BOOKING_LEAD_DAYS = 30
 const DEPARTURES_SHOWN = 8
 
-const STATUS_LABEL: Record<DepartureStatus, string> = {
-  available: 'Open',
-  limited: 'Few places left',
-  booked: 'Full',
-}
+// Labels come from departureStatusLabel ("Guaranteed", "2 spots left", "Open", "Full").
 const STATUS_TEXT: Record<DepartureStatus, string> = {
+  guaranteed: 'font-medium text-brand-green-mid',
   available: 'text-brand-green-mid',
   limited: 'text-brand-orange-ink',
   booked: 'text-brand-ink-3',
@@ -825,7 +822,7 @@ export default function TrekDetailClient({
                       {season.ranges.map((range) => {
                         const label = formatDepartureRange(range.startDate, range.endDate)
                         const short = chipLabel(range)
-                        // Screen readers hear the visible text plus the year: "Ask about 14–26 Mar 2027, Open".
+                        // Screen readers hear the visible text plus the year: "Ask about 14–26 Mar 2027, 2 spots left".
                         const inner = (
                           <>
                             <span className="font-mono text-sm font-medium tabular-nums">
@@ -835,8 +832,9 @@ export default function TrekDetailClient({
                               <span className="sr-only">,</span>
                             </span>
                             <small className={cn('flex items-center gap-1.5 text-xs before:h-1.5 before:w-1.5 before:rounded-full before:bg-current', STATUS_TEXT[range.status])}>
-                              {STATUS_LABEL[range.status]}
+                              {departureStatusLabel(range)}
                             </small>
+                            {range.note ? <small className="text-xs text-brand-ink-3">{range.note}</small> : null}
                           </>
                         )
                         return (
@@ -847,7 +845,10 @@ export default function TrekDetailClient({
                               <button
                                 type="button"
                                 onClick={() => inquireAbout({ departure: label })}
-                                className="inline-grid min-w-[132px] gap-0.5 rounded-[10px] border border-brand-line-2 bg-white px-3.5 py-2 text-left transition-colors hover:border-brand-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-ink"
+                                className={cn(
+                                  'inline-grid min-w-[132px] gap-0.5 rounded-[10px] border bg-white px-3.5 py-2 text-left transition-colors hover:border-brand-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange-ink',
+                                  range.status === 'guaranteed' ? 'border-brand-green-mid/45' : 'border-brand-line-2'
+                                )}
                               >
                                 {inner}
                               </button>
@@ -1020,7 +1021,7 @@ export default function TrekDetailClient({
             {nextDeparture ? (
               <>
                 <span>Next departure</span>
-                <span className={cn('font-medium', STATUS_TEXT[nextDeparture.status])}>{STATUS_LABEL[nextDeparture.status]}</span>
+                <span className={cn('font-medium', STATUS_TEXT[nextDeparture.status])}>{departureStatusLabel(nextDeparture)}</span>
                 <b className="font-mono font-medium text-brand-navy tabular-nums">{formatDepartureRange(nextDeparture.startDate, nextDeparture.endDate)}</b>
                 <a href="#cost" className={TEXT_LINK}>All dates</a>
               </>

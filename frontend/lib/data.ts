@@ -8,7 +8,9 @@ export interface TrekPricingTier {
 export interface TrekAvailabilityRange {
   startDate: string
   endDate: string
-  status?: "available" | "booked" | "limited"
+  status?: "available" | "guaranteed" | "booked" | "limited"
+  /** With "limited": places left ("2 spots left"). */
+  spotsLeft?: number
   note?: string
 }
 

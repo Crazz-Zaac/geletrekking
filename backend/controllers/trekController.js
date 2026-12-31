@@ -267,7 +267,7 @@ const addAvailability = async (req, res) => {
     return res.status(400).json({ message: "Invalid trek ID" });
   }
   try {
-    const { start_date, end_date, status, note } = req.body;
+    const { start_date, end_date, status, note, spots_left } = req.body;
 
     if (!start_date || !end_date) {
       return res.status(400).json({ message: "start_date and end_date are required" });
@@ -284,6 +284,7 @@ const addAvailability = async (req, res) => {
       start_date: new Date(start_date),
       end_date: new Date(end_date),
       status: status || "available",
+      spots_left: status === "limited" && Number(spots_left) > 0 ? Number(spots_left) : undefined,
       note: note || "",
     });
 
@@ -317,11 +318,12 @@ const updateAvailability = async (req, res) => {
     const entry = trek.availability.id(availId);
     if (!entry) return res.status(404).json({ message: "Availability entry not found" });
 
-    const { start_date, end_date, status, note } = req.body;
+    const { start_date, end_date, status, note, spots_left } = req.body;
 
     if (start_date) entry.start_date = new Date(start_date);
     if (end_date) entry.end_date = new Date(end_date);
     if (status) entry.status = status;
+    if (spots_left !== undefined || status) entry.spots_left = entry.status === "limited" && Number(spots_left) > 0 ? Number(spots_left) : undefined;
     if (note !== undefined) entry.note = note;
 
     if (entry.start_date > entry.end_date) {

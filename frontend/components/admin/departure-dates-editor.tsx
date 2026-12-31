@@ -19,11 +19,14 @@ import { cn } from '@/lib/utils'
 export type DepartureRange = {
   start_date: string
   end_date: string
-  status: 'available' | 'limited' | 'booked'
+  status: 'available' | 'guaranteed' | 'limited' | 'booked'
+  /** With "limited": places left ("2 spots left" on the website); empty shows "Few places left". */
+  spots_left?: number
   note: string
 }
 
 const STATUSES: { value: DepartureRange['status']; label: string; selected: string }[] = [
+  { value: 'guaranteed', label: 'Guaranteed', selected: 'bg-[#d9ecd4] font-medium text-[#1f5219]' },
   { value: 'available', label: 'Open', selected: 'bg-[#eaf3e8] font-medium text-[#2f6b2a]' },
   { value: 'limited', label: 'Few left', selected: 'bg-[#fff6cc] font-medium text-[#7a5a00]' },
   { value: 'booked', label: 'Full', selected: 'bg-muted font-medium text-foreground' },
@@ -146,13 +149,32 @@ export function DepartureDatesEditor({
                 key={status.value}
                 type="button"
                 aria-pressed={range.status === status.value}
-                onClick={() => updateRow(index, { status: status.value })}
+                onClick={() => updateRow(index, { status: status.value, spots_left: status.value === 'limited' ? range.spots_left : undefined })}
                 className={cn('border-r border-border px-2.5 py-1.5 text-xs transition-colors last:border-r-0', range.status === status.value ? status.selected : 'bg-card text-muted-foreground hover:bg-muted')}
               >
                 {status.label}
               </button>
             ))}
           </div>
+          {range.status === 'limited' ? (
+            <label className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+              <Input
+                type="number"
+                min={1}
+                max={99}
+                inputMode="numeric"
+                aria-label={`Departure ${index + 1} places left`}
+                value={range.spots_left ?? ''}
+                onChange={(event) => {
+                  const value = Math.round(Number(event.target.value))
+                  updateRow(index, { spots_left: value >= 1 && value <= 99 ? value : undefined })
+                }}
+                placeholder="–"
+                className="h-8 w-16"
+              />
+              {range.spots_left ? `Shows “${range.spots_left} ${range.spots_left === 1 ? 'spot' : 'spots'} left”` : 'places left (empty: “Few places left”)'}
+            </label>
+          ) : null}
           {showNote ? (
             <Input
               aria-label={`Departure ${index + 1} note`}

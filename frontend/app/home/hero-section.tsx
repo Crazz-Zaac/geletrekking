@@ -70,7 +70,7 @@ export function HeroSection({
         <div className="relative mt-auto border-t border-white/20">
           <div className="mx-auto grid max-w-[1200px] px-5 py-3 sm:px-8 md:min-h-[88px] md:grid-cols-[160px_repeat(3,minmax(0,1fr))] md:items-center md:gap-6 md:py-0 max-sm:pb-20">
             <h2 className="py-2 text-sm font-normal text-white/70">Next departures</h2>
-            {departures.map(({ trek, startDate, status }) => (
+            {departures.map(({ trek, startDate, status, spotsLeft }) => (
               <Link
                 key={trek.id}
                 href={`${getTrekPath(trek)}#cost`}
@@ -78,7 +78,8 @@ export function HeroSection({
               >
                 <span className="font-mono text-xs text-white/70">
                   {formatDeparture(startDate)}
-                  {status === 'limited' ? <span className="ml-1.5 font-sans text-brand-yellow">few places</span> : null}
+                  {status === 'limited' ? <span className="ml-1.5 font-sans text-brand-yellow">{spotsLeft ? `${spotsLeft} ${spotsLeft === 1 ? 'spot' : 'spots'} left` : 'few places'}</span> : null}
+                  {status === 'guaranteed' ? <span className="ml-1.5 font-sans text-brand-yellow">guaranteed</span> : null}
                 </span>
                 <span className="truncate">{trek.title}</span>
                 <span className="text-white/80">From <span className="font-mono">${trek.price.toLocaleString('en-US')}</span></span>
