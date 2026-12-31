@@ -1106,7 +1106,7 @@ export async function getCurrentAdmin(): Promise<AdminUser | null> {
     const response = await fetchJson<AuthMeResponse>('/api/auth/me', { method: 'GET' })
     const role = response.user?.role
     const email = response.user?.email
-    if (!email || (role !== 'editor' && role !== 'superadmin')) {
+    if (!email || (role !== 'editor' && role !== 'admin' && role !== 'superadmin')) {
       return null
     }
     return {

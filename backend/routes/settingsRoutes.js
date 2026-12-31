@@ -28,7 +28,7 @@ router.get(
 router.get("/registrations-affiliations/:code/preview", getRegistrationPreview);
 
 // Admin/Superadmin
-router.put("/", authMiddleware, requirePermission('manage_settings'), updateSettings);
+router.put("/", authMiddleware, requirePermission('edit_site_settings'), auditContent("settings.update", () => ({ targetLabel: "Site settings" })), updateSettings);
 router.put(
   "/activities-visibility",
   authMiddleware,

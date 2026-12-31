@@ -84,7 +84,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: 'Settings',
     items: [
-      { label: 'Site settings', href: '/admin/settings', icon: Settings, description: 'Branding, contact details and social links', keywords: ['settings', 'logo', 'contact', 'social'], roles: ['superadmin'] },
+      { label: 'Site settings', href: '/admin/settings', icon: Settings, description: 'Branding, contact details and social links', keywords: ['settings', 'logo', 'contact', 'social'], roles: ['superadmin', 'admin'] },
       { label: 'Account security', href: '/admin/account-security', icon: ShieldCheck, description: 'Your two-factor authentication', keywords: ['2fa', 'two factor', 'authenticator', 'security', 'password'] },
     ],
   },
@@ -106,10 +106,10 @@ export type AdminSettingShortcut = {
 }
 
 export const ADMIN_SETTING_SHORTCUTS: AdminSettingShortcut[] = [
-  { label: 'Site name & logo', href: '/admin/settings#branding', keywords: ['logo', 'brand', 'site name'], roles: ['superadmin'] },
-  { label: 'Contact & booking page hero images', href: '/admin/settings#page-heroes', keywords: ['contact hero', 'booking hero', 'header image'], roles: ['superadmin'] },
-  { label: 'Phone, email & address', href: '/admin/settings#contact', keywords: ['phone', 'email', 'address', 'office hours', 'map'], roles: ['superadmin'] },
-  { label: 'Social media links', href: '/admin/settings#social', keywords: ['facebook', 'instagram', 'linkedin', 'youtube', 'whatsapp', 'twitter'], roles: ['superadmin'] },
+  { label: 'Site name & logo', href: '/admin/settings#branding', keywords: ['logo', 'brand', 'site name'], roles: ['superadmin', 'admin'] },
+  { label: 'Contact & booking page hero images', href: '/admin/settings#page-heroes', keywords: ['contact hero', 'booking hero', 'header image'], roles: ['superadmin', 'admin'] },
+  { label: 'Phone, email & address', href: '/admin/settings#contact', keywords: ['phone', 'email', 'address', 'office hours', 'map'], roles: ['superadmin', 'admin'] },
+  { label: 'Social media links', href: '/admin/settings#social', keywords: ['facebook', 'instagram', 'linkedin', 'youtube', 'whatsapp', 'twitter'], roles: ['superadmin', 'admin'] },
   { label: 'Two-factor authentication', href: '/admin/account-security', keywords: ['2fa', 'authenticator', 'otp'] },
   { label: 'Invite an admin', href: '/admin/users', keywords: ['invite', 'new user', 'add admin'], roles: ['superadmin'] },
   { label: 'Create a private booking link', href: '/admin/bookings#links', keywords: ['private link', 'booking link', 'send form'] },

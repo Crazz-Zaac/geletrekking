@@ -13,7 +13,7 @@ router.get('/me', protect, async (req, res) => {
         id: req.user._id,
         name: req.user.name || req.user.username,
         email: req.user.email,
-        role,
+        role: req.user.role === 'admin' ? 'admin' : role,
         twoFactorEnabled: !!req.user.twoFactorEnabled,
         requiresTwoFactorSetup: role === 'superadmin' && !req.user.twoFactorEnabled,
       },

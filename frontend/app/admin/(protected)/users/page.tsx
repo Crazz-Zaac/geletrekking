@@ -35,6 +35,7 @@ export default function AdminUsersPage() {
   const [creating, setCreating] = useState(false)
   const [actioningId, setActioningId] = useState<string | null>(null)
   const [email, setEmail] = useState('')
+  const [inviteRole, setInviteRole] = useState<'editor' | 'admin'>('editor')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [token, setToken] = useState<string | null>(null)
@@ -91,7 +92,7 @@ export default function AdminUsersPage() {
     setMessage('')
 
     try {
-      const result = await createAdminInvite(token, email.trim())
+      const result = await createAdminInvite(token, email.trim(), inviteRole)
       setMessage(`Invitation sent to ${email.trim()}.${result.inviteUrl ? ' The link was also copied to your clipboard.' : ''}`)
       setEmail('')
 
@@ -240,7 +241,7 @@ export default function AdminUsersPage() {
 
       <FormSection
         title="Invite a team member"
-        description="Give each person their own login, so the audit log shows who changed what. Team members manage treks, the blog, bookings and messages; only a superadmin can change site settings, users or security. Invitations expire after 48 hours."
+        description="Give each person their own login, so the audit log shows who changed what. Invitations expire after 48 hours."
       >
         <form
           className="flex flex-col gap-3 sm:flex-row sm:items-start"
@@ -249,6 +250,17 @@ export default function AdminUsersPage() {
             if (!creating && !emailInvalid) void onInvite()
           }}
         >
+          <Field label="Role" className="sm:w-64" hint={inviteRole === 'admin' ? 'Editor rights, plus site settings (logo, contact details, social links).' : 'Treks, blog, gallery, FAQ, bookings and messages.'}>
+            <select
+              className="h-10 w-full rounded-lg border border-input bg-card px-2.5 text-sm"
+              value={inviteRole}
+              onChange={(e) => setInviteRole(e.target.value === 'admin' ? 'admin' : 'editor')}
+              disabled={creating}
+            >
+              <option value="editor">Editor</option>
+              <option value="admin">Admin</option>
+            </select>
+          </Field>
           <Field label="Email address" error={emailInvalid ? 'Enter a valid email address.' : undefined} className="flex-1">
             <Input className="h-10" type="email" autoComplete="off" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={creating} />
           </Field>
@@ -277,7 +289,7 @@ export default function AdminUsersPage() {
                     <p className="truncate text-sm font-medium text-foreground">{adminUser.email}</p>
                     <p className="text-xs text-muted-foreground">Added {formatDate(adminUser.createdAt)}</p>
                   </div>
-                  <Badge variant="outline" className="hidden capitalize sm:inline-flex">{adminUser.role === 'admin' ? 'editor' : adminUser.role}</Badge>
+                  <Badge variant="outline" className="hidden capitalize sm:inline-flex">{adminUser.role}</Badge>
                   <Badge variant="outline" className={cn('capitalize', STATUS_BADGE[status])}>{status}</Badge>
                   {isSuperadmin ? (
                     <span className="flex w-8 justify-center" title="Superadmin accounts are protected"><ShieldCheck className="h-4 w-4 text-muted-foreground" aria-label="Protected account" /></span>
