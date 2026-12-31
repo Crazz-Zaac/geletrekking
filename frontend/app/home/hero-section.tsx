@@ -4,7 +4,7 @@ import type { AdminHero } from '@/lib/api'
 import type { Trek } from '@/lib/data'
 import type { NextDeparture } from '@/lib/trek-availability'
 import { ASK_LABEL, BUTTON_PRIMARY, BUTTON_QUIET_ON_PHOTO, CALL_LABEL, CALL_URL, askHref } from '@/lib/cta'
-import { DEFAULT_HERO_ALT, DEFAULT_HERO_IMAGE } from '@/lib/home'
+import { heroPhoto, splitCaptionAltitude } from '@/lib/home'
 import { SITE_METRICS } from '@/lib/site-metrics'
 import { getTrekPath } from '@/lib/trek-path'
 import { Alt } from '@/components/altitude'
@@ -22,7 +22,7 @@ export function HeroSection({
   rating,
   reviewCount,
 }: {
-  /** Admin > Homepage hero: headline, message and photo. */
+  /** Admin > Homepage hero: headline, message, photo, its focus point, caption and description. */
   hero: AdminHero | null
   departures: NextDeparture<Trek>[]
   rating: number | null
@@ -30,8 +30,8 @@ export function HeroSection({
 }) {
   const title = hero?.title?.trim() || DEFAULT_TITLE
   const subtitle = hero?.subtitle?.trim() || DEFAULT_SUBTITLE
-  const customImage = hero?.backgroundImage?.trim()
-  const image = customImage || DEFAULT_HERO_IMAGE
+  const photo = heroPhoto(hero)
+  const caption = photo.caption ? splitCaptionAltitude(photo.caption) : null
   const ratingLabel = rating ? rating.toFixed(1) : SITE_METRICS.googleReviewRating
 
   return (
@@ -41,20 +41,28 @@ export function HeroSection({
       <section className="@container grid bg-brand-night pt-16 text-white min-[860px]:min-h-[600px] min-[860px]:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]">
         <div className="relative aspect-[4/3] bg-brand-navy min-[860px]:order-2 min-[860px]:aspect-auto">
           <Image
-            src={image}
-            alt={customImage ? 'Trekkers on a Himalayan trail in Nepal with snow-capped peaks' : DEFAULT_HERO_ALT}
+            src={photo.src}
+            alt={photo.alt}
             fill
             sizes="(min-width: 860px) 54vw, 100vw"
             preload
             fetchPriority="high"
             loading="eager"
-            className="object-cover object-[50%_30%]"
+            className="object-cover"
+            // The focus point set in Admin > Homepage hero is the crop position.
+            style={{ objectPosition: photo.position }}
           />
-          {customImage ? null : (
-            <p className="absolute bottom-3.5 right-4 rounded-md bg-brand-night/70 px-2 py-1 font-mono text-xs text-white/85">
-              Gele at Everest Base Camp, 2016 <Alt metres={5364} />
+          {caption ? (
+            <p className="absolute bottom-3.5 right-4 max-w-[calc(100%-2rem)] rounded-md bg-brand-night/70 px-2 py-1 font-mono text-xs text-white/85">
+              {caption.text}
+              {caption.metres ? (
+                <>
+                  {' '}
+                  <Alt metres={caption.metres} />
+                </>
+              ) : null}
             </p>
-          )}
+          ) : null}
         </div>
 
         {/* Left edge lines up with the 1200px page container (and the departures strip below). */}

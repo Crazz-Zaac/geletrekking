@@ -33,3 +33,21 @@ export function checkImageSize(width: number, height: number, guide: ImageGuide)
   }
   return { good: true, message: `${size}. Sharp on all screens.` }
 }
+
+/** The split homepage hero photo: up to about 1,050 px wide on computers (twice that on sharp screens), 4:3 on phones. */
+export const HERO_PHOTO_MIN = { width: 1600, height: 1200 }
+
+export function checkHeroPhoto(width: number, height: number): { good: boolean; title: string; message: string } {
+  const size = `${width.toLocaleString('en-US')} × ${height.toLocaleString('en-US')} px`
+  if (height > width) {
+    return { good: false, title: `Photo is portrait: ${size}`, message: 'Computers show a wide crop of it, so most of the photo is cut off. Use a landscape photo.' }
+  }
+  if (width < HERO_PHOTO_MIN.width || height < HERO_PHOTO_MIN.height) {
+    return {
+      good: false,
+      title: `Photo is small: ${size}`,
+      message: 'Computers show it up to about 1,050 px wide, so it looks soft. Upload the original from the camera or phone if you have it.',
+    }
+  }
+  return { good: true, title: `Good size: ${size}`, message: 'Sharp on computers and phones.' }
+}

@@ -365,6 +365,14 @@ export interface AdminHero {
   title?: string
   subtitle?: string
   backgroundImage?: string
+  /** Focus point, percent across the photo (0–100): its horizontal crop position on the homepage. */
+  focusX?: number
+  /** Focus point, percent down the photo (0–100): its vertical crop position on the homepage. */
+  focusY?: number
+  /** Small label on the photo. Undefined (never saved) means the default photo's own caption. */
+  imageCaption?: string
+  /** Description for screen readers and search engines. */
+  imageAlt?: string
   overlay?: string
   ctaText?: string
   ctaLink?: string
