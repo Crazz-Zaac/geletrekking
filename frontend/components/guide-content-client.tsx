@@ -47,8 +47,8 @@ export function GuideContentClient({ content, guide }: GuideContentClientProps) 
     <div className="lg:col-span-1">
       <div className="lg:sticky lg:top-24 space-y-6">
         {/* CTA Card */}
-        <Card className="border-border/70 shadow-sm p-6 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/40 dark:to-emerald-950/40 dark:border-green-800">
-          <h3 className="font-semibold text-lg text-green-900 dark:text-green-100 mb-2">
+        <Card className="border-border/70 shadow-sm p-6 bg-white">
+          <h3 className="font-medium text-lg text-green-900 dark:text-green-100 mb-2">
             Ready for your trek?
           </h3>
           <p className="text-sm text-green-800 dark:text-green-200 mb-4 leading-relaxed">
@@ -56,7 +56,7 @@ export function GuideContentClient({ content, guide }: GuideContentClientProps) 
           </p>
           <Link href="/destinations" className="block">
             <Button className="w-full" size="sm">
-              View Destinations
+              View destinations
             </Button>
           </Link>
         </Card>

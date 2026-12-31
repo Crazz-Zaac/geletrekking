@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
+import { ASK_LABEL, BUTTON_PRIMARY, askHref } from '@/lib/cta'
 import { ArrowRight, CheckCircle2, Mail, MapPinned, Plane, Send, ShieldCheck, Sparkles, Truck } from 'lucide-react'
 import { Navbar } from '@/components/navbar'
 import { Footer } from '@/components/footer'
@@ -235,13 +236,13 @@ export default function PlanMyTrekPage() {
     <>
       <Navbar />
       <main className="min-h-screen bg-background pt-16">
-        <section className="border-b border-border bg-gradient-to-br from-primary/15 via-accent/10 to-background py-10 md:py-14">
+        <section className="border-b border-border bg-white py-10 md:py-14">
           <div className="container mx-auto px-4 md:px-6">
             <div className="max-w-3xl">
-              <p className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-primary">
+              <p className="inline-flex items-center rounded-lg border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-semibold text-primary">
                 Trek planner
               </p>
-              <h1 className="mt-4 font-serif text-4xl font-bold text-foreground text-balance md:text-5xl">
+              <h1 className="mt-4 font-serif text-4xl font-light text-foreground text-balance md:text-5xl">
                 Plan the right trek before you book
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
@@ -257,7 +258,7 @@ export default function PlanMyTrekPage() {
               <div className="rounded-lg border border-border bg-card p-5 shadow-sm md:p-6">
                 <div className="mb-5 flex items-center gap-3">
                   <MapPinned className="h-5 w-5 text-primary" />
-                  <h2 className="text-xl font-semibold text-foreground">Route basics</h2>
+                  <h2 className="text-xl font-medium text-foreground">Route basics</h2>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
                   <label className="space-y-2 text-sm font-medium text-foreground">
@@ -311,7 +312,7 @@ export default function PlanMyTrekPage() {
               <div className="rounded-lg border border-border bg-card p-5 shadow-sm md:p-6">
                 <div className="mb-5 flex items-center gap-3">
                   <Truck className="h-5 w-5 text-primary" />
-                  <h2 className="text-xl font-semibold text-foreground">Travel style</h2>
+                  <h2 className="text-xl font-medium text-foreground">Travel style</h2>
                 </div>
                 <div className="grid gap-3 md:grid-cols-2">
                   {Object.entries(transportAdjustments).map(([value, option]) => {
@@ -356,7 +357,7 @@ export default function PlanMyTrekPage() {
               <div className="rounded-lg border border-border bg-card p-5 shadow-sm md:p-6">
                 <div className="mb-5 flex items-center gap-3">
                   <Sparkles className="h-5 w-5 text-primary" />
-                  <h2 className="text-xl font-semibold text-foreground">Trip interests</h2>
+                  <h2 className="text-xl font-medium text-foreground">Trip interests</h2>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {([
@@ -381,7 +382,7 @@ export default function PlanMyTrekPage() {
               <div className="rounded-lg border border-border bg-card p-5 shadow-sm md:p-6">
                 <div className="mb-5 flex items-center gap-3">
                   <Mail className="h-5 w-5 text-primary" />
-                  <h2 className="text-xl font-semibold text-foreground">Email this plan</h2>
+                  <h2 className="text-xl font-medium text-foreground">Email this plan</h2>
                 </div>
                 {submitted ? (
                   <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300">
@@ -454,7 +455,7 @@ export default function PlanMyTrekPage() {
                     <button
                       type="submit"
                       disabled={!canSubmit}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cta px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-cta-hover disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <Send className="h-4 w-4" />
                       {submitting ? 'Sending plan...' : 'Email This Plan'}
@@ -466,9 +467,9 @@ export default function PlanMyTrekPage() {
 
             <aside className="lg:sticky lg:top-24 lg:self-start">
               <div className="rounded-lg border border-border bg-card p-5 shadow-sm md:p-6">
-                <p className="text-sm font-semibold uppercase tracking-wide text-primary">Estimated plan</p>
+                <p className="text-sm font-semibold text-primary">Estimated plan</p>
                 <div className="mt-4 flex items-end gap-2">
-                  <span className="font-serif text-5xl font-bold text-foreground">{estimate.low}-{estimate.high}</span>
+                  <span className="font-serif text-5xl font-light text-foreground">{estimate.low}-{estimate.high}</span>
                   <span className="pb-2 text-sm font-semibold text-muted-foreground">days</span>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{estimate.summary}</p>
@@ -491,12 +492,8 @@ export default function PlanMyTrekPage() {
                     The final itinerary depends on exact route, permits, weather buffers, lodge availability, and your arrival/departure dates.
                   </p>
                 </div>
-                <Link
-                  href="/book"
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-primary px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                >
-                  Ready to book instead
-                  <ArrowRight className="h-4 w-4" />
+                <Link href={askHref()} className={`${BUTTON_PRIMARY} mt-5 w-full`}>
+                  {ASK_LABEL}
                 </Link>
               </div>
             </aside>

@@ -3,7 +3,7 @@
 import { m } from 'framer-motion';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
-import { TrekCard } from '@/components/trek-card';
+import { TrekCardPlain } from '@/components/trek-card-plain';
 import { AnnouncementBanner } from '@/components/announcement-banner';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -13,7 +13,7 @@ import { getBookableDepartures } from '@/lib/trek-availability';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { getTreks } from '@/lib/api';
 import type { Trek } from '@/lib/data';
-import { SlidersHorizontal, X, Scale, CalendarDays } from 'lucide-react';
+import { SlidersHorizontal, X, CalendarDays } from 'lucide-react';
 
 /** Trek difficulty levels, easiest first (same as the admin trek form). */
 const DIFFICULTY_ORDER: Trek['difficulty'][] = ['Easy', 'Moderate', 'Challenging', 'Hard'];
@@ -47,7 +47,6 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
   const [trekList, setTrekList] = useState(initialTreks);
   const [isLoadingTreks, setIsLoadingTreks] = useState(initialTreks.length === 0);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
-  const [compareIds, setCompareIds] = useState<string[]>([]);
 
   useEffect(() => {
     // Data is rendered on the server; only fetch in the browser as a fallback.
@@ -223,22 +222,6 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
     updateFilters({ region: '', difficulty: '', duration: '', season: '', month: '', sort: 'nameAsc' });
   };
 
-  const handleToggleCompare = (trekId: string) => {
-    setCompareIds((prev) => {
-      if (prev.includes(trekId)) {
-        return prev.filter((id) => id !== trekId);
-      }
-      if (prev.length >= 3) {
-        return prev;
-      }
-      return [...prev, trekId];
-    });
-  };
-
-  const comparedTreks = compareIds
-    .map((id) => trekList.find((trek) => trek.id === id))
-    .filter((trek): trek is typeof trekList[number] => Boolean(trek));
-
   const renderFilterControls = (isMobile = false) => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2.5">
       <select
@@ -246,7 +229,7 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
         onChange={(e) => updateFilters({ region: e.target.value })}
         className="w-full h-11 px-3 rounded-md border border-border bg-background text-sm text-foreground"
       >
-        <option value="">All Regions</option>
+        <option value="">All regions</option>
         {regionOptions.map((region) => (
           <option key={region} value={region}>{region}</option>
         ))}
@@ -257,7 +240,7 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
         onChange={(e) => updateFilters({ difficulty: e.target.value })}
         className="w-full h-11 px-3 rounded-md border border-border bg-background text-sm text-foreground"
       >
-        <option value="">All Difficulty Levels</option>
+        <option value="">All difficulty levels</option>
         {difficultyOptions.map((difficulty) => (
           <option key={difficulty} value={difficulty}>{difficulty}</option>
         ))}
@@ -268,7 +251,7 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
         onChange={(e) => updateFilters({ duration: e.target.value })}
         className="w-full h-11 px-3 rounded-md border border-border bg-background text-sm text-foreground"
       >
-        <option value="">All Durations</option>
+        <option value="">All durations</option>
         <option value="short">Up to 10 days</option>
         <option value="medium">11–14 days</option>
         <option value="long">15+ days</option>
@@ -279,7 +262,7 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
         onChange={(e) => updateFilters({ season: e.target.value })}
         className="w-full h-11 px-3 rounded-md border border-border bg-background text-sm text-foreground"
       >
-        <option value="">All Travel Seasons</option>
+        <option value="">All travel seasons</option>
         <option value="spring">Spring</option>
         <option value="summer">Summer</option>
         <option value="autumn">Autumn</option>
@@ -292,7 +275,7 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
         aria-label="Departure month"
         className="w-full h-11 px-3 rounded-md border border-border bg-background text-sm text-foreground"
       >
-        <option value="">Any Departure Month</option>
+        <option value="">Any departure month</option>
         {monthOptions.map(([month, count]) => (
           <option key={month} value={month}>{formatMonth(month)} ({count})</option>
         ))}
@@ -307,7 +290,7 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
             setIsMobileFiltersOpen(false);
           }}
         >
-          Reset Filters
+          Reset filters
         </Button>
       ) : null}
     </div>
@@ -326,7 +309,7 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
         <AnnouncementBanner />
         <main className="min-h-screen bg-background">
         {/* Hero Section */}
-        <section className="py-8 md:py-10 bg-gradient-to-r from-primary/10 to-accent/10 border-b border-border">
+        <section className="py-8 md:py-10 bg-white border-b border-border">
           <div className="container mx-auto px-4 md:px-6">
             <m.div
               initial={false}
@@ -334,8 +317,8 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
               variants={containerVariants}
               className="space-y-2 text-center"
             >
-              <m.h1 variants={itemVariants} className="text-3xl md:text-4xl font-bold text-foreground text-balance">
-                Explore Our Treks
+              <m.h1 variants={itemVariants} className="text-3xl md:text-4xl font-light text-foreground text-balance">
+                Explore our treks
               </m.h1>
               <m.p
                 variants={itemVariants}
@@ -357,14 +340,14 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
               className="space-y-3"
             >
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-lg md:text-xl font-semibold text-foreground">Filter Treks</h2>
+                <h2 className="text-lg md:text-xl font-medium text-foreground">Filter treks</h2>
                 <div className="flex items-center gap-2">
                   <Button
                     variant="outline"
                     className="h-11 hidden md:inline-flex"
                     onClick={clearAllFilters}
                   >
-                    Reset Filters
+                    Reset filters
                   </Button>
 
                   <Sheet open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
@@ -373,7 +356,7 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
                         <SlidersHorizontal className="h-4 w-4" />
                         Filters
                         {activeFilters.length > 0 ? (
-                          <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">
+                          <span className="rounded-lg bg-cta px-2 py-0.5 text-[10px] text-white">
                             {activeFilters.length}
                           </span>
                         ) : null}
@@ -381,13 +364,13 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
                     </SheetTrigger>
                     <SheetContent side="bottom" className="max-h-[80vh] rounded-t-2xl">
                       <SheetHeader>
-                        <SheetTitle>Filter Treks</SheetTitle>
+                        <SheetTitle>Filter treks</SheetTitle>
                         <SheetDescription>Refine treks by region, difficulty, duration, and season.</SheetDescription>
                       </SheetHeader>
                       <div className="px-4 pb-6 space-y-4 overflow-y-auto">
                         {renderFilterControls(true)}
                         <Button className="h-11 w-full" onClick={() => setIsMobileFiltersOpen(false)}>
-                          Apply Filters
+                          Apply filters
                         </Button>
                       </div>
                     </SheetContent>
@@ -445,43 +428,8 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
               </div>
             </div>
 
-            {comparedTreks.length > 0 ? (
-              <div className="mb-5 rounded-lg border border-border bg-card p-3.5">
-                <div className="flex items-center justify-between gap-3 mb-2.5">
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-foreground">
-                    <Scale className="h-4 w-4" />
-                    Compare Treks ({comparedTreks.length}/3)
-                  </div>
-                  <Button variant="ghost" className="h-8 px-2 text-xs" onClick={() => setCompareIds([])}>
-                    Clear compare
-                  </Button>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  {comparedTreks.map((trek) => (
-                    <div key={trek.id} className="rounded-lg border border-border p-3 bg-background">
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <h4 className="text-sm font-semibold text-foreground line-clamp-1">{trek.title}</h4>
-                        <button
-                          className="text-xs text-muted-foreground hover:text-foreground"
-                          onClick={() => handleToggleCompare(trek.id)}
-                        >
-                          Remove
-                        </button>
-                      </div>
-                      <div className="space-y-1 text-xs text-muted-foreground">
-                        <p>Difficulty: <span className="text-foreground">{trek.difficulty}</span></p>
-                        <p>Duration: <span className="text-foreground">{trek.duration} days</span></p>
-                        <p>Max altitude: <span className="text-foreground">{trek.maxAltitude.toLocaleString()}m</span></p>
-                        <p>Price: <span className="text-foreground">From ${trek.price.toLocaleString()}</span></p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
             {isLoadingTreks ? (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(17.5rem,21rem))] justify-center gap-5">
+              <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, idx) => (
                   <div key={idx} className="rounded-2xl border border-border p-4 space-y-3">
                     <Skeleton className="h-48 w-full rounded-xl" />
@@ -495,22 +443,16 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
             ) : sortedTreks.length === 0 ? (
               <div className="space-y-6">
                 <div className="rounded-lg border border-border bg-card p-6 text-center">
-                  <h3 className="text-lg font-semibold text-foreground mb-2">No treks match your filters</h3>
+                  <h3 className="text-lg font-medium text-foreground mb-2">No treks match your filters</h3>
                   <p className="text-sm text-muted-foreground mb-4">Try removing some filters or explore these recommended treks.</p>
-                  <Button onClick={clearAllFilters}>Clear Filters</Button>
+                  <Button onClick={clearAllFilters}>Clear filters</Button>
                 </div>
 
                 <div>
-                  <h4 className="text-base font-semibold text-foreground mb-4">Suggested Treks</h4>
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(17.5rem,21rem))] justify-center gap-5">
+                  <h4 className="text-base font-medium text-foreground mb-4">Suggested treks</h4>
+                  <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                     {suggestedTreks.map((trek) => (
-                      <TrekCard
-                        key={trek.id}
-                        trek={trek}
-                        isCompared={compareIds.includes(trek.id)}
-                        compareDisabled={!compareIds.includes(trek.id) && compareIds.length >= 3}
-                        onToggleCompare={handleToggleCompare}
-                      />
+                      <TrekCardPlain key={trek.id} trek={trek} />
                     ))}
                   </div>
                 </div>
@@ -521,18 +463,11 @@ function DestinationsPageContent({ initialTreks }: { initialTreks: Trek[] }) {
                 initial={animateResults ? { opacity: 0, y: 6 } : false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25 }}
-                className="grid grid-cols-[repeat(auto-fill,minmax(17.5rem,21rem))] justify-center gap-5"
+                className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3"
               >
                 {sortedTreks.map((trek, index) => {
                   const card = (
-                    <TrekCard
-                      key={trek.id}
-                      trek={trek}
-                      eager={index === 0}
-                      isCompared={compareIds.includes(trek.id)}
-                      compareDisabled={!compareIds.includes(trek.id) && compareIds.length >= 3}
-                      onToggleCompare={handleToggleCompare}
-                    />
+                    <TrekCardPlain key={trek.id} trek={trek} eager={index === 0} />
                   );
                   if (!selectedMonth) return card;
                   return (

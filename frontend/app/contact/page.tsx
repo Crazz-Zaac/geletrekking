@@ -1,24 +1,22 @@
 'use client';
 
 import { DEFAULT_OFFICE_HOURS_WEEKDAYS, DEFAULT_OFFICE_HOURS_WEEKEND } from '@/lib/office-details';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { m } from 'framer-motion';
 import { ConsentGate } from '@/components/cookie-consent';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Mail, Phone, CalendarDays, MapPin, Clock3, MessageCircle, ShieldCheck, Loader2, ArrowUpRight } from 'lucide-react';
+import { Mail, Phone, CalendarDays, MapPin, Clock3, ArrowUpRight } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/whatsapp-icon';
 import { FacebookIcon, InstagramIcon, YouTubeIcon, LinkedInIcon } from '@/components/social-icons';
-import { TurnstileWidget } from '@/components/turnstile-widget';
-import { submitContactMessage } from '@/lib/api';
 import { GELE_CALL_URL, getContactLinks } from '@/lib/contact-links';
 import { CopyButton } from '@/components/copy-button';
 import { useSiteSettings } from '@/hooks/use-site-settings';
+import { InquiryForm } from '@/components/inquiry-form';
+import { useTrekLinks } from '@/components/trek-links';
+import { ASK_LABEL, ASK_SECTION_ID } from '@/lib/cta';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -55,7 +53,7 @@ export default function ContactPage() {
     },
     {
       icon: CalendarDays,
-      tile: 'bg-primary text-primary-foreground',
+      tile: 'bg-cta text-white',
       title: 'Book a free 15-min call',
       text: 'Talk through routes, dates and fitness with Gele. Pick a time that suits you.',
       cta: 'Choose a time',
@@ -118,94 +116,13 @@ export default function ContactPage() {
     },
   ].filter((link) => link.href);
 
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    subject: '',
-    message: '',
-  });
-  const [submitted, setSubmitted] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
-  const [honeypot, setHoneypot] = useState('');
-  const [formStartedAt, setFormStartedAt] = useState<number>(() => Date.now());
-  const [captchaToken, setCaptchaToken] = useState('');
-  const [turnstileRenderKey, setTurnstileRenderKey] = useState(0);
-  const rawTurnstileSiteKey = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '').trim();
-  const hasPlaceholderTurnstileKey = /your_turnstile_site_key|your-site-key|changeme|placeholder/i.test(
-    rawTurnstileSiteKey
-  );
-  const turnstileSiteKey = hasPlaceholderTurnstileKey ? '' : rawTurnstileSiteKey;
-  const requiresCaptcha = Boolean(turnstileSiteKey);
-  const isFormReady =
-    Boolean(formData.name.trim()) &&
-    Boolean(formData.email.trim()) &&
-    Boolean(formData.subject.trim()) &&
-    Boolean(formData.message.trim());
-  const isCaptchaReady = !requiresCaptcha || Boolean(captchaToken);
-  const canSubmit = !submitting && isFormReady && isCaptchaReady;
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData((current) => ({
-      ...current,
-      [e.target.name]: e.target.value,
-    }));
-    setSubmitError('');
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isFormReady) {
-      setSubmitError('Please complete all required fields before submitting.');
-      return;
-    }
-
-    if (requiresCaptcha && !captchaToken) {
-      setSubmitError('Please complete captcha verification before submitting.');
-      return;
-    }
-
-    setSubmitting(true);
-    setSubmitError('');
-
-    const result = await submitContactMessage({
-      name: formData.name,
-      email: formData.email,
-      message: [
-        `Subject: ${formData.subject}`,
-        formData.phone ? `Phone: ${formData.phone}` : '',
-        '',
-        formData.message,
-      ]
-        .filter(Boolean)
-        .join('\n'),
-      website: honeypot,
-      formStartedAt,
-      captchaToken,
-    });
-
-    setSubmitting(false);
-
-    if (!result.success) {
-      setSubmitError(result.message);
-      if (result.message.toLowerCase().includes('captcha')) {
-        setCaptchaToken('');
-        setTurnstileRenderKey((value) => value + 1);
-      }
-      return;
-    }
-
-    setSubmitted(true);
-    setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
-    setHoneypot('');
-    setFormStartedAt(Date.now());
-    setCaptchaToken('');
-    setTurnstileRenderKey((value) => value + 1);
-    setTimeout(() => {
-      setSubmitted(false);
-    }, 3000);
-  };
+  // ?trek=<slug> from an "Ask Gele about this trek" link fills in the trek.
+  const trekLinks = useTrekLinks();
+  const trekOptions = trekLinks.map((link) => ({ title: link.title, slug: link.href.replace(/^\/trek\//, '') }));
+  const [trekFromLink, setTrekFromLink] = useState('');
+  useEffect(() => {
+    setTrekFromLink(new URLSearchParams(window.location.search).get('trek') || '');
+  }, []);
 
   return (
     <>
@@ -226,7 +143,7 @@ export default function ContactPage() {
               <div className="absolute inset-0 bg-black/60" />
             </div>
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-accent/10 to-background" />
+            <div className="absolute inset-0 bg-white" />
           )}
           <div className="container relative z-10 mx-auto px-4 md:px-6">
             <m.div
@@ -235,8 +152,8 @@ export default function ContactPage() {
               variants={containerVariants}
               className="space-y-3 text-center"
             >
-              <m.h1 variants={itemVariants} className={heroImageUrl ? "text-4xl md:text-5xl font-bold text-white text-balance" : "text-4xl md:text-5xl font-bold text-foreground text-balance"}>
-                Contact Us
+              <m.h1 variants={itemVariants} className={heroImageUrl ? "text-4xl md:text-5xl font-light text-white text-balance" : "text-4xl md:text-5xl font-light text-foreground text-balance"}>
+                Contact us
               </m.h1>
             </m.div>
           </div>
@@ -244,7 +161,7 @@ export default function ContactPage() {
 
         <section className="pt-10 md:pt-14" aria-labelledby="quick-contact-heading">
           <div className="container mx-auto px-4 md:px-6">
-            <h2 id="quick-contact-heading" className="text-center text-lg font-semibold text-foreground md:text-xl">Choose how you&apos;d like to reach us</h2>
+            <h2 id="quick-contact-heading" className="text-center text-lg font-medium text-foreground md:text-xl">Choose how you&apos;d like to reach us</h2>
             <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
               {quickContacts.map(({ icon: Icon, tile, title, text, cta, href, external, highlight }) => (
                 <div key={title} className="relative">
@@ -252,10 +169,10 @@ export default function ContactPage() {
                   href={href}
                   {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   aria-label={href.startsWith('mailto:') ? `${title}: ${links.email}` : undefined}
-                  className={`group relative flex h-full flex-col rounded-2xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${highlight ? 'border-primary shadow-md ring-1 ring-primary/20' : 'border-border shadow-sm'}`}
+                  className={`group relative flex h-full flex-col rounded-2xl border bg-card p-5 transition-colors   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none  ${highlight ? 'border-primary shadow-md ring-1 ring-primary/20' : 'border-border shadow-sm'}`}
                 >
                   {highlight && (
-                    <span className="absolute -top-2.5 right-4 rounded-full bg-amber-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">Free</span>
+                    <span className="absolute -top-2.5 right-4 rounded-lg bg-amber-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">Free</span>
                   )}
                   <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tile}`}>
                     <Icon className="h-5 w-5" aria-hidden="true" />
@@ -264,7 +181,7 @@ export default function ContactPage() {
                   <span className="mt-1 flex-1 text-sm text-muted-foreground">{text}</span>
                   <span className="mt-4 inline-flex items-center gap-1 break-all text-sm font-semibold text-primary">
                     {cta}
-                    <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform" aria-hidden="true" />
                   </span>
                 </a>
                 {/* Copy sits beside the link (a button can't be inside a link). */}
@@ -285,199 +202,37 @@ export default function ContactPage() {
               className="grid grid-cols-1 lg:grid-cols-5 gap-8"
             >
               <m.div variants={itemVariants} className="lg:col-span-3">
-                <Card className="border-border p-6 md:p-8 shadow-sm">
-                  <div className="mb-8">
-                    <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">Send Us Your Inquiry</h2>
-                    <p className="text-muted-foreground">
-                      Share your preferred trek, travel dates, and questions — we’ll send a personalized plan.
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        Fast response within 24h
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-primary/10 text-primary">
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        No-obligation consultation
-                      </span>
-                    </div>
-                  </div>
-
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    {submitted && (
-                      <m.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="p-4 bg-green-500/10 border border-green-500/40 rounded-lg text-green-700 dark:text-green-300"
-                      >
-                        Thank you for your message! We’ll contact you shortly.
-                      </m.div>
-                    )}
-
-                    {submitError && (
-                      <m.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="p-4 bg-red-500/10 border border-red-500/40 rounded-lg text-red-700 dark:text-red-300"
-                      >
-                        {submitError}
-                      </m.div>
-                    )}
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div className="space-y-2">
-                        <label htmlFor="name" className="block text-sm font-semibold text-foreground">
-                          Full Name <span className="text-destructive">*</span>
-                        </label>
-                        <Input
-                          id="name"
-                          name="name"
-                          value={formData.name}
-                          onChange={handleChange}
-                          placeholder="Your full name"
-                          required
-                          aria-required="true"
-                          className="bg-muted/60 border-border text-foreground placeholder-muted-foreground"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label htmlFor="email" className="block text-sm font-semibold text-foreground">
-                          Email Address <span className="text-destructive">*</span>
-                        </label>
-                        <Input
-                          id="email"
-                          name="email"
-                          type="email"
-                          value={formData.email}
-                          onChange={handleChange}
-                          placeholder="you@example.com"
-                          required
-                          aria-required="true"
-                          className="bg-muted/60 border-border text-foreground placeholder-muted-foreground"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div className="space-y-2">
-                        <label htmlFor="phone" className="block text-sm font-semibold text-foreground">
-                          Phone / WhatsApp
-                        </label>
-                        <Input
-                          id="phone"
-                          name="phone"
-                          value={formData.phone}
-                          onChange={handleChange}
-                          placeholder="+977..."
-                          className="bg-muted/60 border-border text-foreground placeholder-muted-foreground"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label htmlFor="subject" className="block text-sm font-semibold text-foreground">
-                          Subject <span className="text-destructive">*</span>
-                        </label>
-                        <Input
-                          id="subject"
-                          name="subject"
-                          value={formData.subject}
-                          onChange={handleChange}
-                          placeholder="Everest Base Camp inquiry"
-                          required
-                          aria-required="true"
-                          className="bg-muted/60 border-border text-foreground placeholder-muted-foreground"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label htmlFor="message" className="block text-sm font-semibold text-foreground">
-                        Message <span className="text-destructive">*</span>
-                      </label>
-                      <textarea
-                        id="message"
-                        name="message"
-                        value={formData.message}
-                        onChange={handleChange}
-                        placeholder="Tell us your preferred trek, travel month, and any specific questions..."
-                        required
-                        aria-required="true"
-                        rows={6}
-                        className="w-full px-4 py-2.5 rounded-md bg-muted/60 border border-border text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-                      />
-                    </div>
-
-                    <input
-                      type="text"
-                      name="website"
-                      value={honeypot}
-                      onChange={(e) => setHoneypot(e.target.value)}
-                      autoComplete="off"
-                      tabIndex={-1}
-                      className="hidden"
-                      aria-hidden="true"
-                    />
-
-                    {requiresCaptcha ? (
-                      <div className="space-y-2">
-                        <p className="text-sm font-semibold text-foreground">Security check</p>
-                        <TurnstileWidget
-                          key={turnstileRenderKey}
-                          siteKey={turnstileSiteKey}
-                          onVerify={(token) => {
-                            setCaptchaToken(token);
-                            setSubmitError('');
-                          }}
-                          onExpire={() => setCaptchaToken('')}
-                          onError={() => {
-                            setCaptchaToken('');
-                            setSubmitError("The security check couldn't load. Please turn off any ad blocker for this page and reload it.");
-                          }}
-                        />
-                      </div>
-                    ) : null}
-
-                    <Button
-                      type="submit"
-                      disabled={!canSubmit}
-                      className="w-full md:w-auto bg-primary hover:bg-primary/90 text-white h-11 px-8"
-                    >
-                      {submitting ? (
-                        <span className="inline-flex items-center gap-2">
-                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                          Sending...
-                        </span>
-                      ) : (
-                        'Send Inquiry'
-                      )}
-                    </Button>
-                    {!isFormReady && (
-                      <p className="text-xs text-muted-foreground">Fill all required fields to enable submission.</p>
-                    )}
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      We use your data only to respond to your trekking inquiry and won’t share it without your consent.{' '}
-                      <Link href="/privacy-policy" className="text-primary underline underline-offset-2">
-                        Privacy Policy
-                      </Link>
-                      .
-                    </p>
-                  </form>
-                </Card>
+                {/* The site's one inquiry form; "Ask Gele" buttons link here (#ask), with ?trek= filled in. */}
+                <section id={ASK_SECTION_ID} aria-labelledby="ask-heading" className="scroll-mt-24 rounded-2xl border border-brand-line bg-white p-6 md:p-8">
+                  <h2 id="ask-heading" className="text-2xl font-light text-brand-navy md:text-3xl">{ASK_LABEL}</h2>
+                  <p className="mb-6 mt-2 max-w-[56ch] text-brand-ink-2">
+                    Tell Gele your dates and fitness, and he’ll suggest the trek that fits. Usually replies within a few hours, Nepal time. Nothing to pay until you decide.
+                  </p>
+                  <InquiryForm treks={trekOptions} initialTrekSlug={trekFromLink} source="Contact page: Ask Gele" />
+                  <p className="mt-6 text-xs leading-relaxed text-brand-ink-3">
+                    We use your details only to reply to your inquiry and won’t share them without your consent.{' '}
+                    <Link href="/privacy-policy" className="text-brand-orange-ink underline underline-offset-2">
+                      Privacy policy
+                    </Link>
+                    .
+                  </p>
+                </section>
               </m.div>
 
               <m.div variants={itemVariants} className="lg:col-span-2">
                 <section aria-labelledby="contact-details-heading" className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
                   <div className="p-6">
-                    <h2 id="contact-details-heading" className="text-lg font-semibold text-foreground">Contact details</h2>
+                    <h2 id="contact-details-heading" className="text-lg font-medium text-foreground">Contact details</h2>
                     <dl className="mt-2 divide-y divide-border">
                       <div className="relative min-w-0 py-4 pl-7">
-                          <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          <dt className="text-xs font-semibold text-muted-foreground">
                           <Mail className="absolute left-0 top-[1.125rem] h-4 w-4 text-primary" aria-hidden="true" />
                           Email</dt>
                           <dd className="mt-1.5 space-y-2.5">
                             {emailAddresses.map((item) => (
                               <div key={item.email}>
                                 <div className="flex items-center gap-1">
-                                  <a href={`mailto:${item.email}`} className="min-w-0 break-words font-medium text-foreground hover:text-primary">
+                                  <a href={`mailto:${item.email}`} className="inline-flex min-h-11 min-w-0 items-center break-words font-medium text-foreground hover:text-primary sm:min-h-0">
                                     {/* Long addresses wrap at the @, not mid-word. */}
                                     {item.email.split('@')[0]}
                                     <wbr />@{item.email.split('@').slice(1).join('@')}
@@ -490,15 +245,15 @@ export default function ContactPage() {
                           </dd>
                       </div>
                       <div className="relative min-w-0 py-4 pl-7">
-                          <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          <dt className="text-xs font-semibold text-muted-foreground">
                           <Phone className="absolute left-0 top-[1.125rem] h-4 w-4 text-primary" aria-hidden="true" />
                           Phone and WhatsApp</dt>
                           <dd className="mt-1.5">
-                            <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="font-medium text-foreground hover:text-primary">{phone}</a>
+                            <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="inline-flex min-h-11 items-center font-medium text-foreground hover:text-primary sm:min-h-0">{phone}</a>
                           </dd>
                       </div>
                       <div className="relative min-w-0 py-4 pl-7">
-                          <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          <dt className="text-xs font-semibold text-muted-foreground">
                           <Clock3 className="absolute left-0 top-[1.125rem] h-4 w-4 text-primary" aria-hidden="true" />
                           Office hours (Nepal time)</dt>
                           <dd className="mt-1.5 text-sm text-foreground">
@@ -507,18 +262,18 @@ export default function ContactPage() {
                           </dd>
                       </div>
                       <div className="relative min-w-0 py-4 pl-7">
-                          <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          <dt className="text-xs font-semibold text-muted-foreground">
                           <MapPin className="absolute left-0 top-[1.125rem] h-4 w-4 text-primary" aria-hidden="true" />
                           Office</dt>
                           <dd className="mt-1.5">
-                            <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground hover:text-primary">{address}</a>
+                            <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-foreground hover:text-primary sm:min-h-0">{address}</a>
                             <p className="text-sm text-muted-foreground">Visits by appointment</p>
                           </dd>
                       </div>
                     </dl>
                     {socialLinks.length > 0 ? (
                       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Follow us</p>
+                        <p className="text-xs font-semibold text-muted-foreground">Follow us</p>
                         <div className="flex items-center gap-2">
                           {socialLinks.map(({ Icon, href, label, className }) => (
                             <a
@@ -527,7 +282,7 @@ export default function ContactPage() {
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={label}
-                              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${className}`}
+                              className={`flex h-11 w-11 items-center justify-center rounded-lg transition-colors sm:h-9 sm:w-9 ${className}`}
                             >
                               <Icon className="h-4 w-4" />
                             </a>

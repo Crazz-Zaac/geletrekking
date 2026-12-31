@@ -23,7 +23,7 @@ export interface Trek {
   updatedAt?: string
   slug: string
   title: string
-  region: 'Everest' | 'Annapurna' | 'Langtang' | 'Mustang' | 'Manaslu' | 'Other'
+  region: 'Everest' | 'Annapurna' | 'Langtang' | 'Mustang' | 'Manaslu' | 'Kathmandu Valley' | 'Other'
   regionDescription?: string
   duration: number
   /** Same four levels as the admin trek form, easiest first. */

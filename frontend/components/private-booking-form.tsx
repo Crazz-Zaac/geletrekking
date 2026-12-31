@@ -280,7 +280,7 @@ export function PrivateBookingForm({ token, trek, treks = [], requireTrek = fals
   if (linkError) {
     return (
       <div className="rounded-lg border border-border bg-muted/20 p-5">
-        <h2 className="font-semibold text-foreground">This link isn&apos;t available</h2>
+        <h2 className="font-medium text-foreground">This link isn&apos;t available</h2>
         <p className="mt-1 text-sm text-muted-foreground">{linkError} Please contact us and we&apos;ll send you a new one.</p>
         <ContactHelp />
       </div>
@@ -293,7 +293,7 @@ export function PrivateBookingForm({ token, trek, treks = [], requireTrek = fals
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10">
           <CheckCircle2 className="h-8 w-8 text-emerald-600" aria-hidden="true" />
         </div>
-        <h2 className="font-serif text-2xl font-bold text-foreground">Thank you{form.firstName ? `, ${String(form.firstName)}` : ''}</h2>
+        <h2 className="font-serif text-2xl font-light text-foreground">Thank you{form.firstName ? `, ${String(form.firstName)}` : ''}</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
           We&apos;ve received your booking form and will be in touch soon. A PDF copy has been saved to your device.
         </p>

@@ -35,7 +35,7 @@ const isTaan = (name: string) => /\btaan\b|trekking agencies/i.test(name)
 function ReferenceNumber({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-[11px] font-medium text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 flex items-center gap-2">
         <span className="font-mono text-sm font-semibold text-foreground">{value}</span>
         <CopyButton value={value} iconOnly className="h-6 w-6 justify-center border-0 bg-transparent px-0" />
@@ -50,7 +50,7 @@ function VerifyLink({ href, children }: { href: string; children: React.ReactNod
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+      className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-cta hover:text-white"
     >
       <BadgeCheck className="h-4 w-4" aria-hidden="true" />
       {children}
@@ -69,8 +69,8 @@ function DocumentPreview({ doc, onOpen }: { doc: PublicRegistrationDocument; onO
         aria-label={`View ${doc.title} full size`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={doc.previewUrl} alt={`${doc.title} (watermarked copy)`} loading="lazy" className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.02]" />
-        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-xs font-medium text-white opacity-90 transition-opacity group-hover:opacity-100">
+        <img src={doc.previewUrl} alt={`${doc.title} (watermarked copy)`} loading="lazy" className="h-full w-full object-contain p-3 transition-transform duration-300" />
+        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-lg bg-black/65 px-2.5 py-1 text-xs font-medium text-white opacity-90 transition-opacity group-hover:opacity-100">
           <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" /> View full size
         </span>
       </button>
@@ -100,11 +100,11 @@ export default function RegistrationsAffiliationsContent({ documents, associatio
 
   return (
     <main className="min-h-screen bg-background pt-16">
-      <section className="border-b border-border bg-gradient-to-r from-primary/10 to-accent/10 py-12 md:py-16">
+      <section className="border-b border-border bg-white py-12 md:py-16">
         <div className="container mx-auto px-4 md:px-6">
           <div className="mx-auto max-w-3xl space-y-3 text-center">
-            <p className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary">Company</p>
-            <h1 className="text-3xl font-bold text-foreground md:text-4xl">Registrations & Affiliations</h1>
+            <p className="inline-flex items-center rounded-lg border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Company</p>
+            <h1 className="text-3xl font-light text-foreground md:text-4xl">Registrations and affiliations</h1>
             <p className="text-muted-foreground">
               Gele Trekking is a registered trekking company in Nepal. Below are our official registrations and memberships, with registration numbers you can check yourself.
             </p>
@@ -115,7 +115,7 @@ export default function RegistrationsAffiliationsContent({ documents, associatio
       <div className="container mx-auto space-y-14 px-4 py-10 md:px-6 md:py-14">
         {/* How to verify */}
         <section aria-labelledby="verify-heading" className="rounded-2xl border border-primary/20 bg-primary/5 p-5 md:p-6">
-          <h2 id="verify-heading" className="flex items-center gap-2 text-lg font-bold text-foreground">
+          <h2 id="verify-heading" className="flex items-center gap-2 text-lg font-medium text-foreground">
             <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" /> How to verify us
           </h2>
           <ol className="mt-4 grid gap-4 md:grid-cols-3">
@@ -125,7 +125,7 @@ export default function RegistrationsAffiliationsContent({ documents, associatio
               { icon: Mail, title: 'Still unsure? Ask us', text: `Write to ${CONTACT_EMAIL} and we will send anything else you need.` },
             ].map((step, index) => (
               <li key={step.title} className="flex gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{index + 1}</span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cta text-sm font-bold text-white">{index + 1}</span>
                 <div>
                   <p className="font-semibold text-foreground">{step.title}</p>
                   <p className="text-sm text-muted-foreground">{step.text}</p>
@@ -137,7 +137,7 @@ export default function RegistrationsAffiliationsContent({ documents, associatio
 
         {/* Registrations */}
         <section aria-labelledby="registrations-heading">
-          <h2 id="registrations-heading" className="mb-1 flex items-center gap-2 text-2xl font-bold text-foreground">
+          <h2 id="registrations-heading" className="mb-1 flex items-center gap-2 text-2xl font-light text-foreground">
             <Building2 className="h-6 w-6 text-primary" aria-hidden="true" /> Registrations & licences
           </h2>
           <p className="mb-6 text-sm text-muted-foreground">Issued by the Government of Nepal.</p>
@@ -149,7 +149,7 @@ export default function RegistrationsAffiliationsContent({ documents, associatio
                 <article key={doc.code} className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
                   <DocumentPreview doc={doc} onOpen={() => setSelected(doc)} />
                   <div className="flex flex-1 flex-col p-5">
-                    <h3 className="text-lg font-bold text-foreground">{doc.title}</h3>
+                    <h3 className="text-lg font-medium text-foreground">{doc.title}</h3>
                     {doc.issuer && <p className="mt-0.5 text-sm text-muted-foreground">Issued by {doc.issuer}</p>}
                     {doc.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{doc.description}</p>}
                     {(doc.referenceNumber || formatDate(doc.issuedOn) || isFuture(doc.validUntil)) && (
@@ -161,13 +161,13 @@ export default function RegistrationsAffiliationsContent({ documents, associatio
                       )}
                       {formatDate(doc.issuedOn) && (
                         <div>
-                          <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Issued</dt>
+                          <dt className="text-[11px] font-medium text-muted-foreground">Issued</dt>
                           <dd className="mt-0.5 text-sm text-foreground">{formatDate(doc.issuedOn)}</dd>
                         </div>
                       )}
                       {isFuture(doc.validUntil) && (
                         <div>
-                          <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Valid until</dt>
+                          <dt className="text-[11px] font-medium text-muted-foreground">Valid until</dt>
                           <dd className="mt-0.5 text-sm text-foreground">{formatDate(doc.validUntil)}</dd>
                         </div>
                       )}
@@ -187,7 +187,7 @@ export default function RegistrationsAffiliationsContent({ documents, associatio
 
         {/* Memberships */}
         <section aria-labelledby="memberships-heading">
-          <h2 id="memberships-heading" className="mb-1 flex items-center gap-2 text-2xl font-bold text-foreground">
+          <h2 id="memberships-heading" className="mb-1 flex items-center gap-2 text-2xl font-light text-foreground">
             <Users className="h-6 w-6 text-primary" aria-hidden="true" /> Memberships & affiliations
           </h2>
           <p className="mb-6 text-sm text-muted-foreground">Industry bodies we belong to. Check our membership on their official websites.</p>
@@ -208,7 +208,7 @@ export default function RegistrationsAffiliationsContent({ documents, associatio
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-bold text-foreground">{doc.title}</h3>
+                      <h3 className="font-medium text-foreground">{doc.title}</h3>
                       {(doc.issuer || since) && (
                         <p className="text-sm text-muted-foreground">{[doc.issuer, since && `Member since ${since}`].filter(Boolean).join(' · ')}</p>
                       )}

@@ -43,7 +43,7 @@ export function Callout({ type, title, children }: CalloutProps) {
       <div className={`flex gap-3 ${style.textColor}`}>
         {style.icon}
         <div className="flex-1">
-          <h4 className="font-semibold mb-1">{title}</h4>
+          <h4 className="font-medium mb-1">{title}</h4>
           <div className="text-sm opacity-90">{children}</div>
         </div>
       </div>
@@ -64,7 +64,7 @@ interface ChecklistProps {
 export function Checklist({ title, items }: ChecklistProps) {
   return (
     <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-lg p-4 my-4">
-      {title && <h4 className="font-semibold text-green-900 dark:text-green-100 mb-3">{title}</h4>}
+      {title && <h4 className="font-medium text-green-900 dark:text-green-100 mb-3">{title}</h4>}
       <ul className="space-y-2">
         {items.map((item, idx) => (
           <li key={idx} className="flex items-center gap-3 text-green-900 dark:text-green-100 text-sm">
@@ -126,7 +126,7 @@ interface TipsProps {
 export function Tips({ items }: TipsProps) {
   return (
     <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 my-4">
-      <h4 className="font-semibold text-amber-900 dark:text-amber-100 mb-3 flex items-center gap-2">
+      <h4 className="font-medium text-amber-900 dark:text-amber-100 mb-3 flex items-center gap-2">
         <span>💡</span> Pro Tips
       </h4>
       <ul className="space-y-2">

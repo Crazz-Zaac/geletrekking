@@ -6,35 +6,37 @@
 @source not '../components/admin';
 
 :root {
-  /* Nature-inspired trekking palette */
-  --background: oklch(0.98 0.005 95);        /* warm off-white, like snow */
-  --foreground: oklch(0.18 0.01 250);        /* deep slate charcoal */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.01 250);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.01 250);
+  /* Gele Trekking brand (2027 redesign). The admin keeps its own palette: see .admin-ui below. */
+  --background: #f4f5f8;                     /* mountain mist */
+  --foreground: #282c62;                     /* brand navy: text and headings */
+  --card: #ffffff;
+  --card-foreground: #282c62;
+  --popover: #ffffff;
+  --popover-foreground: #282c62;
 
-  /* Primary: Deep mountain teal-blue */
-  --primary: oklch(0.38 0.1 220);
-  --primary-foreground: oklch(0.98 0 0);
+  /* Primary: links, icons and accents (orange, dark enough for small text) */
+  --primary: #b8380a;
+  --primary-foreground: #ffffff;
+  /* Buttons: brand orange with white text */
+  --cta: #d43f0d;
+  --cta-hover: #c2390b;
 
-  /* Secondary: sky blue */
-  --secondary: oklch(0.92 0.04 220);
-  --secondary-foreground: oklch(0.25 0.06 220);
+  --secondary: #e9ebf1;
+  --secondary-foreground: #282c62;
 
-  /* Accent: golden amber for CTAs */
-  --accent: oklch(0.72 0.16 65);
-  --accent-foreground: oklch(0.18 0.01 250);
+  /* Accent: brand yellow, for small highlights only */
+  --accent: #fed81e;
+  --accent-foreground: #282c62;
 
-  --muted: oklch(0.94 0.006 95);
-  --muted-foreground: oklch(0.52 0.01 250);
+  --muted: #e9ebf1;
+  --muted-foreground: #4c5076;
 
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.98 0 0);
 
-  --border: oklch(0.88 0.008 220);
-  --input: oklch(0.88 0.008 220);
-  --ring: oklch(0.38 0.1 220);
+  --border: #dcdee7;
+  --input: #cfd1dd;
+  --ring: #b8380a;
 
   --radius: 0.75rem;
 
@@ -61,6 +63,32 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* Admin keeps the original palette (the brand redesign is for the public site). */
+:root:has(.admin-ui),
+.admin-ui {
+  --background: oklch(0.98 0.005 95);        /* warm off-white, like snow */
+  --foreground: oklch(0.18 0.01 250);        /* deep slate charcoal */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.01 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.01 250);
+  --primary: oklch(0.38 0.1 220);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.92 0.04 220);
+  --secondary-foreground: oklch(0.25 0.06 220);
+  --accent: oklch(0.72 0.16 65);
+  --accent-foreground: oklch(0.18 0.01 250);
+  --muted: oklch(0.94 0.006 95);
+  --muted-foreground: oklch(0.52 0.01 250);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.88 0.008 220);
+  --input: oklch(0.88 0.008 220);
+  --ring: oklch(0.38 0.1 220);
+  --cta: var(--primary);
+  --cta-hover: color-mix(in oklch, var(--primary) 90%, black);
 }
 
 .dark {
@@ -110,15 +138,15 @@
 }
 
 .markdown-content h1 {
-  @apply text-3xl md:text-4xl font-bold tracking-tight text-foreground mt-8 mb-5;
+  @apply text-3xl md:text-4xl font-light text-foreground mt-8 mb-5;
 }
 
 .markdown-content h2 {
-  @apply text-2xl md:text-3xl font-semibold tracking-tight text-foreground mt-8 mb-4;
+  @apply text-2xl md:text-3xl font-light text-foreground mt-8 mb-4;
 }
 
 .markdown-content h3 {
-  @apply text-xl md:text-2xl font-semibold text-foreground mt-6 mb-3;
+  @apply text-xl md:text-2xl font-medium text-foreground mt-6 mb-3;
 }
 
 .markdown-content p {
@@ -143,7 +171,7 @@
 }
 
 .markdown-content strong {
-  @apply font-semibold text-foreground;
+  @apply font-medium text-foreground;
 }
 
 .markdown-content blockquote {
@@ -213,7 +241,7 @@
 }
 
 .trekking-blog-content th {
-  @apply bg-muted px-4 py-3 text-left font-semibold text-foreground;
+  @apply bg-muted px-4 py-3 text-left font-medium text-foreground;
 }
 
 .trekking-blog-content td {
@@ -301,19 +329,28 @@
 .md-preview .blog-video-embed { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #000; }
 .md-preview .blog-video-embed iframe { width: 100%; height: 100%; }
 
-/* Trek "About the trek" text (markdown): sits under the section's own h2 title. */
-.trek-description > *:first-child {
-  @apply mt-0;
+/* Trek "About the trek" text (markdown): sits under the section's own h3 title, in brand ink. */
+.trek-description {
+  @apply max-w-[64ch] text-brand-ink-2;
 }
 
+.trek-description h2,
 .trek-description h3 {
-  @apply text-xl font-semibold text-foreground mt-7 mb-3;
+  @apply text-lg font-medium text-brand-navy mt-7 mb-3;
+}
+
+.trek-description a {
+  @apply text-brand-orange-ink;
+}
+
+.trek-description > *:first-child {
+  @apply mt-0;
 }
 
 .trek-description h4,
 .trek-description h5,
 .trek-description h6 {
-  @apply text-lg font-semibold text-foreground mt-5 mb-2;
+  @apply text-base font-medium text-brand-navy mt-5 mb-2;
 }
 
 .trek-description p {

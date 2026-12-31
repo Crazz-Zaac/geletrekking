@@ -29,13 +29,13 @@ const getSections = (email: string): LegalSection[] => [
   {
     id: 'who-we-are',
     icon: ShieldCheck,
-    title: 'Who We Are (Data Controller)',
+    title: 'Who we are (data controller)',
     body: [`Gele Trekking is the data controller for personal data submitted through this website. If you have privacy questions, contact us at **${email}**.`],
   },
   {
     id: 'scope',
     icon: Scale,
-    title: 'Scope of This Policy',
+    title: 'Scope of this policy',
     body: ['This policy applies to personal data submitted through:'],
     points: [
       'our **Contact Form** and **Booking Inquiry Form**;',
@@ -46,7 +46,7 @@ const getSections = (email: string): LegalSection[] => [
   {
     id: 'what-we-collect',
     icon: UserRound,
-    title: 'Personal Data We Collect',
+    title: 'Personal data we collect',
     body: ['What we collect depends on the form you use. We do not ask for card numbers through any of these forms.'],
     points: [
       '**Contact and inquiry forms:** name, email address, phone number if you give one, and your message and trek preferences.',
@@ -57,7 +57,7 @@ const getSections = (email: string): LegalSection[] => [
   {
     id: 'how-we-use',
     icon: Database,
-    title: 'Purpose and Legal Basis',
+    title: 'Purpose and legal basis',
     body: [
       'We use inquiry data to reply to you, and booking data to arrange your trek, obtain permits, and keep you safe in the mountains. Under the EU and UK GDPR, our legal bases are:',
     ],
@@ -70,7 +70,7 @@ const getSections = (email: string): LegalSection[] => [
   {
     id: 'storage',
     icon: Lock,
-    title: 'Where Your Data Is Stored',
+    title: 'Where your data is stored',
     body: ['Form submissions are stored on our server in Germany. We do not use any of this data for marketing or share it for third-party marketing.'],
     points: [
       'Booking Form and Pre-booking Form answers stay on that server, except for the details we share in a medical emergency (see below): they are not sent by email and are not included in our backups.',
@@ -82,7 +82,7 @@ const getSections = (email: string): LegalSection[] => [
   {
     id: 'retention',
     icon: CalendarDays,
-    title: 'How Long We Keep Your Data',
+    title: 'How long we keep your data',
     body: [
       'We keep personal data only as long as we need it:',
       'You can ask us to delete your booking data earlier at any time, unless we still need it to operate your trek or meet a legal obligation.',
@@ -121,7 +121,7 @@ const getSections = (email: string): LegalSection[] => [
   {
     id: 'security',
     icon: ShieldCheck,
-    title: 'Security Measures',
+    title: 'Security measures',
     body: [
       'We apply reasonable technical and organisational measures to protect your data, including transport security, access controls, and anti-abuse protections (such as captcha and rate-limiting) on forms.',
     ],
@@ -129,7 +129,7 @@ const getSections = (email: string): LegalSection[] => [
   {
     id: 'gdpr-rights',
     icon: Scale,
-    title: 'Your Privacy Rights (EU, UK, Australia and US)',
+    title: 'Your privacy rights (EU, UK, Australia and US)',
     body: [
       'Wherever you live, you can ask us what personal data we hold about you, ask us to correct or delete it, and withdraw consent you have given. We do not sell your personal information or share it for targeted advertising.',
       `To make any request, email **${email}** with the subject “Privacy Request”. We may need to verify your identity first and will reply within the time the applicable law requires.`,
@@ -144,7 +144,7 @@ const getSections = (email: string): LegalSection[] => [
   {
     id: 'contact-us',
     icon: Mail,
-    title: 'Contact and Updates',
+    title: 'Contact and updates',
     body: [
       `To exercise your privacy rights or ask questions, email **${email}** with the subject “Privacy Request”.`,
       'We may update this policy from time to time. Updated versions are posted on this page with a revised effective date.',

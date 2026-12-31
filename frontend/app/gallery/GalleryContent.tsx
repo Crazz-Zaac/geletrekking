@@ -69,7 +69,7 @@ function Chip({
         'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
         small ? 'h-8 px-3 text-xs' : 'h-9 px-4 text-sm',
         active
-          ? 'border-primary bg-primary text-primary-foreground'
+          ? 'border-primary bg-cta text-white'
           : 'border-border bg-background text-foreground hover:border-primary/40 hover:bg-primary/5'
       )}
     >
@@ -198,11 +198,11 @@ export function GalleryContent({ photos, heroImageUrl }: GalleryContentProps) {
         ) : null}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />
         <div className="container relative mx-auto px-4 py-12 md:px-6 md:py-16">
-          <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white/75">
+          <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-white/75">
             <Camera className="h-3.5 w-3.5" />
             From our treks
           </p>
-          <h1 className="text-3xl font-bold text-white md:text-5xl">Trek Gallery</h1>
+          <h1 className="text-3xl font-light text-white md:text-5xl">Trek gallery</h1>
           <p className="mt-2 max-w-xl text-sm text-white/80 md:text-base">
             {allPhotos.length} photos from the trail
             {subtitleRegions.length ? ` across ${subtitleRegions.join(', ')} and beyond` : ''}, taken by
@@ -271,7 +271,7 @@ export function GalleryContent({ photos, heroImageUrl }: GalleryContentProps) {
               <button
                 type="button"
                 onClick={() => setFilter({})}
-                className="mt-5 inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                className="mt-5 inline-flex h-10 items-center rounded-lg bg-cta px-5 text-sm font-semibold text-white hover:bg-cta-hover"
               >
                 See all photos
               </button>
@@ -314,10 +314,10 @@ export function GalleryContent({ photos, heroImageUrl }: GalleryContentProps) {
                           loading={index < 4 ? 'eager' : 'lazy'}
                           onError={() => markFailed(photo.id)}
                           sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
-                          className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"
+                          className="h-auto w-full transition-transform duration-500"
                         />
                         <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 pt-10 text-left opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-                          <span className="block text-[11px] font-semibold uppercase tracking-wider text-white/75">
+                          <span className="block text-[11px] font-semibold text-white/75">
                             {photo.region}
                           </span>
                           <span className="block text-sm font-semibold leading-snug text-white">
@@ -336,7 +336,7 @@ export function GalleryContent({ photos, heroImageUrl }: GalleryContentProps) {
                   <button
                     type="button"
                     onClick={() => setVisibleCount((count) => Math.min(count + PAGE_SIZE, filtered.length))}
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-border px-5 text-sm font-semibold hover:bg-muted"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-5 text-sm font-semibold hover:bg-muted"
                   >
                     Show more photos
                   </button>
@@ -355,14 +355,14 @@ export function GalleryContent({ photos, heroImageUrl }: GalleryContentProps) {
             <div className="flex flex-wrap gap-2">
               <a
                 href="mailto:info@geletrekking.com?subject=My%20trek%20photos"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-background px-5 text-sm font-semibold hover:bg-muted"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-background px-5 text-sm font-semibold hover:bg-muted"
               >
                 <Mail className="h-4 w-4" />
                 Share your photos
               </a>
               <Link
                 href="/destinations"
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-cta px-5 text-sm font-semibold text-white hover:bg-cta-hover"
               >
                 Find your trek
                 <ArrowRight className="h-4 w-4" />
@@ -528,7 +528,7 @@ function Lightbox({
 
       <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-3 md:px-6">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-white/60">
+          <p className="inline-flex items-center gap-1 text-xs font-semibold text-white/60">
             <MapPin className="h-3.5 w-3.5" />
             {photo.region}
           </p>
@@ -540,7 +540,7 @@ function Lightbox({
         {photo.trekSlug ? (
           <Link
             href={`/trek/${photo.trekSlug}`}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-white/90"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-white/90"
           >
             View this trek
             <ArrowRight className="h-4 w-4" />

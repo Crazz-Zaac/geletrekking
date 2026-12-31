@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { cache } from 'react'
 import Link from 'next/link'
+import { ASK_LABEL, askHref } from '@/lib/cta'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, BookOpen, Eye, CalendarDays } from 'lucide-react'
 import { Navbar } from '@/components/navbar'
@@ -139,7 +140,7 @@ export default async function GuideDetailPage({ params }: GuideDetailPageProps) 
             <div>
               <Card className="border-border/70 shadow-sm overflow-hidden">
                 <div className="border-b border-border/60 bg-muted/20 px-8 md:px-10 py-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Guide Content</p>
+                  <p className="text-xs font-semibold text-muted-foreground">Guide content</p>
                 </div>
                 <div className="p-8 md:p-10">
                   <GuideContent html={contentHtml} />
@@ -147,14 +148,14 @@ export default async function GuideDetailPage({ params }: GuideDetailPageProps) 
               </Card>
 
               {/* Related Actions */}
-              <Card className="mt-8 border-border/70 p-5 md:p-6 bg-gradient-to-br from-primary/5 via-background to-emerald-500/5">
+              <Card className="mt-8 border-border/70 p-5 md:p-6 bg-white">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div>
-                    <h3 className="text-base md:text-lg font-semibold text-foreground">Need personalized trek advice?</h3>
+                    <h3 className="text-base md:text-lg font-medium text-foreground">Need personalized trek advice?</h3>
                     <p className="text-sm text-muted-foreground mt-1">Our team can help you turn this guide into a real itinerary.</p>
                   </div>
-                  <Link href="/contact" className="shrink-0">
-                    <Button>Talk to a Trek Expert</Button>
+                  <Link href={askHref()} className="shrink-0">
+                    <Button>{ASK_LABEL}</Button>
                   </Link>
                 </div>
               </Card>
@@ -165,9 +166,9 @@ export default async function GuideDetailPage({ params }: GuideDetailPageProps) 
                     Browse all guides
                   </Button>
                 </Link>
-                <Link href="/contact" className="block">
+                <Link href={askHref()} className="block">
                   <Button className="w-full">
-                    Have questions? Contact us
+                    {ASK_LABEL}
                   </Button>
                 </Link>
               </div>
@@ -179,16 +180,6 @@ export default async function GuideDetailPage({ params }: GuideDetailPageProps) 
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 backdrop-blur md:hidden">
-        <div className="container mx-auto px-4 py-3 grid grid-cols-2 gap-2">
-          <Link href="/contact" className="block">
-            <Button className="w-full">Talk to Expert</Button>
-          </Link>
-          <Link href="/guides" className="block">
-            <Button variant="outline" className="w-full">More Guides</Button>
-          </Link>
-        </div>
-      </div>
 
       <Footer />
     </>

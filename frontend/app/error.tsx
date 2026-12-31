@@ -28,7 +28,7 @@ export default function Error({ error, reset }: ErrorProps) {
 
         {/* Error Content */}
         <div className="space-y-3">
-          <h1 className="text-3xl font-bold text-foreground">
+          <h1 className="text-3xl font-light text-foreground">
             Oops! Something went wrong
           </h1>
           <p className="text-muted-foreground text-base">
@@ -39,8 +39,8 @@ export default function Error({ error, reset }: ErrorProps) {
         {/* Error Details (Development) */}
         {process.env.NODE_ENV === 'development' && error.message && (
           <div className="bg-muted p-4 rounded-lg text-left space-y-2 border border-border">
-            <p className="text-xs font-semibold text-muted-foreground uppercase">
-              Error Details (Dev Only)
+            <p className="text-xs font-semibold text-muted-foreground">
+              Error details (dev only)
             </p>
             <p className="text-sm font-mono text-destructive break-words">
               {error.message}
@@ -60,7 +60,7 @@ export default function Error({ error, reset }: ErrorProps) {
             className="w-full"
             size="lg"
           >
-            Try Again
+            Try again
           </Button>
           <div className="flex gap-2">
             <Button
@@ -70,7 +70,7 @@ export default function Error({ error, reset }: ErrorProps) {
             >
               <button onClick={() => window.history.back()}>
                 <ArrowLeft className="w-4 h-4" />
-                Go Back
+                Go back
               </button>
             </Button>
             <Button

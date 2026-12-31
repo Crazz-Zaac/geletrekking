@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
-import { Inter, Playfair_Display } from 'next/font/google'
+import { Roboto, Roboto_Mono } from 'next/font/google'
 import { CookieConsentProvider } from '@/components/cookie-consent'
 import { FloatingContact } from '@/components/floating-contact'
-import { ScrollToTop } from '@/components/scroll-to-top'
 import { JsonLd } from '@/components/json-ld'
 import { absoluteUrl, organizationJsonLd, SITE_URL, websiteJsonLd } from '@/lib/seo'
 import { getCachedAbout, getCachedPublicSettings, getCachedRegistrationsAffiliations, getCachedTrekLinks } from '@/lib/api'
@@ -10,20 +9,22 @@ import { TrekLinksProvider } from '@/components/trek-links'
 import { MotionProvider } from '@/components/motion-provider'
 import './globals.css'
 
-const inter = Inter({
+// Brand fonts: Roboto Light (300) for big headings, Regular for everything
+// else (500 for buttons and emphasis); Roboto Mono for prices, dates and altitudes.
+const roboto = Roboto({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['300', '400', '500'],
+  variable: '--font-roboto',
   display: 'swap',
 })
 
-const playfair = Playfair_Display({
+const robotoMono = Roboto_Mono({
   subsets: ['latin'],
-  // Static weights instead of the 400–900 variable font. Pages download only
-  // the weights they use: bold for headings site-wide, regular in blog posts.
-  weight: ['400', '700'],
-  variable: '--font-playfair',
+  weight: ['400', '500'],
+  variable: '--font-roboto-mono',
   display: 'swap',
 })
+
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -87,7 +88,7 @@ export default async function RootLayout({
   ])
 
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en" className={`${roboto.variable} ${robotoMono.variable}`}>
       <body className="font-sans antialiased">
         <MotionProvider>
         <CookieConsentProvider>
@@ -95,7 +96,6 @@ export default async function RootLayout({
         <JsonLd data={[organizationJsonLd(settings, { registrations, team: about?.teamMembers }), websiteJsonLd()]} />
         {children}
         <FloatingContact />
-        <ScrollToTop />
         </TrekLinksProvider>
         </CookieConsentProvider>
         </MotionProvider>

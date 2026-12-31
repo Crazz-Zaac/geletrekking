@@ -116,8 +116,8 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
               )}
             </div>
             <div className="max-w-2xl space-y-4">
-              <p className="text-sm font-semibold uppercase tracking-widest text-primary">Author</p>
-              <h1 className="font-serif text-4xl font-bold text-foreground md:text-5xl">{member.name}</h1>
+              <p className="text-sm font-semibold text-primary">Author</p>
+              <h1 className="font-serif text-4xl font-light text-foreground md:text-5xl">{member.name}</h1>
               <p className="text-lg text-muted-foreground">{member.role}, Gele Trekking</p>
               {member.description ? <p className="leading-relaxed text-muted-foreground">{member.description}</p> : null}
             </div>
@@ -128,7 +128,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
           <div className="space-y-10 lg:col-span-2">
             {facts.length > 0 || credentials.length > 0 ? (
               <section className="space-y-4">
-                <h2 className="font-serif text-2xl font-bold text-foreground">Experience and licences</h2>
+                <h2 className="font-serif text-2xl font-light text-foreground">Experience and licences</h2>
                 <ul className="space-y-3 text-muted-foreground">
                   {facts.map((fact) => (
                     <li key={fact} className="flex gap-3">
@@ -148,7 +148,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
 
             {treksLed.length > 0 ? (
               <section className="space-y-4">
-                <h2 className="font-serif text-2xl font-bold text-foreground">Treks {member.name.split(' ')[0]} has led</h2>
+                <h2 className="font-serif text-2xl font-light text-foreground">Treks {member.name.split(' ')[0]} has led</h2>
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {treksLed.map((trek) => (
                     <li key={trek.id}>
@@ -171,7 +171,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
           <aside className="space-y-4">
             {articles.length > 0 ? (
               <div className="rounded-lg border border-border bg-card p-5">
-                <h2 className="text-xs font-semibold uppercase tracking-widest text-primary">Articles by {member.name.split(' ')[0]}</h2>
+                <h2 className="text-xs font-medium text-primary">Articles by {member.name.split(' ')[0]}</h2>
                 <ul className="mt-4 space-y-3 text-sm">
                   {articles.slice(0, 12).map((post) => (
                     <li key={post.id}>

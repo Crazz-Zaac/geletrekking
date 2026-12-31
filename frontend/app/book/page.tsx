@@ -28,10 +28,10 @@ export default async function BookPage() {
               <div className="absolute inset-0 bg-black/60" />
             </div>
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-accent/10 to-background" />
+            <div className="absolute inset-0 bg-white" />
           )}
           <div className="container relative z-10 mx-auto px-4 md:px-6 text-center">
-            <h1 className={heroImageUrl ? "text-4xl md:text-5xl font-bold text-white text-balance" : "text-4xl md:text-5xl font-bold text-foreground text-balance"}>Pre-booking Form</h1>
+            <h1 className={heroImageUrl ? "text-4xl md:text-5xl font-light text-white text-balance" : "text-4xl md:text-5xl font-light text-foreground text-balance"}>Pre-booking Form</h1>
           </div>
         </section>
 
@@ -55,7 +55,7 @@ export default async function BookPage() {
                   <div key={title} className="flex items-start gap-3">
                     <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                     <div>
-                      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+                      <h3 className="text-sm font-medium text-foreground">{title}</h3>
                       <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{text}</p>
                     </div>
                   </div>

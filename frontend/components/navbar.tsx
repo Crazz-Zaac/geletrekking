@@ -8,6 +8,8 @@ import {
   ChevronDown,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { usePathname } from 'next/navigation'
+import { ASK_LABEL, ASK_SECTION_ID, ASK_TREK_LABEL, askHref } from '@/lib/cta'
 import { useTrekLinks } from '@/components/trek-links'
 import { GlobalAlertBanner } from '@/components/global-alert-banner'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
@@ -34,7 +36,18 @@ type DestinationChild = { label: string; href: string }
 const sortDestinationChildren = (items: DestinationChild[]) =>
   [...items].sort((a, b) => a.label.localeCompare(b.label))
 
+/** "GELE TREKKING" (as stored in the admin) reads as "Gele Trekking": no all-caps labels. */
+function displaySiteName(name?: string) {
+  const value = name?.trim() || 'Gele Trekking'
+  return value === value.toUpperCase() ? value.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase()) : value
+}
+
 export function Navbar() {
+  // One main button: on a trek page it asks about that trek (its own form, #ask).
+  const pathname = usePathname() || ""
+  const onTrekPage = pathname.startsWith("/trek/")
+  const askLink = onTrekPage ? `#${ASK_SECTION_ID}` : askHref()
+  const askLabel = onTrekPage ? ASK_TREK_LABEL : ASK_LABEL
   const { settings, social } = useSiteSettings()
   const activitiesEnabled = settings.navigation?.activitiesEnabled ?? true
 
@@ -187,31 +200,28 @@ export function Navbar() {
     <>
     <header
       className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-        scrolled
-          ? 'bg-[oklch(0.15_0.02_240/0.97)] backdrop-blur-md shadow-lg'
-          : 'bg-[oklch(0.15_0.02_240/0.55)] backdrop-blur-sm'
+        'fixed top-0 left-0 right-0 z-50 transition-colors duration-300',
+        // See-through only over the photo heroes (homepage, trek pages); solid navy elsewhere.
+        scrolled || !(pathname === '/' || onTrekPage)
+          ? 'bg-brand-night/95 backdrop-blur-md'
+          : 'bg-brand-night/55 backdrop-blur-sm'
       )}
     >
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 group shrink-0">
+        <Link href="/" className="flex min-h-11 items-center gap-2 group shrink-0">
           <Image
             src={settings.logoUrl || '/geletrekking.png'}
             alt={settings.siteName || 'Gele Trekking'}
             width={36}
             height={36}
-            className="w-9 h-9 rounded-lg object-cover border border-white/20 shadow"
+            className="h-9 w-9 rounded-md bg-white object-cover"
             loading="eager"
           />
-          <div className="hidden sm:block">
-            <div className="font-bold text-white text-sm leading-tight tracking-widest uppercase group-hover:text-accent transition-colors">
-              {settings.siteName || 'GELE TREKKING'}
-            </div>
-            <div className="text-white/50 text-[8px] uppercase tracking-[2px] leading-tight">
-              Walk · Explore · Discover
-            </div>
-          </div>
+          {/* The name shows on phones too. All-caps names from the admin are shown in normal case. */}
+          <span className="text-[17px] font-medium leading-tight text-white transition-colors group-hover:text-white/80">
+            {displaySiteName(settings.siteName)}
+          </span>
         </Link>
 
         {/* Desktop Nav */}
@@ -226,13 +236,13 @@ export function Navbar() {
             </Link>
           </li>
 
-          {/* About Us */}
+          {/* About us */}
           <li>
             <Link
               href="/about"
               className="px-2.5 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 rounded-md transition-colors whitespace-nowrap"
             >
-              About Us
+              About us
             </Link>
           </li>
 
@@ -260,7 +270,7 @@ export function Navbar() {
               >
                 <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden w-[calc(100vw-3rem)] max-w-6xl">
                   <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/70">
-                    <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold">Popular Destinations</p>
+                    <p className="text-xs text-gray-500 font-semibold">Popular destinations</p>
                   </div>
                   <div className="p-4 max-h-[calc(100vh-10rem)] overflow-y-auto">
                   {destinationChildren.length > 0 ? (
@@ -286,7 +296,7 @@ export function Navbar() {
                       className="inline-block text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
                       onClick={() => setOpenDropdown(null)}
                     >
-                      View All Destinations →
+                      View all destinations
                     </Link>
                   </div>
                 </div>
@@ -321,7 +331,7 @@ export function Navbar() {
                     <div className="grid grid-cols-3 gap-8 p-8">
                       {activityColumns.map((column) => (
                         <div key={column.title}>
-                          <h3 className="font-bold text-gray-900 text-sm uppercase tracking-wider mb-4">
+                          <h3 className="font-medium text-gray-900 text-sm mb-4">
                             {column.title}
                           </h3>
                           <div className="space-y-3">
@@ -364,7 +374,7 @@ export function Navbar() {
                         className="inline-block text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
                         onClick={() => setOpenDropdown(null)}
                       >
-                        View All Activities →
+                        View all activities
                       </Link>
                     </div>
                   </div>
@@ -373,33 +383,33 @@ export function Navbar() {
             </li>
           )}
 
-          {/* Plan Your Trip - Mega Menu */}
+          {/* Plan your trip - Mega Menu */}
           <li
             className="relative"
-            onMouseEnter={() => openMenu('Plan Your Trip')}
+            onMouseEnter={() => openMenu('Plan your trip')}
             onMouseLeave={closeMenuWithDelay}
           >
             <Link href="/guides" onClick={() => setOpenDropdown(null)} className="flex items-center gap-1 px-2.5 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 rounded-md transition-colors whitespace-nowrap">
-              Plan Your Trip
+              Plan your trip
               <ChevronDown
                 className={cn(
                   'w-3.5 h-3.5 transition-transform duration-200',
-                  openDropdown === 'Plan Your Trip' && 'rotate-180'
+                  openDropdown === 'Plan your trip' && 'rotate-180'
                 )}
               />
             </Link>
 
-            {openDropdown === 'Plan Your Trip' && (
+            {openDropdown === 'Plan your trip' && (
               <div
                 className="absolute top-full left-1/2 -translate-x-1/2 pt-2"
-                onMouseEnter={() => openMenu('Plan Your Trip')}
+                onMouseEnter={() => openMenu('Plan your trip')}
                 onMouseLeave={closeMenuWithDelay}
               >
                 <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden w-screen max-w-4xl">
                   <div className="grid grid-cols-3 gap-8 p-8">
                     {guideColumns.map((column) => (
                       <div key={column.title}>
-                        <h3 className="font-bold text-gray-900 text-sm uppercase tracking-wider mb-4">
+                        <h3 className="font-medium text-gray-900 text-sm mb-4">
                           {column.title}
                         </h3>
                         <div className="space-y-3">
@@ -453,7 +463,7 @@ export function Navbar() {
                       className="inline-block text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
                       onClick={() => setOpenDropdown(null)}
                     >
-                      View All Guides →
+                      View all guides
                     </Link>
                   </div>
                 </div>
@@ -512,20 +522,20 @@ export function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="w-8 h-8 rounded-full text-white/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
+                className="w-8 h-8 rounded-md text-white/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
               >
                 <Icon className="w-4 h-4" />
               </a>
             ))}
           </div>
           <Link
-            href="/book"
-            className="hidden md:inline-flex items-center gap-1 bg-accent text-accent-foreground text-sm font-semibold px-4 py-2 rounded-lg hover:bg-accent/90 transition-colors whitespace-nowrap"
+            href={askLink}
+            className="hidden md:inline-flex h-9 items-center rounded-lg bg-brand-button px-3.5 text-sm font-medium text-white transition-colors hover:bg-brand-button-hover whitespace-nowrap"
           >
-            Book Now
+            {askLabel}
           </Link>
           <button
-            className="xl:hidden p-2 rounded-md text-white hover:bg-white/10 transition-colors"
+            className="xl:hidden flex h-11 w-11 items-center justify-center rounded-md text-white hover:bg-white/10 transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
           >
@@ -536,7 +546,7 @@ export function Navbar() {
 
       {/* Mobile Nav */}
       {mobileOpen && (
-        <div className="xl:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-[oklch(0.15_0.02_240/0.98)] backdrop-blur-md border-t border-white/10">
+        <div className="xl:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-brand-night backdrop-blur-md border-t border-white/10">
           <div className="px-4 py-4 space-y-1">
             <Link
               href="/"
@@ -550,7 +560,7 @@ export function Navbar() {
               className="block px-3 py-2.5 text-white font-medium hover:bg-white/10 rounded-md transition-colors"
               onClick={() => setMobileOpen(false)}
             >
-              About Us
+              About us
             </Link>
 
             {/* Mobile Destinations */}
@@ -598,7 +608,7 @@ export function Navbar() {
                     <Link
                       key={child.label}
                       href={child.href}
-                      className="block px-3 py-2 text-white/70 text-sm hover:text-white hover:bg-white/10 rounded-md transition-colors"
+                      className="block px-3 py-3 text-white/70 text-sm hover:text-white hover:bg-white/10 rounded-md transition-colors"
                       onClick={() => {
                         setMobileOpen(false)
                         setExpandedMobileMenu(new Set())
@@ -645,7 +655,7 @@ export function Navbar() {
                         <Link
                           key={activity._id}
                           href={activity.slug ? `/activities/${activity.slug}` : '/activities'}
-                          className="block px-3 py-2 text-white/70 text-sm hover:text-white hover:bg-white/10 rounded-md transition-colors"
+                          className="block px-3 py-3 text-white/70 text-sm hover:text-white hover:bg-white/10 rounded-md transition-colors"
                           onClick={() => {
                             setMobileOpen(false)
                             setExpandedMobileMenu(new Set())
@@ -660,7 +670,7 @@ export function Navbar() {
               </div>
             )}
 
-            {/* Mobile Plan Your Trip */}
+            {/* Mobile Plan your trip */}
             <div>
               <div className="flex items-center">
                 <Link
@@ -671,14 +681,14 @@ export function Navbar() {
                     setExpandedMobileMenu(new Set())
                   }}
                 >
-                  Plan Your Trip
+                  Plan your trip
                 </Link>
                 <button
                   type="button"
                   className="flex h-11 w-11 items-center justify-center text-white hover:bg-white/10 rounded-md transition-colors"
                   onClick={() => toggleMobileMenu('guides')}
                   aria-expanded={isMobileMenuExpanded('guides')}
-                  aria-label="Show Plan Your Trip menu"
+                  aria-label="Show Plan your trip menu"
                 >
                   <ChevronDown
                     className={cn(
@@ -706,7 +716,7 @@ export function Navbar() {
                       <Link
                         key={guide._id || guide.id || guide.slug}
                         href={`/guides/${guide.slug}`}
-                        className="block px-3 py-2 text-white/70 text-sm hover:text-white hover:bg-white/10 rounded-md transition-colors"
+                        className="block px-3 py-3 text-white/70 text-sm hover:text-white hover:bg-white/10 rounded-md transition-colors"
                         onClick={() => {
                           setMobileOpen(false)
                           setExpandedMobileMenu(new Set())
@@ -758,18 +768,18 @@ export function Navbar() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="w-9 h-9 rounded-full text-white/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
+                    className="w-11 h-11 rounded-md text-white/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
                   >
                     <Icon className="w-4 h-4" />
                   </a>
                 ))}
               </div>
               <Link
-                href="/book"
-                className="flex justify-center bg-accent text-accent-foreground font-semibold px-4 py-3 rounded-lg hover:bg-accent/90 transition-colors"
+                href={askLink}
+                className="flex min-h-12 items-center justify-center rounded-[10px] bg-brand-button px-4 font-medium text-white transition-colors hover:bg-brand-button-hover"
                 onClick={() => setMobileOpen(false)}
               >
-                Book a Trek
+                {askLabel}
               </Link>
             </div>
           </div>

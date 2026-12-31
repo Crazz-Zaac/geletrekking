@@ -77,10 +77,10 @@ export function PackingListClient({ sections }: { sections: PackingSection[] }) 
 
   return (
     <>
-      <section className="border-b border-border bg-gradient-to-br from-primary/15 via-accent/10 to-background py-10 md:py-14 print:border-0 print:bg-none print:py-4">
+      <section className="border-b border-border bg-white py-10 md:py-14 print:border-0 print:bg-none print:py-4">
         <div className="container mx-auto max-w-4xl px-4 md:px-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary print:hidden">Free download</p>
-          <h1 className="mt-4 font-serif text-4xl font-bold text-foreground text-balance md:text-5xl print:mt-0 print:text-3xl">Nepal trekking packing list</h1>
+          <p className="text-xs font-semibold text-primary print:hidden">Free download</p>
+          <h1 className="mt-4 font-serif text-4xl font-light text-foreground text-balance md:text-5xl print:mt-0 print:text-3xl">Nepal trekking packing list</h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg print:hidden">
             {total} essentials for a teahouse trek in the Himalayas, grouped so you can tick them off as you pack. Print it or save it as a PDF.
           </p>
@@ -96,7 +96,7 @@ export function PackingListClient({ sections }: { sections: PackingSection[] }) 
           ) : !unlocked ? (
             <div className="grid gap-8 md:grid-cols-[1fr_22rem]">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">What&apos;s inside</h2>
+                <h2 className="text-lg font-medium text-foreground">What&apos;s inside</h2>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                   {sections.map((section) => (
                     <li key={section.title} className="rounded-xl border border-border bg-card p-4">
@@ -126,7 +126,7 @@ export function PackingListClient({ sections }: { sections: PackingSection[] }) 
                   <span>Also send me occasional trek tips and offers. I can unsubscribe at any time.</span>
                 </label>
                 {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-                <button type="submit" disabled={submitting} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
+                <button type="submit" disabled={submitting} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-cta px-4 text-sm font-semibold text-white hover:bg-cta-hover disabled:opacity-60">
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
                   Open the packing list
                 </button>
@@ -146,7 +146,7 @@ export function PackingListClient({ sections }: { sections: PackingSection[] }) 
                   <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted">
                     <RotateCcw className="h-4 w-4" /> Reset
                   </button>
-                  <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+                  <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-lg bg-cta px-4 py-2 text-sm font-semibold text-white hover:bg-cta-hover">
                     <Printer className="h-4 w-4" /> Print / Save as PDF
                   </button>
                 </div>
@@ -154,7 +154,7 @@ export function PackingListClient({ sections }: { sections: PackingSection[] }) 
               <div className="grid gap-5 md:grid-cols-2 print:grid-cols-2 print:gap-3">
                 {sections.map((section) => (
                   <section key={section.title} className="break-inside-avoid rounded-2xl border border-border bg-card p-5 print:rounded-none print:border-0 print:p-0">
-                    <h2 className="text-base font-semibold text-foreground">{section.title}</h2>
+                    <h2 className="text-base font-medium text-foreground">{section.title}</h2>
                     <ul className="mt-3 space-y-1.5">
                       {section.items.map((item) => {
                         const key = `${section.title}::${item}`

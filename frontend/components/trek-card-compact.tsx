@@ -54,7 +54,7 @@ export function TrekCardCompact({ trek, className }: { trek: TrekCardData; class
     <Link
       href={getTrekPath(trek)}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+        'group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-colors duration-300   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none ',
         className
       )}
     >
@@ -65,16 +65,16 @@ export function TrekCardCompact({ trek, className }: { trek: TrekCardData; class
           alt={trek.title}
           fill
           loading="lazy"
-          className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+          className="object-cover transition-transform duration-500 motion-reduce:transition-none"
           sizes="(max-width: 639px) 80vw, (max-width: 1023px) 45vw, 400px"
           quality={60}
         />
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent" aria-hidden="true" />
-        <span className={cn('absolute rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm', hasOffer ? 'bottom-3 right-3' : 'left-3 top-3')}>
+        <span className={cn('absolute rounded-lg bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm', hasOffer ? 'bottom-3 right-3' : 'left-3 top-3')}>
           {trek.region}
         </span>
         {hasOffer && trek.offerDiscountPercent ? (
-          <span className="absolute right-3 top-3 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white shadow">
+          <span className="absolute right-3 top-3 rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white shadow">
             {trek.offerDiscountPercent}% off
           </span>
         ) : null}
@@ -87,7 +87,7 @@ export function TrekCardCompact({ trek, className }: { trek: TrekCardData; class
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="font-serif text-lg font-bold leading-snug text-foreground line-clamp-2 transition-colors group-hover:text-primary">
+        <h3 className="font-serif text-lg font-light leading-snug text-foreground line-clamp-2 transition-colors group-hover:text-primary">
           {trek.title}
         </h3>
         <div className="mb-3 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -113,7 +113,7 @@ export function TrekCardCompact({ trek, className }: { trek: TrekCardData; class
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <ShareTrek title={trek.title} path={getTrekPath(trek)} />
-            <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition-all group-hover:gap-2">
+            <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition-colors group-hover:gap-2">
               Details
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>

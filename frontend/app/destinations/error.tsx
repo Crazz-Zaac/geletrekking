@@ -25,7 +25,7 @@ export default function DestinationsError({ error, reset }: ErrorProps) {
         </div>
 
         <div className="space-y-3">
-          <h1 className="text-3xl font-bold text-foreground">
+          <h1 className="text-3xl font-light text-foreground">
             Unable to Load Destinations
           </h1>
           <p className="text-muted-foreground text-base">
@@ -35,8 +35,8 @@ export default function DestinationsError({ error, reset }: ErrorProps) {
 
         {process.env.NODE_ENV === 'development' && error.message && (
           <div className="bg-muted p-4 rounded-lg text-left space-y-2 border border-border">
-            <p className="text-xs font-semibold text-muted-foreground uppercase">
-              Error Details
+            <p className="text-xs font-semibold text-muted-foreground">
+              Error details
             </p>
             <p className="text-sm font-mono text-destructive break-words">
               {error.message}
@@ -46,12 +46,12 @@ export default function DestinationsError({ error, reset }: ErrorProps) {
 
         <div className="flex flex-col gap-3 pt-4">
           <Button onClick={reset} className="w-full" size="lg">
-            Try Again
+            Try again
           </Button>
           <Button variant="outline" className="w-full gap-2" asChild>
             <button onClick={() => window.history.back()}>
               <ArrowLeft className="w-4 h-4" />
-              Go Back
+              Go back
             </button>
           </Button>
         </div>

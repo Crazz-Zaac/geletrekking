@@ -32,7 +32,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="rounded-2xl border border-border bg-card p-5 md:p-6">
-      <h2 id={id} className="mb-3 text-xl font-semibold text-foreground">{title}</h2>
+      <h2 id={id} className="mb-3 text-xl font-medium text-foreground">{title}</h2>
       {children}
     </section>
   )
@@ -81,8 +81,8 @@ export default async function ImpressumPage() {
       <main className="min-h-screen bg-background pt-16">
         <section className="border-b border-border bg-muted/40">
           <div className="container mx-auto max-w-4xl px-4 py-10 md:px-6 md:py-14">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">Legal</p>
-            <h1 className="text-3xl font-bold text-foreground md:text-5xl">Impressum</h1>
+            <p className="mb-2 text-xs font-semibold text-primary">Legal</p>
+            <h1 className="text-3xl font-light text-foreground md:text-5xl">Impressum</h1>
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
               Legal notice: who runs this website and how to reach us.
             </p>
@@ -177,7 +177,7 @@ export default async function ImpressumPage() {
           <p className="text-sm text-muted-foreground">
             See also our{' '}
             <Link href="/terms-and-conditions" className="text-primary underline underline-offset-4 hover:text-primary/80">Terms &amp; Conditions</Link>,{' '}
-            <Link href="/privacy-policy" className="text-primary underline underline-offset-4 hover:text-primary/80">Privacy Policy</Link> and{' '}
+            <Link href="/privacy-policy" className="text-primary underline underline-offset-4 hover:text-primary/80">Privacy policy</Link> and{' '}
             <Link href="/disclaimer" className="text-primary underline underline-offset-4 hover:text-primary/80">Disclaimer</Link>.
           </p>
         </div>

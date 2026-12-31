@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowRight } from 'lucide-react'
 import { Input } from '@/components/ui/input'
+import { BlogPostPicker } from '@/components/admin/blog-post-picker'
 import {
   AdminPageHeader,
   Field,
@@ -16,7 +16,9 @@ import {
   useDirtyState,
   useUnsavedChangesWarning,
 } from '@/components/admin/form-kit'
-import { AdminHero, getAdminHero, updateAdminHero } from '@/lib/api'
+import { AdminHero, getAdminHero, getBlogs, updateAdminHero, type UiBlogPost } from '@/lib/api'
+import { ASK_LABEL, CALL_LABEL } from '@/lib/cta'
+import { DEFAULT_HERO_IMAGE } from '@/lib/home'
 import { getAdminToken } from '@/lib/admin-auth'
 import { cn } from '@/lib/utils'
 
@@ -27,10 +29,11 @@ const defaultHero: AdminHero = {
   overlay: '',
   ctaText: 'Explore Treks',
   ctaLink: '/destinations',
+  featuredGuides: [],
 }
 
 const OVERLAY_PRESETS = [
-  { label: 'None', value: '' },
+  { label: 'Navy (default)', value: '' },
   { label: 'Soft', value: 'linear-gradient(to bottom, rgba(0,0,0,0.25), rgba(0,0,0,0.45))' },
   { label: 'Dark', value: 'linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.75))' },
   { label: 'Bottom fade', value: 'linear-gradient(to bottom, rgba(0,0,0,0.1) 30%, rgba(0,0,0,0.8))' },
@@ -41,6 +44,7 @@ const normalizeHeroForm = (hero: AdminHero): AdminHero => ({
   ...hero,
   ctaText: hero.ctaText?.trim() || defaultHero.ctaText,
   ctaLink: hero.ctaLink?.trim() === '/optional-treks' ? '/destinations' : hero.ctaLink?.trim() || defaultHero.ctaLink,
+  featuredGuides: hero.featuredGuides ?? [],
 })
 
 export default function AdminHeroPage() {
@@ -50,6 +54,7 @@ export default function AdminHeroPage() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [customOverlay, setCustomOverlay] = useState(false)
+  const [blogPosts, setBlogPosts] = useState<UiBlogPost[]>([])
   const { dirty, markSaved, baseline } = useDirtyState(form)
   useUnsavedChangesWarning(dirty)
 
@@ -69,6 +74,10 @@ export default function AdminHeroPage() {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    getBlogs().then(setBlogPosts).catch(() => setBlogPosts([]))
+  }, [])
 
   useEffect(() => {
     void refresh()
@@ -101,12 +110,13 @@ export default function AdminHeroPage() {
     if (saved) setForm(saved)
   }
 
-  const background = `${form.overlay || ''}${form.overlay ? ', ' : ''}url('${form.backgroundImage || '/images/hero-himalaya.jpg'}')`
+  const overlay = form.overlay || 'linear-gradient(180deg, rgba(24,26,64,0.6) 0%, rgba(24,26,64,0.3) 45%, rgba(24,26,64,0.75) 100%)'
+  const background = `${overlay}, url('${form.backgroundImage || DEFAULT_HERO_IMAGE}')`
 
   return (
     <div className="space-y-8">
       <StatusToasts error={error} message={message} />
-      <AdminPageHeader title="Homepage hero" description="The first thing visitors see: headline, message, button and background photo." />
+      <AdminPageHeader title="Homepage hero" description="The first thing visitors see: headline, message and background photo. Also the three guides shown on the homepage." />
 
       {loading ? (
         <FormSkeleton rows={3} />
@@ -114,18 +124,18 @@ export default function AdminHeroPage() {
         <>
           {/* Live preview */}
           <section aria-label="Live preview" className="overflow-hidden rounded-xl border border-border shadow-sm">
-            <div className="relative flex min-h-64 items-center justify-center bg-cover bg-center px-6 py-12 text-center md:min-h-80" style={{ backgroundImage: background }}>
-              <div className="max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-400">Nepal&apos;s premier trekking company</p>
-                <h2 className="mt-3 whitespace-pre-line font-serif text-3xl font-bold leading-tight text-white drop-shadow md:text-5xl">
+            <div className="relative flex min-h-64 items-center bg-[#282c62] bg-cover bg-[50%_40%] px-6 py-12 md:min-h-80 md:px-10" style={{ backgroundImage: background }}>
+              <div className="max-w-xl">
+                <h2 className="whitespace-pre-line text-3xl font-light leading-tight text-white md:text-5xl">
                   {form.title || 'Your headline'}
                 </h2>
-                <p className="mx-auto mt-3 max-w-xl whitespace-pre-line text-sm text-white/85 md:text-base">
+                <p className="mt-3 max-w-xl whitespace-pre-line text-sm text-white/85 md:text-base">
                   {form.subtitle || 'Supporting message under the headline.'}
                 </p>
-                <span className="mt-6 inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-semibold text-white">
-                  {form.ctaText || 'Explore Treks'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </span>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  <span className="inline-flex h-10 items-center rounded-[10px] bg-[#d43f0d] px-4 text-sm font-medium text-white">{ASK_LABEL}</span>
+                  <span className="inline-flex h-10 items-center rounded-[10px] border border-white/35 px-4 text-sm font-medium text-white">{CALL_LABEL}</span>
+                </div>
               </div>
               <span className="absolute left-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-medium text-white">Live preview</span>
             </div>
@@ -137,7 +147,7 @@ export default function AdminHeroPage() {
               value={form.backgroundImage}
               onChange={(value) => set('backgroundImage', value)}
               size="hero"
-              hint="Phones crop the sides. Leave empty to use the default Himalaya photo."
+              hint="Phones crop the sides. Leave empty to use Gele at Everest Base Camp, 2016."
             />
             <div className="space-y-2">
               <p className="text-sm font-medium text-foreground">Darken overlay</p>
@@ -193,15 +203,15 @@ export default function AdminHeroPage() {
             </Field>
           </FormSection>
 
-          <FormSection title="Button" description="The main call to action under the message.">
-            <FieldGrid>
-              <Field label="Button text">
-                <Input className="h-10" placeholder="Explore Treks" value={form.ctaText || ''} onChange={(e) => set('ctaText', e.target.value)} />
-              </Field>
-              <Field label="Button link" hint="A page on this site, e.g. /destinations or /book.">
-                <Input className="h-10" placeholder="/destinations" value={form.ctaLink || ''} onChange={(e) => set('ctaLink', e.target.value)} />
-              </Field>
-            </FieldGrid>
+          <FormSection title="Trek guides on the homepage" description="The three blog posts in the homepage “Trek guides” block.">
+            <BlogPostPicker
+              posts={blogPosts}
+              value={form.featuredGuides ?? []}
+              onChange={(featuredGuides) => set('featuredGuides', featuredGuides)}
+              max={3}
+              description="Shown in this order. If you choose fewer than three, the newest posts fill the rest."
+              emptyText="No posts chosen: the three newest posts are shown."
+            />
           </FormSection>
 
           <SaveBar dirty={dirty} saving={saving} onSave={onSave} onDiscard={dirty ? onDiscard : undefined} saveLabel="Save hero" />

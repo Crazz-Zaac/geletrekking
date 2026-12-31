@@ -25,8 +25,8 @@ export default function GlobalError({
 
             {/* Error Content */}
             <div className="space-y-3">
-              <h1 className="text-3xl font-bold text-foreground">
-                Critical Error
+              <h1 className="text-3xl font-light text-foreground">
+                Critical error
               </h1>
               <p className="text-muted-foreground text-base">
                 A critical system error has occurred. Please try again or contact support if the problem persists.
@@ -36,8 +36,8 @@ export default function GlobalError({
             {/* Error Details (Development) */}
             {process.env.NODE_ENV === 'development' && error?.message && (
               <div className="bg-muted p-4 rounded-lg text-left space-y-2 border border-border">
-                <p className="text-xs font-semibold text-muted-foreground uppercase">
-                  Error Details (Dev Only)
+                <p className="text-xs font-semibold text-muted-foreground">
+                  Error details (dev only)
                 </p>
                 <p className="text-sm font-mono text-destructive break-words max-h-32 overflow-auto">
                   {error.message}
@@ -57,7 +57,7 @@ export default function GlobalError({
                 className="w-full"
                 size="lg"
               >
-                Try Again
+                Try again
               </Button>
               <Button
                 variant="outline"

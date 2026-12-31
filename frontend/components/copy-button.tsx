@@ -47,7 +47,7 @@ export function CopyButton({ value, label = 'Copy', className, iconOnly = false 
       aria-label={copied ? `${value} copied` : `Copy ${value}`}
       title={copied ? 'Copied' : `Copy ${value}`}
       className={cn(
-        'relative inline-flex shrink-0 items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        'relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-md sm:min-h-0 sm:min-w-0 border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         copied && 'border-emerald-300 text-emerald-700',
         className
       )}

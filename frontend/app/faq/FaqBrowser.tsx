@@ -6,6 +6,7 @@ import { BookOpen, CalendarDays, Check, Link2, Mail, Search, ShieldCheck, Backpa
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { CONTACT_EMAIL, GELE_CALL_URL, WHATSAPP_URL } from '@/lib/contact-links'
+import { ASK_LABEL, BUTTON_PRIMARY, BUTTON_QUIET_ON_PHOTO, CALL_LABEL, CALL_URL, askHref } from '@/lib/cta'
 import { FAQ_TOPICS, type FaqTopicId } from '@/lib/faq-topics'
 import { cn } from '@/lib/utils'
 
@@ -65,7 +66,7 @@ function Answer({ value }: { value: string }) {
       return
     }
     flush()
-    if (line.startsWith('## ')) blocks.push(<h3 key={index} className="font-bold text-foreground">{renderInline(line.slice(3))}</h3>)
+    if (line.startsWith('## ')) blocks.push(<h3 key={index} className="font-medium text-foreground">{renderInline(line.slice(3))}</h3>)
     else if (line.startsWith('> ')) blocks.push(<blockquote key={index} className="border-l-2 border-primary pl-3 italic">{renderInline(line.slice(2))}</blockquote>)
     else blocks.push(<p key={index}>{renderInline(line.replace(/^\d+\.\s+/, ''))}</p>)
   })
@@ -90,7 +91,7 @@ function CopyLink({ anchor }: { anchor: string }) {
           window.location.hash = anchor
         }
       }}
-      className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
     >
       {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Link2 className="h-3.5 w-3.5" />}
       {copied ? 'Link copied' : 'Copy link to this answer'}
@@ -114,10 +115,10 @@ function FaqList({
     <Accordion type="multiple" value={open} onValueChange={onOpenChange} className="w-full">
       {items.map((item) => (
         <AccordionItem key={item.anchor} value={item.anchor} id={item.anchor} className="scroll-mt-36 border-border">
-          <AccordionTrigger className="py-4 text-left text-base font-semibold leading-snug text-foreground hover:text-primary hover:no-underline md:text-[17px]">
+          <AccordionTrigger className="py-4 text-left text-base font-medium leading-snug text-foreground hover:text-primary hover:no-underline md:text-[17px]">
             <span>
               {showTopic ? (
-                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-primary">
+                <span className="mb-1 block text-[11px] font-semibold text-primary">
                   {FAQ_TOPICS.find((topic) => topic.id === item.topic)?.label}
                 </span>
               ) : null}
@@ -196,7 +197,7 @@ export function FaqBrowser({ items }: { items: FaqEntry[] }) {
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+              className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
             >
               <X className="h-4 w-4" />
             </button>
@@ -216,9 +217,9 @@ export function FaqBrowser({ items }: { items: FaqEntry[] }) {
                 aria-pressed={topic === entry.id}
                 onClick={() => setTopic(entry.id)}
                 className={cn(
-                  'inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors',
+                  'inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full sm:h-9 border px-4 text-sm font-medium transition-colors',
                   topic === entry.id
-                    ? 'border-primary bg-primary text-primary-foreground'
+                    ? 'border-primary bg-cta text-white'
                     : 'border-border bg-background text-foreground hover:border-primary/40 hover:bg-primary/5'
                 )}
               >
@@ -251,7 +252,7 @@ export function FaqBrowser({ items }: { items: FaqEntry[] }) {
         <div className="space-y-8">
           {visibleTopics.map((entry) => (
             <section key={entry.id} aria-labelledby={`topic-${entry.id}`}>
-              <h2 id={`topic-${entry.id}`} className="mb-2 text-lg font-bold text-foreground md:text-xl">
+              <h2 id={`topic-${entry.id}`} className="mb-2 text-lg font-medium text-foreground md:text-xl">
                 {entry.label}
               </h2>
               <div className="rounded-2xl border border-border bg-card px-5 md:px-6">
@@ -268,42 +269,19 @@ export function FaqBrowser({ items }: { items: FaqEntry[] }) {
 export function FaqSidebar() {
   return (
     <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-      <div className="rounded-2xl bg-slate-950 p-6 text-white">
-        <h2 className="text-lg font-bold">Still have a question?</h2>
+      <div className="rounded-2xl bg-brand-navy p-6 text-white">
+        <h2 className="text-lg font-medium">Still have a question?</h2>
         <p className="mt-2 text-sm leading-relaxed text-white/75">
           Ask Gele directly. Tell us your trek, dates and group size and you’ll get a practical, honest answer.
         </p>
-        <div className="mt-5 flex flex-col gap-2">
-          <a
-            href={GELE_CALL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground hover:bg-accent/90"
-          >
-            <CalendarDays className="h-4 w-4" />
-            Book a free 15-min call
-          </a>
-          <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1A7F45] px-4 text-sm font-semibold text-white hover:bg-[#156c3a]"
-          >
-            <WhatsAppIcon className="h-4 w-4" />
-            WhatsApp us
-          </a>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-4 text-sm font-semibold hover:bg-white/10"
-          >
-            <Mail className="h-4 w-4" />
-            {CONTACT_EMAIL}
-          </a>
+                <div className="mt-5 flex flex-wrap gap-3">
+          <Link href={askHref()} className={BUTTON_PRIMARY}>{ASK_LABEL}</Link>
+          <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={BUTTON_QUIET_ON_PHOTO}>{CALL_LABEL}</a>
         </div>
       </div>
 
       <nav aria-label="Helpful pages" className="rounded-2xl border border-border bg-card p-5">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Helpful reading</h2>
+        <h2 className="mb-3 text-sm font-medium text-muted-foreground">Helpful reading</h2>
         <ul className="space-y-1">
           {[
             { href: '/guides', label: 'Trek planning guides', icon: BookOpen },
@@ -312,7 +290,7 @@ export function FaqSidebar() {
             { href: '/terms-and-conditions', label: 'Booking terms & conditions', icon: FileText },
           ].map(({ href, label, icon: Icon }) => (
             <li key={href}>
-              <Link href={href} className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-foreground hover:bg-muted">
+              <Link href={href} className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-foreground hover:bg-muted">
                 <Icon className="h-4 w-4 text-primary" />
                 {label}
               </Link>

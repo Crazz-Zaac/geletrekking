@@ -7,6 +7,7 @@ import { JsonLd } from '@/components/json-ld'
 import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { LegalToc, LegalTocMobile, PrintButton } from '@/components/legal-toc'
 import { CONTACT_EMAIL, GELE_CALL_URL, WHATSAPP_URL } from '@/lib/contact-links'
+import { ASK_LABEL, BUTTON_PRIMARY, BUTTON_QUIET_ON_PHOTO, CALL_LABEL, CALL_URL, askHref } from '@/lib/cta'
 import { breadcrumbJsonLd } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
@@ -91,11 +92,11 @@ export function LegalDocument({
         {/* Header */}
         <section className="border-b border-border bg-muted/40 print:bg-transparent">
           <div className="container mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14">
-            <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
               <FileText className="h-3.5 w-3.5" />
               {eyebrow}
             </p>
-            <h1 className="max-w-3xl text-balance text-3xl font-bold text-foreground md:text-5xl">{title}</h1>
+            <h1 className="max-w-3xl text-balance text-3xl font-light text-foreground md:text-5xl">{title}</h1>
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">{intro}</p>
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
@@ -121,7 +122,7 @@ export function LegalDocument({
               <div className="sticky top-24">
                 <LegalToc items={toc} />
                 <div className="mt-6 border-t border-border pt-5">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Related</p>
+                  <p className="mb-2 text-xs font-semibold text-muted-foreground">Related</p>
                   <ul className="space-y-1.5 text-sm">
                     {RELATED.filter((doc) => doc.href !== path).map((doc) => (
                       <li key={doc.href}>
@@ -138,7 +139,7 @@ export function LegalDocument({
             <article className="min-w-0 max-w-3xl">
               {/* At a glance */}
               <section aria-labelledby="at-a-glance" className="rounded-2xl border border-border bg-card p-5 md:p-6">
-                <h2 id="at-a-glance" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                <h2 id="at-a-glance" className="text-sm font-medium text-muted-foreground">
                   {highlightsTitle}
                 </h2>
                 <ul className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -176,7 +177,7 @@ export function LegalDocument({
                   const Icon = section.icon
                   return (
                     <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} className="scroll-mt-24 py-8 first:pt-6">
-                      <h2 id={`${section.id}-title`} className="group flex items-start gap-3 text-xl font-bold text-foreground md:text-2xl">
+                      <h2 id={`${section.id}-title`} className="group flex items-start gap-3 text-xl font-light text-foreground md:text-2xl">
                         <span className="mt-1 inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md bg-muted px-1.5 text-xs font-bold tabular-nums text-muted-foreground">
                           {String(index + 1).padStart(2, '0')}
                         </span>
@@ -215,37 +216,14 @@ export function LegalDocument({
               <p className="rounded-xl bg-muted/50 p-5 text-sm leading-relaxed text-foreground/80">{closing}</p>
 
               {/* Questions */}
-              <div className="mt-8 rounded-2xl bg-slate-950 p-6 text-white md:p-8 print:hidden">
-                <h2 className="text-xl font-bold">Questions before you book?</h2>
+              <div className="mt-8 rounded-2xl bg-brand-navy p-6 text-white md:p-8 print:hidden">
+                <h2 className="text-xl font-medium">Questions before you book?</h2>
                 <p className="mt-2 max-w-xl text-sm text-white/75">
                   We’re happy to explain anything here in plain words. Ask us before you confirm your trek.
                 </p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <a
-                    href={GELE_CALL_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground hover:bg-accent/90"
-                  >
-                    <CalendarDays className="h-4 w-4" />
-                    Book a free call
-                  </a>
-                  <a
-                    href={WHATSAPP_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1A7F45] px-4 text-sm font-semibold text-white hover:bg-[#156c3a]"
-                  >
-                    <WhatsAppIcon className="h-4 w-4" />
-                    WhatsApp
-                  </a>
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-white/25 px-4 text-sm font-semibold hover:bg-white/10"
-                  >
-                    <Mail className="h-4 w-4" />
-                    {CONTACT_EMAIL}
-                  </a>
+                                <div className="mt-5 flex flex-wrap gap-3">
+                  <Link href={askHref()} className={BUTTON_PRIMARY}>{ASK_LABEL}</Link>
+                  <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={BUTTON_QUIET_ON_PHOTO}>{CALL_LABEL}</a>
                 </div>
               </div>
 
@@ -254,7 +232,7 @@ export function LegalDocument({
                   <Link
                     key={doc.href}
                     href={doc.href}
-                    className={cn('inline-flex h-9 items-center rounded-full border border-border px-4 text-sm font-medium text-foreground hover:bg-muted')}
+                    className={cn('inline-flex h-9 items-center rounded-lg border border-border px-4 text-sm font-medium text-foreground hover:bg-muted')}
                   >
                     {doc.label}
                   </Link>

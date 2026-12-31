@@ -24,7 +24,7 @@ function pageList(current: number, count: number): Array<number | null> {
 /** Plain links (crawlable): /blog, /blog?page=2, … */
 export function BlogPagination({ page, pageCount }: { page: number; pageCount: number }) {
   if (pageCount <= 1) return null
-  const linkClass = 'inline-flex h-10 min-w-10 items-center justify-center gap-1 rounded-full border border-border px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+  const linkClass = 'inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-border px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
   return (
     <nav aria-label="Blog pages" className="flex flex-col items-center gap-3">
       <div className="flex flex-wrap items-center justify-center gap-2">

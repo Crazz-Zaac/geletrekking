@@ -1,84 +1,54 @@
-import { COMPANY_FOUNDING_STORY } from '@/lib/site-metrics'
+import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Shield, Users, Leaf, Award, Clock, MapPin } from 'lucide-react'
+import type { AdminAboutTeamMember } from '@/lib/api'
+import { COMPANY_FOUNDED_YEAR, FOUNDER_LEADER_SINCE_YEAR, FOUNDER_SINCE_YEAR } from '@/lib/site-metrics'
 
-const reasons: { Icon: typeof Shield; title: string; description: string; link?: { href: string; label: string } }[] = [
-  {
-    Icon: Shield,
-    title: 'Safety Comes First',
-    description:
-      'Our licensed guides are trained in wilderness first aid and high-altitude safety. We carry emergency oxygen and prioritize your well-being on every trek.',
-  },
-  {
-    Icon: Users,
-    title: 'Local Expert Guides',
-    description:
-      'Led by experienced Sherpa and Nepali guides who know the mountains, culture, and trails deeply — making your journey safer and more meaningful.',
-  },
-  {
-    Icon: Leaf,
-    title: 'Responsible Trekking',
-    description:
-      'We follow responsible tourism practices, support fair porter treatment, and work closely with local communities across the Himalayas.',
-  },
-  {
-    Icon: Award,
-    title: 'Licensed & Reliable',
-    description:
-      'Officially registered with the Nepal Tourism Board and affiliated with TAAN, offering professional and dependable trekking experiences.',
-    link: { href: '/company/registrations-affiliations', label: 'See our registrations' },
-  },
-  {
-    Icon: Clock,
-    title: 'Flexible Adventures',
-    description:
-      'Choose from private or group treks with itineraries that can be adjusted to your pace, schedule, and experience level.',
-  },
-  {
-    Icon: MapPin,
-    title: 'Hassle-Free Experience',
-    description:                                                                      
-      'From permits and transport to accommodation and guides, we take care of the logistics so you can enjoy the journey.',
-  },                                                                    
-]
-
-export function WhyUsSection() {
+/** Three specific reasons as text, next to Gele's photo (name and photo from Admin > About > Team). */
+export function WhyUsSection({ founder }: { founder: AdminAboutTeamMember | null }) {
+  const name = founder?.name || 'Gele Bishokarma'
   return (
-    <section className="py-14 md:py-16 bg-[oklch(0.95_0.01_220)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-10 md:mb-12">
-          <p className="text-primary text-xs md:text-sm font-semibold uppercase tracking-widest mb-2.5">Why Choose Us</p>
-          <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-3 text-balance">
-            Trek With Confidence
+    <section className="border-y border-brand-line bg-white py-16 md:py-24" aria-labelledby="why-heading">
+      <div className="mx-auto grid max-w-[1200px] items-start gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+        <div>
+          <p className="mb-3 text-sm text-brand-ink-3">Why trek with us</p>
+          <h2 id="why-heading" className="max-w-[22ch] text-[32px] font-light leading-[1.12] tracking-[-0.01em] md:text-[40px]">
+            A small company, run by the guide himself
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-sm md:text-base text-pretty">
-            {COMPANY_FOUNDING_STORY} We deliver safe, memorable, and responsibly run adventures.
-          </p>
+          <div className="mt-8 grid grid-cols-[96px_1fr] items-center gap-5">
+            {founder?.imageUrl ? (
+              <Image src={founder.imageUrl} alt={name} width={192} height={192} className="h-24 w-24 rounded-xl object-cover object-top" />
+            ) : (
+              <span aria-hidden="true" className="h-24 w-24 rounded-xl bg-brand-raised" />
+            )}
+            <p className="text-sm text-brand-ink-2">
+              <b className="block text-[15px] font-medium text-brand-navy">{name}</b>
+              Founder and lead guide. Highly Commended in the Exodus Leader Awards 2016.
+            </p>
+          </div>
         </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-          {reasons.map(({ Icon, title, description, link }) => (
-            <div
-              key={title}
-              className="flex flex-col gap-3 bg-card p-5 rounded-2xl border border-border hover:shadow-md transition-shadow"
-            >
-              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Icon className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-foreground mb-1.5">{title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
-                {link ? (
-                  <Link href={link.href} className="mt-2 inline-flex items-center gap-1 py-1 text-sm font-semibold text-primary hover:underline">
-                    {link.label}
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                ) : null}
-              </div>
-            </div>
-          ))}
+        <div>
+          <div className="border-t border-brand-line py-6">
+            <h3 className="text-2xl leading-[30px]">Gele leads your trek</h3>
+            <p className="mt-2 max-w-[46ch] text-brand-ink-2">
+              He has worked on these trails since {FOUNDER_SINCE_YEAR} and led treks since {FOUNDER_LEADER_SINCE_YEAR}, for Intrepid and Exodus before he founded
+              Gele Trekking in {COMPANY_FOUNDED_YEAR}. He still leads most trips himself.
+            </p>
+          </div>
+          <div className="border-t border-brand-line py-6">
+            <h3 className="text-2xl leading-[30px]">One porter per guest</h3>
+            <p className="mt-2 max-w-[46ch] text-brand-ink-2">Each porter carries no more than 10–15 kg, depending on the length of the trek.</p>
+          </div>
+          <div className="border-y border-brand-line py-6">
+            <h3 className="text-2xl leading-[30px]">Book on a small deposit</h3>
+            <p className="mt-2 max-w-[46ch] text-brand-ink-2">
+              Confirm with a 15–20% deposit and pay the rest by bank transfer before the trek or in cash when you arrive. Change your dates free of charge
+              within a year.{' '}
+              <Link href="/terms" className="font-medium text-brand-orange-ink underline underline-offset-4 transition-colors hover:text-brand-navy">
+                Payment terms
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </section>

@@ -1,79 +1,23 @@
-'use client'
-
-import { m } from 'framer-motion'
-import { Button } from '@/components/ui/button'
 import Link from 'next/link'
+import { ASK_LABEL, BUTTON_PRIMARY, askHref } from '@/lib/cta'
+import { WHATSAPP_URL } from '@/lib/contact-links'
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 0.6 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5 },
-  },
-};
-
-export function BookingCTA() {
+/** Closing line of the homepage: one main button, WhatsApp as a quiet link. */
+export function BookingCTA({ whatsappUrl }: { whatsappUrl?: string }) {
   return (
-    <section className="py-14 md:py-16 bg-primary text-primary-foreground">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <m.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={containerVariants}
-          className="text-center"
-        >
-          <m.p
-            variants={itemVariants}
-            className="text-primary-foreground/80 text-sm font-semibold uppercase tracking-widest mb-3"
-          >
-            Start Your Journey
-          </m.p>
-          <m.h2
-            variants={itemVariants}
-            className="font-serif text-3xl md:text-4xl font-bold mb-3 text-balance"
-          >
-            Ready for Your Himalayan Adventure?
-          </m.h2>
-          <m.p
-            variants={itemVariants}
-            className="text-primary-foreground/80 text-base md:text-lg max-w-2xl mx-auto mb-6"
-          >
-            Discover Nepal's magic with our expert local guides. Book your dream trek today.
-          </m.p>
-          <m.div
-            variants={itemVariants}
-            className="flex flex-col sm:flex-row gap-3 justify-center"
-          >
-            <Link href="/destinations">
-              <Button
-                size="lg"
-                className="w-full sm:w-auto bg-background text-foreground hover:bg-background/90 font-semibold px-8"
-              >
-                Browse All Treks
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button
-                size="lg"
-                variant="ghost"
-                className="w-full sm:w-auto border border-primary-foreground/40 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 font-semibold px-8"
-              >
-                Get in Touch
-              </Button>
-            </Link>
-          </m.div>
-        </m.div>
+    <section className="border-t border-brand-line py-16 md:py-24" aria-labelledby="ask-heading">
+      <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12">
+        <h2 id="ask-heading" className="max-w-[18ch] text-[32px] font-light leading-[1.12] tracking-[-0.01em] md:text-[40px]">
+          Tell Gele your dates and fitness, and he’ll suggest the trek that fits
+        </h2>
+        <div className="grid justify-items-start gap-4">
+          <p className="text-brand-ink-2">Replies usually come within a few hours, Nepal time. Nothing to pay until you decide.</p>
+          <Link href={askHref()} className={BUTTON_PRIMARY}>{ASK_LABEL}</Link>
+          <a href={whatsappUrl || WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-brand-orange-ink underline underline-offset-4 transition-colors hover:text-brand-navy">
+            Or message on WhatsApp
+          </a>
+        </div>
       </div>
     </section>
-  );
+  )
 }

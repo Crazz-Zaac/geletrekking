@@ -1,12 +1,13 @@
 'use client';
 
-import { CookieSettingsButton, useCookieConsent } from '@/components/cookie-consent';
+import { useCookieConsent } from '@/components/cookie-consent';
 import { m } from 'framer-motion';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ASK_LABEL, askHref } from '@/lib/cta';
 import { tagHref } from '@/lib/blog-tags'
 import { ArrowRight, CalendarDays, ChevronLeft, Clock3, Heart, Link as LinkIcon, Mail, Tag, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -43,7 +44,7 @@ function LikeButton({ liked, likes, onToggle }: { liked: boolean; likes: number;
       aria-pressed={liked}
       aria-label={liked ? 'Remove your like' : 'Like this story'}
       className={cn(
-        'inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         liked ? 'border-red-200 bg-red-50 text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400' : 'border-border bg-background text-foreground hover:bg-muted'
       )}
     >
@@ -218,14 +219,14 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
               className="container mx-auto max-w-5xl space-y-6 text-white"
             >
               <m.div variants={itemVariants} className="flex flex-wrap items-center gap-2">
-                <Badge className="bg-primary text-primary-foreground">{post.category}</Badge>
+                <Badge className="bg-cta text-white">{post.category}</Badge>
                 {(post.hashtags || []).slice(0, 3).map((hashtag) => (
-                  <span key={hashtag} className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
+                  <span key={hashtag} className="rounded-lg bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
                     {hashtag}
                   </span>
                 ))}
               </m.div>
-              <m.h1 variants={itemVariants} className="font-serif text-4xl font-bold leading-tight text-balance md:text-6xl">
+              <m.h1 variants={itemVariants} className="font-serif text-4xl font-light leading-tight text-balance md:text-6xl">
                 {post.title}
               </m.h1>
               {post.excerpt ? (
@@ -258,9 +259,9 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
 
         <section className="border-b border-border bg-muted/30 py-4">
           <div className="container mx-auto flex flex-wrap items-center justify-between gap-3 px-4 text-sm text-muted-foreground md:px-6">
-            <Link href="/blog" className="inline-flex items-center gap-2 font-semibold text-primary hover:text-primary/80">
+            <Link href="/blog" className="inline-flex min-h-11 items-center gap-2 font-medium text-primary hover:text-primary/80">
               <ChevronLeft className="h-4 w-4" />
-              Back to Blog
+              Back to blog
             </Link>
             <LikeButton liked={liked} likes={likes} onToggle={toggleLike} />
           </div>
@@ -278,7 +279,6 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
                 className="markdown-content trekking-blog-content"
                 dangerouslySetInnerHTML={{ __html: renderedContent }}
               />
-              <CookieSettingsButton className="mt-4 text-sm text-primary underline underline-offset-4" />
 
               {(post.hashtags || []).length > 0 ? (
                 <div className="mt-12 border-t border-border pt-6">
@@ -304,7 +304,7 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
 
             <m.aside variants={itemVariants} className="space-y-6 lg:sticky lg:top-24 lg:h-fit">
               <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">Article Details</p>
+                <p className="text-xs font-semibold text-primary">Article details</p>
                 <div className="mt-4 space-y-3 text-sm text-muted-foreground">
                   <div className="flex items-center gap-3">
                     <UserRound className="h-4 w-4 text-primary" />
@@ -329,12 +329,12 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
               </div>
 
               <div className="relative rounded-lg border border-border bg-card p-5 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">Share This Story</p>
+                <p className="text-xs font-semibold text-primary">Share this story</p>
                 <div className="mt-4 space-y-2">
                   <button
                     type="button"
                     onClick={handleShareLink}
-                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-brand-navy/25 bg-white px-3 text-sm font-medium text-brand-navy transition-colors hover:bg-brand-mist sm:h-10"
                   >
                     <LinkIcon className="h-4 w-4" />
                     Share this link
@@ -370,7 +370,7 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
 
               {relatedPosts.length > 0 ? (
                 <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
-                  <h2 className="font-serif text-xl font-bold text-foreground">Related Articles</h2>
+                  <h2 className="font-serif text-xl font-light text-foreground">Related articles</h2>
                   <div className="mt-4 space-y-4">
                     {relatedPosts.map((relatedPost) => (
                       <Link
@@ -378,7 +378,7 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
                         href={`/blog/${relatedPost.slug}`}
                         className="group block border-b border-border pb-4 last:border-0 last:pb-0"
                       >
-                        <h3 className="text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+                        <h3 className="text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
                           {relatedPost.title}
                         </h3>
                         <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
@@ -391,22 +391,22 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
                 </div>
               ) : null}
 
-              <Link href="/contact" className="group block rounded-lg border border-primary/25 bg-primary p-5 text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary-foreground/75">Plan With Us</p>
-                <h2 className="mt-3 font-serif text-2xl font-bold">Need trail advice?</h2>
+              <Link href={askHref()} className="group block rounded-lg border border-primary/25 bg-brand-navy p-5 text-white shadow-sm transition-colors hover:bg-brand-night">
+                <p className="text-xs font-semibold text-primary-foreground/75">Plan with us</p>
+                <h2 className="mt-3 font-serif text-2xl font-light">Need trail advice?</h2>
                 <p className="mt-2 text-sm leading-6 text-primary-foreground/85">
                   Talk to the Gele Trekking team about timing, route choice, permits, and preparation.
                 </p>
                 <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold">
-                  Start planning
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  {ASK_LABEL}
+                  <ArrowRight className="h-4 w-4" />
                 </span>
               </Link>
 
               <Button asChild variant="outline" className="w-full border-primary text-primary">
                 <Link href="/blog">
                   <ChevronLeft className="mr-2 h-4 w-4" />
-                  Back to Blog
+                  Back to blog
                 </Link>
               </Button>
             </m.aside>
@@ -415,7 +415,7 @@ export default function BlogPostClient({ post, allPosts, authorHref }: BlogPostC
       </main>
       {showCopiedToast ? (
         <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 shadow-lg dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300 sm:left-auto sm:right-6 sm:translate-x-0">
-          Link Copied
+          Link copied
         </div>
       ) : null}
       <Footer />

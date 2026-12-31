@@ -27,7 +27,7 @@ const PAYMENT_NOTE = (
     </ul>
     <p className="mt-2 text-muted-foreground">
       We confirm the exact amounts in writing. See our{' '}
-      <Link href="/terms-and-conditions" target="_blank" className="text-primary underline underline-offset-2">Terms and Conditions</Link>.
+      <Link href="/terms-and-conditions" target="_blank" className="text-primary underline underline-offset-2">Terms and conditions</Link>.
     </p>
   </div>
 )
@@ -183,7 +183,7 @@ export function PreBookingForm({ trek, treks = [], requireTrek = true }: PreBook
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10">
           <CheckCircle2 className="h-8 w-8 text-emerald-600" aria-hidden="true" />
         </div>
-        <h2 className="font-serif text-2xl font-bold text-foreground">Thank you{form.fullName ? `, ${String(form.fullName).trim().split(/\s+/)[0]}` : ''}</h2>
+        <h2 className="font-serif text-2xl font-light text-foreground">Thank you{form.fullName ? `, ${String(form.fullName).trim().split(/\s+/)[0]}` : ''}</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
           We&apos;ve received your pre-booking details and will reply to the email address you gave us. A PDF copy has been saved to your device.
         </p>

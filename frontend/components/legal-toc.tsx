@@ -29,7 +29,7 @@ export function LegalToc({ items }: { items: TocItem[] }) {
   const active = useActiveSection(items.map((item) => item.id))
   return (
     <nav aria-label="On this page">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">On this page</p>
+      <p className="mb-3 text-xs font-semibold text-muted-foreground">On this page</p>
       <ol className="space-y-0.5 border-l border-border">
         {items.map((item, index) => (
           <li key={item.id}>

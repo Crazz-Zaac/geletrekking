@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react'
 interface TurnstileRenderOptions {
   sitekey: string
   theme?: 'light' | 'dark' | 'auto'
+  /** 'interaction-only': stays hidden unless Cloudflare needs the visitor to click. */
+  appearance?: 'always' | 'execute' | 'interaction-only'
   callback?: (token: string) => void
   'error-callback'?: () => void
   'expired-callback'?: () => void
@@ -13,6 +15,7 @@ interface TurnstileRenderOptions {
 interface TurnstileApi {
   render: (container: HTMLElement, options: TurnstileRenderOptions) => string
   remove: (widgetId: string) => void
+  reset: (widgetId: string) => void
 }
 
 declare global {
@@ -27,6 +30,8 @@ interface TurnstileWidgetProps {
   onError?: (reason?: string) => void
   onExpire?: () => void
   theme?: 'light' | 'dark' | 'auto'
+  /** Run in the background with no visible box (shown only if a challenge needs a click). */
+  invisible?: boolean
 }
 
 const TURNSTILE_SCRIPT_ID = 'cf-turnstile-script'
@@ -38,6 +43,7 @@ export function TurnstileWidget({
   onError,
   onExpire,
   theme = 'auto',
+  invisible = false,
 }: TurnstileWidgetProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const widgetIdRef = useRef<string | null>(null)
@@ -132,6 +138,7 @@ export function TurnstileWidget({
       widgetIdRef.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
         theme,
+        ...(invisible ? { appearance: 'interaction-only' as const } : {}),
         callback: (token) => onVerifyRef.current(token),
         'error-callback': () => {
           setLoadError('Captcha verification failed. Confirm your site key domain settings in Cloudflare.')
@@ -139,6 +146,8 @@ export function TurnstileWidget({
         },
         'expired-callback': () => {
           onExpireRef.current?.()
+          // Tokens last 5 minutes; fetch a fresh one so a slow visitor can still send.
+          if (widgetIdRef.current) window.turnstile?.reset(widgetIdRef.current)
         },
       })
     } catch {
@@ -152,11 +161,11 @@ export function TurnstileWidget({
       }
       widgetIdRef.current = null
     }
-  }, [isReady, siteKey, theme])
+  }, [isReady, siteKey, theme, invisible])
 
   return (
     <div className="space-y-2">
-      <div ref={containerRef} className="min-h-[65px]" />
+      <div ref={containerRef} className={invisible ? '' : 'min-h-[65px]'} />
       {loadError ? <p className="text-xs text-destructive">{loadError}</p> : null}
     </div>
   )
