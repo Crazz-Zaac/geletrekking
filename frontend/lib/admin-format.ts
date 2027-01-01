@@ -1,6 +1,6 @@
 /**
  * One date, money and phone style for the whole admin, matching the site:
- * "17 Jan 2027", "29 Dec 2026, 14:20 Nepal time", "US$2,099".
+ * "17 Jan 2027", "29 Dec 2026, 14:20 Nepal time", "US$ 2,099".
  */
 
 const NEPAL = 'Asia/Kathmandu'
@@ -82,11 +82,11 @@ export function timeAgo(value: DateInput, now = Date.now()) {
   return !waited || waited === 'just now' ? waited : `${waited} ago`
 }
 
-/** "US$2,099" (no decimals unless there are cents). */
+/** "US$ 2,099" (no decimals unless there are cents). */
 export function formatUsd(value?: number | null) {
   if (value === null || value === undefined || !Number.isFinite(value)) return ''
   const cents = Math.round(value * 100) % 100 !== 0
-  return `US$${value.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 })}`
+  return `US$\u00A0${value.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 })}`
 }
 
 /** "$1,899" for compact lists. */

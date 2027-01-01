@@ -46,7 +46,7 @@ const NOT_SURE = 'Not sure yet'
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 function usd(value: number) {
-  return `US$${value.toLocaleString('en-US')}`
+  return `US$\u00A0${value.toLocaleString('en-US')}`
 }
 
 /** Shown when the security check or the server fails; the WhatsApp link follows it. */
