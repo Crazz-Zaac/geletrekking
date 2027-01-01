@@ -80,7 +80,7 @@ const STATUS_TEXT: Record<DepartureStatus, string> = {
 const DIFFICULTY_LEVELS = ['Easy', 'Moderate', 'Challenging', 'Hard'] as const
 const MONTH_LETTERS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
 
-const usd = (value: number) => `US$${value.toLocaleString('en-US')}`
+const usd = (value: number) => `US$\u00A0${value.toLocaleString('en-US')}`
 
 type FormattedTextBlock =
   | { type: "paragraph"; text: string }

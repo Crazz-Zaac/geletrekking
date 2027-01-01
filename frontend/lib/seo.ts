@@ -52,7 +52,7 @@ const formatNumber = (value: number) => value.toLocaleString('en-US')
 export function trekSeoTitle(trek: TrekSeoInput) {
   const parts: string[] = []
   if (trek.duration) parts.push(`${trek.duration} Days`)
-  if (trek.price) parts.push(`from US$${formatNumber(trek.price)}`)
+  if (trek.price) parts.push(`from US$ ${formatNumber(trek.price)}`)
   return parts.length ? `${trek.title} – ${parts.join(' ')}` : trek.title
 }
 
@@ -63,7 +63,7 @@ export function trekSeoDescription(trek: TrekSeoInput) {
     .filter(Boolean)
     .join(' ')
   facts.push(trek.maxAltitude ? `${lead} reaching ${formatNumber(trek.maxAltitude)} m` : lead)
-  if (trek.price) facts.push(`from US$${formatNumber(trek.price)} per person${trek.offerDiscountPercent ? ` (save ${trek.offerDiscountPercent}% now)` : ''}`)
+  if (trek.price) facts.push(`from US$ ${formatNumber(trek.price)} per person${trek.offerDiscountPercent ? ` (save ${trek.offerDiscountPercent}% now)` : ''}`)
   const summary = stripMarkdown(trek.shortDescription || trek.fullDescription || '')
   const text = `${facts.join(', ')}.${summary ? ` ${summary}` : ''}`
   const capitalized = text.charAt(0).toUpperCase() + text.slice(1)
