@@ -81,6 +81,12 @@ const STATUS_TEXT: Record<DepartureStatus, string> = {
 const DIFFICULTY_LEVELS = ['Easy', 'Moderate', 'Challenging', 'Hard'] as const
 const MONTH_LETTERS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
 
+const usd = (value: number) => `US$${value.toLocaleString('en-US')}`
+
+type FormattedTextBlock =
+  | { type: "paragraph"; text: string }
+  | { type: "ul" | "ol"; items: string[] }
+
 /** A package's admin text as short rows: one sentence each, with an icon picked from its words. */
 function packageFacts(includes: string[]) {
   return includes
@@ -102,12 +108,6 @@ function packageFacts(includes: string[]) {
       return { text, icon }
     })
 }
-
-const usd = (value: number) => `US$${value.toLocaleString('en-US')}`
-
-type FormattedTextBlock =
-  | { type: "paragraph"; text: string }
-  | { type: "ul" | "ol"; items: string[] }
 
 const unorderedListPattern = /^[-*•]\s+(.+)$/
 const orderedListPattern = /^\d+[.)]\s+(.+)$/
