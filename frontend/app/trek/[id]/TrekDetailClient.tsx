@@ -338,6 +338,11 @@ export default function TrekDetailClient({
   const panelFacts = showPackages && panelTier ? packageFacts(panelTier.includes) : []
   const startingPrice = Math.min(...[trek.price, ...pricingTiers.map((tier) => tier.priceUsd)].filter((value) => value > 0)) || trek.price
   const startingWasPrice = cheapestTier?.wasPriceUsd
+  // The headline price (header, phone bar, side panel) is the chosen package's: Comfort until the visitor picks another.
+  const headlineTier = showPackages ? panelTier : undefined
+  const headlinePrice = headlineTier?.priceUsd ?? startingPrice
+  const headlineWasPrice = headlineTier ? headlineTier.wasPriceUsd : startingWasPrice
+  const headlineLabel = headlineTier ? `${headlineTier.name} package` : 'From'
   const tripEssentials = getTripEssentials(trek)
   const equipment = trek.whatToPack || []
   // The admin's short summary (Admin > Treks); the description's first sentence would repeat at the top of the Overview.
@@ -438,7 +443,7 @@ export default function TrekDetailClient({
   }
   const hours = trek.dailyActivityHours ? splitFigure(trek.dailyActivityHours) : null
   if (trek.dailyActivityHours || trek.tripLengthKm) {
-    const km = trek.tripLengthKm ? <><span className="font-mono tabular-nums">{trek.tripLengthKm.toLocaleString('en-US')}</span> km in total</> : undefined
+    const km = trek.tripLengthKm ? <><span className="tabular-nums">{trek.tripLengthKm.toLocaleString('en-US')}</span> km in total</> : undefined
     kpis.push({
       label: 'Walking',
       icon: Clock,
@@ -629,10 +634,10 @@ export default function TrekDetailClient({
             {heroSummary ? <p className="mt-3.5 max-w-[34rem] text-base leading-[25px] text-white/90 md:text-lg md:leading-7">{heroSummary}</p> : null}
           </div>
           <div className="flex flex-wrap items-baseline gap-x-2 lg:block lg:text-right">
-            <p className="text-sm text-white/80">From</p>
-            <p className="font-mono text-[26px] font-medium tabular-nums md:text-4xl md:leading-[44px]">
-              {startingWasPrice ? <s className="mr-2 text-base font-normal text-white/70 md:text-lg">{usd(startingWasPrice)}</s> : null}
-              {usd(startingPrice)}
+            <p className="text-sm text-white/80">{headlineLabel}</p>
+            <p className="text-[26px] font-medium tracking-[-0.01em] tabular-nums md:text-4xl md:leading-[44px]">
+              {headlineWasPrice ? <s className="mr-2 text-base font-normal text-white/70 md:text-lg">{usd(headlineWasPrice)}</s> : null}
+              {usd(headlinePrice)}
             </p>
             <p className="text-sm text-white/80">{perPerson}</p>
             <div className="mt-4 hidden justify-end gap-2.5 lg:flex">
@@ -660,7 +665,7 @@ export default function TrekDetailClient({
                   <dd
                     className={cn(
                       'mt-1.5 [&_small]:ml-1 [&_small]:font-sans [&_small]:text-sm [&_small]:font-normal [&_small]:text-brand-ink-2',
-                      kpi.word ? 'text-lg leading-[30px] md:text-xl md:leading-[34px]' : 'font-mono text-[22px] font-medium leading-[30px] tabular-nums md:text-[26px] md:leading-[34px]'
+                      kpi.word ? 'text-lg leading-[30px] md:text-xl md:leading-[34px]' : 'text-[22px] font-medium leading-[30px] tabular-nums md:text-[26px] md:leading-[34px]'
                     )}
                   >
                     {kpi.value}
@@ -814,7 +819,7 @@ export default function TrekDetailClient({
                       className="h-[18px] w-[18px] accent-brand-navy"
                     />
                     <b className="font-medium">{tier.name}</b>
-                    <span className="font-mono text-lg font-medium tabular-nums">
+                    <span className="text-lg font-medium tabular-nums">
                       {tier.wasPriceUsd ? <s className="mr-1.5 text-sm font-normal text-brand-ink-3">{usd(tier.wasPriceUsd)}</s> : null}
                       {usd(tier.priceUsd)}
                     </span>
@@ -1022,8 +1027,8 @@ export default function TrekDetailClient({
         {/* Desktop: price, package and the main buttons, always beside the page. The price always matches the chosen package. */}
         <aside aria-label="Price and booking" className="sticky top-[132px] mt-14 hidden rounded-2xl border border-brand-line bg-white p-6 shadow-[0_2px_8px_rgba(29,32,64,0.06)] lg:block">
           <p className="flex flex-wrap items-baseline gap-x-2">
-            {panelTier?.wasPriceUsd ? <s className="text-base text-brand-ink-3 tabular-nums">{usd(panelTier.wasPriceUsd)}</s> : null}
-            <b className="text-[34px] font-medium leading-10 tracking-[-0.01em] tabular-nums">{usd(panelTier?.priceUsd ?? startingPrice)}</b>
+            {headlineWasPrice ? <s className="text-base text-brand-ink-3 tabular-nums">{usd(headlineWasPrice)}</s> : null}
+            <b className="text-[34px] font-medium leading-10 tracking-[-0.01em] tabular-nums">{usd(headlinePrice)}</b>
             <span className="text-sm text-brand-ink-3">per person</span>
           </p>
           <p className="mt-0.5 text-sm text-brand-ink-3" aria-live="polite">
@@ -1111,8 +1116,8 @@ export default function TrekDetailClient({
       <div className="fixed inset-x-0 bottom-0 z-50 border-t border-brand-line bg-white lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <div className="flex h-[72px] items-center justify-between gap-3 px-4">
           <div className="leading-tight">
-            <div className="text-xs text-brand-ink-3">From</div>
-            <div className="font-mono text-lg font-medium tabular-nums">{usd(startingPrice)}</div>
+            <div className="text-xs text-brand-ink-3">{headlineLabel}</div>
+            <div className="text-lg font-medium tabular-nums">{usd(headlinePrice)}</div>
           </div>
           <button type="button" onClick={scrollToAsk} className={cn(BUTTON_PRIMARY, 'h-11 px-4 text-sm')}>{ASK_TREK_LABEL}</button>
         </div>
