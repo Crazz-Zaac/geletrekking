@@ -443,7 +443,7 @@ export default function TrekDetailClient({
   }
   const hours = trek.dailyActivityHours ? splitFigure(trek.dailyActivityHours) : null
   if (trek.dailyActivityHours || trek.tripLengthKm) {
-    const km = trek.tripLengthKm ? <><span className="font-mono tabular-nums">{trek.tripLengthKm.toLocaleString('en-US')}</span> km in total</> : undefined
+    const km = trek.tripLengthKm ? <><span className="tabular-nums">{trek.tripLengthKm.toLocaleString('en-US')}</span> km in total</> : undefined
     kpis.push({
       label: 'Walking',
       icon: Clock,
@@ -665,7 +665,7 @@ export default function TrekDetailClient({
                   <dd
                     className={cn(
                       'mt-1.5 [&_small]:ml-1 [&_small]:font-sans [&_small]:text-sm [&_small]:font-normal [&_small]:text-brand-ink-2',
-                      kpi.word ? 'text-lg leading-[30px] md:text-xl md:leading-[34px]' : 'font-mono text-[22px] font-medium leading-[30px] tabular-nums md:text-[26px] md:leading-[34px]'
+                      kpi.word ? 'text-lg leading-[30px] md:text-xl md:leading-[34px]' : 'text-[22px] font-medium leading-[30px] tabular-nums md:text-[26px] md:leading-[34px]'
                     )}
                   >
                     {kpi.value}
@@ -819,7 +819,7 @@ export default function TrekDetailClient({
                       className="h-[18px] w-[18px] accent-brand-navy"
                     />
                     <b className="font-medium">{tier.name}</b>
-                    <span className="font-mono text-lg font-medium tabular-nums">
+                    <span className="text-lg font-medium tabular-nums">
                       {tier.wasPriceUsd ? <s className="mr-1.5 text-sm font-normal text-brand-ink-3">{usd(tier.wasPriceUsd)}</s> : null}
                       {usd(tier.priceUsd)}
                     </span>
