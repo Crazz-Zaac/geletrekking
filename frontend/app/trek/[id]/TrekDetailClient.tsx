@@ -303,12 +303,16 @@ export default function TrekDetailClient({
           return { ...tier, priceUsd: offer.price, wasPriceUsd: offer.wasPrice }
         })
       : [{ name: 'Economic', priceUsd: trek.price, wasPriceUsd: trek.originalPrice, includes: trek.includes || [] }]
-  // Cheapest first, so the first choice matches "From".
-  const orderedPricingTiers = [...pricingTiers].sort((a, b) => a.priceUsd - b.priceUsd || a.name.localeCompare(b.name))
+  // Comfort first, then Economic, then any other package (dearest first).
+  const tierRank = (name: string) => ({ comfort: 0, economic: 1 })[name.trim().toLowerCase()] ?? 2
+  const orderedPricingTiers = [...pricingTiers].sort(
+    (a, b) => tierRank(a.name) - tierRank(b.name) || b.priceUsd - a.priceUsd || a.name.localeCompare(b.name)
+  )
+  const cheapestTier = [...pricingTiers].sort((a, b) => a.priceUsd - b.priceUsd)[0]
   const [selectedTier, setSelectedTier] = useState(orderedPricingTiers[0]?.name ?? '')
   const showPackages = trek.pricingTiers !== undefined && trek.pricingTiers.length > 0
   const startingPrice = Math.min(...[trek.price, ...pricingTiers.map((tier) => tier.priceUsd)].filter((value) => value > 0)) || trek.price
-  const startingWasPrice = orderedPricingTiers[0]?.wasPriceUsd
+  const startingWasPrice = cheapestTier?.wasPriceUsd
   const tripEssentials = getTripEssentials(trek)
   const equipment = trek.whatToPack || []
   // The admin's short summary (Admin > Treks); the description's first sentence would repeat at the top of the Overview.
