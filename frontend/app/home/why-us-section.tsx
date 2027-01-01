@@ -12,7 +12,7 @@ export function WhyUsSection({ founder }: { founder: AdminAboutTeamMember | null
         <div>
           <p className="mb-3 text-sm text-brand-ink-3">Why trek with us</p>
           <h2 id="why-heading" className="max-w-[22ch] text-[32px] font-light leading-[1.12] tracking-[-0.01em] md:text-[40px]">
-            A small company, run by the guide himself
+            An independent trekking company, personally run by the guide himself.
           </h2>
           <div className="mt-8 grid grid-cols-[96px_1fr] items-center gap-5">
             {founder?.imageUrl ? (
