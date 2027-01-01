@@ -2,7 +2,7 @@ import type { TeamSocialLinks } from '@/lib/team-social-links'
 import { cleanTags } from '@/lib/blog-tags'
 import { getTrekPath } from '@/lib/trek-path'
 import type { Trek } from '@/lib/data'
-import { parseAltitude } from '@/lib/trek-itinerary'
+import { parseAlsoReached, parseAltitude } from '@/lib/trek-itinerary'
 import { parseBestMonths } from '@/lib/best-months'
 import { stripMarkdown } from '@/lib/seo'
 export interface UiBlogPost {
@@ -909,6 +909,7 @@ function mapTrek(trek: BackendTrek): Trek {
       title: day.title,
       description: day.description || '',
       altitude: parseAltitude(day.altitude),
+      alsoReached: parseAlsoReached(day.altitude),
       distance: day.distance,
       // No default: last days and transfer days have no overnight to show.
       accommodation: day.accommodation?.trim() || '',

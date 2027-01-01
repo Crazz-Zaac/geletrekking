@@ -3,12 +3,17 @@ import type { ItineraryDay } from '@/lib/data'
 export type TravelMode = 'hike' | 'drive' | 'flight'
 export type DayFact = { kind: 'time' | 'ascent' | 'descent' | 'included' | 'stay'; label: string; value: string }
 
+/** A pass, summit or viewpoint reached during the day, above (or away from) the overnight stop. */
+export type AlsoReached = { name: string; metres: number }
+
 export type ItineraryRow = {
   day: number
   place: string
   /** "Phakding → Namche", or just the place when the trek doesn't move on. */
   route: string
   altitude?: number
+  /** "Thorong La, 5,416 m" from the day's "Also reached" field. */
+  alsoReached?: AlsoReached
   distance: { label: string; mode?: TravelMode } | null
   /** Short walking time for the summary row, e.g. "6–7 hrs". */
   walkingHours?: string
@@ -127,6 +132,7 @@ export function buildItineraryRows(days: ItineraryDay[]): ItineraryRow[] {
       place,
       route: previous && !stayedPut && !hasOwnRoute ? `${previous.title.trim()} → ${place}` : place,
       altitude: day.altitude,
+      alsoReached: day.alsoReached,
       distance: parseDistance(day.distance),
       walkingHours,
       isAcclimatisation:
@@ -186,4 +192,36 @@ export function splitAltitude(value?: string | null): { metres: string; note: st
 export function joinAltitude(metres: string, note: string): string {
   if (!metres) return note ? `, ${note}` : ''
   return note ? `${metres} meters, ${note}` : `${metres} meters`
+}
+
+/**
+ * Splits an "Also reached" note into place and height for the admin form:
+ * "Thorong La 5,416 m" gives Thorong La and 5416. A note without a height stays whole as the place.
+ */
+export function splitAlsoReached(note: string): { name: string; metres: string } {
+  const text = note.trim()
+  const match = text.match(new RegExp(`^(.*?)[\\s,:;–-]*\\b(${NUMBER})${UNIT}(?:\\s*\\([^)]*\\))?\\s*$`, 'i'))
+  if (!match) return { name: text, metres: '' }
+  const name = match[1].replace(/\b(?:also\s+reached|reached|via)\b/gi, '').replace(/[\s,:;–-]+$/, '').trim()
+  return { name, metres: match[2].replace(/,/g, '') }
+}
+
+/**
+ * Reads the "Also reached" part of a day's altitude text: "3800 meters, Thorong La 5,416 m"
+ * gives Thorong La at 5,416 m. Needs a name and a height in metres; anything else is ignored.
+ */
+export function parseAlsoReached(value?: string | number | null): AlsoReached | undefined {
+  if (typeof value === 'number') return undefined
+  const { name, metres } = splitAlsoReached(splitAltitude(value).note)
+  const height = Number(metres)
+  if (!name || !metres || !(height > 0) || height > HIGHEST_POINT_ON_EARTH) return undefined
+  return { name, metres: height }
+}
+
+/** The "Also reached" note as the admin form saves it: "Thorong La 5,416 m". */
+export function formatAlsoReached(name: string, metres: string): string {
+  const place = name.trim()
+  const height = Number(metres)
+  const figure = metres && height > 0 ? `${height.toLocaleString('en-US')} m` : ''
+  return [place, figure].filter(Boolean).join(' ')
 }
