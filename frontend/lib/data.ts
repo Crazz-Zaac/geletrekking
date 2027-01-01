@@ -92,6 +92,8 @@ export interface ItineraryDay {
   title: string
   description: string
   altitude?: number
+  /** A pass, summit or viewpoint reached that day, from the admin's "Also reached" field. */
+  alsoReached?: { name: string; metres: number }
   distance?: string
   accommodation: string
 }

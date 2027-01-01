@@ -332,10 +332,12 @@ export default function TrekDetailClient({
   const highestNight = nights.reduce<(typeof nights)[number] | undefined>((best, row) => (!best || row.altitude! > best.altitude! ? row : best), undefined)
   const restDays = itineraryRows.filter((row) => row.isAcclimatisation)
   const restDayCount = typeof trek.acclimatizationDays === 'number' && trek.acclimatizationDays > 0 ? trek.acclimatizationDays : restDays.length
-  // The day the trek reaches its highest point: a night there, or a day whose route or text names the place.
+  // The day the trek reaches its highest point: a night there, a pass or summit ("Also reached"),
+  // or a day whose route or text names the place.
+  const reachedTop = itineraryRows.find((row) => row.alsoReached?.metres === trek.maxAltitude)
   const highestPointDay = (() => {
     const place = trek.maxAltitudePlace?.toLowerCase()
-    const byAltitude = itineraryRows.find((row) => row.altitude === trek.maxAltitude)
+    const byAltitude = itineraryRows.find((row) => row.altitude === trek.maxAltitude) ?? reachedTop
     if (byAltitude) return byAltitude.day
     if (!place) return undefined
     return (
@@ -352,7 +354,8 @@ export default function TrekDetailClient({
   const difficultyText = trek.difficulty ? `${trek.difficulty}${highAltitude ? ', at high altitude' : ''}` : ''
   if (trek.duration > 0) addFact('Duration', `${trek.duration} days${trek.startPoint ? `, from ${trek.startPoint}` : ''}`)
   if (difficultyText) addFact('Difficulty', difficultyText)
-  if (trek.maxAltitude > 0) addFact('Highest point', `${trek.maxAltitude.toLocaleString('en-US')} m${trek.maxAltitudePlace ? ` ${trek.maxAltitudePlace}` : ''}`)
+  const highestPlace = trek.maxAltitudePlace || reachedTop?.alsoReached?.name
+  if (trek.maxAltitude > 0) addFact('Highest point', `${trek.maxAltitude.toLocaleString('en-US')} m${highestPlace ? ` ${highestPlace}` : ''}`)
   if (highestNight && highestNight.altitude! < trek.maxAltitude) addFact('Highest night', `${highestNight.altitude!.toLocaleString('en-US')} m ${highestNight.place}`)
   if (restDayCount > 0) {
     const where = restDays.length === restDayCount ? `, ${restDays.map((row) => row.place).join(' and ')}` : ''
@@ -381,7 +384,7 @@ export default function TrekDetailClient({
     })
   }
   if (trek.maxAltitude > 0) {
-    const where = [trek.maxAltitudePlace, highestPointDay ? `day ${highestPointDay}` : ''].filter(Boolean).join(', ')
+    const where = [highestPlace, highestPointDay ? `day ${highestPointDay}` : ''].filter(Boolean).join(', ')
     kpis.push({ label: 'Highest point', icon: Mountain, value: <>{trek.maxAltitude.toLocaleString('en-US')}<small>m</small></>, below: where || undefined })
   }
   if (trek.difficulty) {

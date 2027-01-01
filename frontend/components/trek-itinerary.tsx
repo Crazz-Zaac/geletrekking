@@ -13,14 +13,17 @@ const TAG = 'ml-2 inline-block whitespace-nowrap rounded-md px-2 py-0.5 align-[1
 function DayRow({
   row,
   open,
-  isHighest,
+  isHighestNight,
+  isHighestPoint,
   onToggle,
   renderText,
 }: {
   row: ItineraryRow
   open: boolean
   /** The highest overnight stop of the trek. */
-  isHighest: boolean
+  isHighestNight: boolean
+  /** The day the trek reaches its maximum altitude (overnight or "Also reached"). */
+  isHighestPoint: boolean
   onToggle: () => void
   renderText: (value: string) => ReactNode
 }) {
@@ -57,8 +60,15 @@ function DayRow({
           <span className="font-mono text-[13px] tabular-nums text-brand-ink-3">Day {row.day}</span>
           <span className="font-medium">
             {row.route}
-            {isHighest ? <span className={cn(TAG, 'bg-brand-orange-soft text-brand-orange-ink')}>Highest point</span> : null}
+            {isHighestPoint ? <span className={cn(TAG, 'bg-brand-orange-soft text-brand-orange-ink')}>Highest point</span> : null}
+            {isHighestNight ? <span className={cn(TAG, 'bg-brand-orange-soft text-brand-orange-ink')}>Highest night</span> : null}
             {row.isAcclimatisation ? <span className={cn(TAG, 'bg-brand-yellow-soft text-[#6a5200]')}>Rest day</span> : null}
+            {row.alsoReached ? (
+              <span data-testid="also-reached" className="mt-0.5 block text-[13px] font-normal text-brand-ink-2">
+                <span aria-hidden="true" className="relative -top-px mr-1 text-[0.75em] text-brand-orange">▲</span>
+                Also reached {row.alsoReached.name}, <span className="font-mono tabular-nums">{row.alsoReached.metres.toLocaleString('en-US')} m</span>
+              </span>
+            ) : null}
           </span>
           <span className="text-[13px] text-brand-ink-2">{row.altitude !== undefined ? <Alt metres={row.altitude} /> : null}</span>
           {how ? <span className="col-start-2 col-end-4 -mt-0.5 text-[13px] text-brand-ink-3 md:col-start-4 md:col-end-5 md:mt-0 md:text-right">{how}</span> : null}
@@ -107,7 +117,11 @@ export function TrekItinerary({
   const chartRows = rows.filter((row): row is ItineraryRow & { altitude: number } => row.altitude !== undefined)
   const allOpen = rows.length > 0 && openDays.size === rows.length
   const highestNight = chartRows.reduce<number | undefined>((best, row) => (best === undefined || row.altitude > best ? row.altitude : best), undefined)
-  const highestDay = chartRows.find((row) => row.altitude === highestNight)?.day
+  const highestNightDay = chartRows.find((row) => row.altitude === highestNight)?.day
+  // Highest point: the trek's maximum altitude, reached overnight or as a day's "Also reached" (a pass or summit).
+  const topOfDay = (row: ItineraryRow) => Math.max(row.altitude ?? 0, row.alsoReached?.metres ?? 0)
+  const highestPoint = Math.max(maxAltitude || 0, ...rows.map(topOfDay))
+  const highestPointDay = highestPoint > 0 ? rows.find((row) => topOfDay(row) === highestPoint)?.day : undefined
 
   const toggle = (day: number) =>
     setOpenDays((current) => {
@@ -133,7 +147,16 @@ export function TrekItinerary({
 
       <ol className="border-t border-brand-line">
         {rows.map((row) => (
-          <DayRow key={row.day} row={row} open={openDays.has(row.day)} isHighest={row.day === highestDay} onToggle={() => toggle(row.day)} renderText={renderText} />
+          <DayRow
+            key={row.day}
+            row={row}
+            open={openDays.has(row.day)}
+            // One tag when the highest night is itself the highest point.
+            isHighestNight={row.day === highestNightDay && highestNight !== highestPoint}
+            isHighestPoint={row.day === highestPointDay}
+            onToggle={() => toggle(row.day)}
+            renderText={renderText}
+          />
         ))}
       </ol>
     </div>

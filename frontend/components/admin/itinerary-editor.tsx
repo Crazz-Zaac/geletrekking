@@ -9,10 +9,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   buildItineraryRows,
+  formatAlsoReached,
   isImpossibleAltitude,
   joinAltitude,
+  parseAlsoReached,
   parseAltitude,
   samePlace,
+  splitAlsoReached,
   splitAltitude,
 } from '@/lib/trek-itinerary'
 import { cn } from '@/lib/utils'
@@ -77,9 +80,12 @@ function dayProblems(days: EditableDay[], index: number): string[] {
   const day = days[index]
   const problems: string[] = []
   if (!day.title.trim()) problems.push('Add a place name. Days without one are not saved.')
-  const { metres } = splitAltitude(day.altitude)
+  const { metres, note } = splitAltitude(day.altitude)
   if (!metres) problems.push('Add the overnight altitude so this day appears on the chart.')
   else if (isImpossibleAltitude(metres)) problems.push('This altitude is higher than Everest. Please check the number.')
+  const also = splitAlsoReached(note)
+  if (also.metres && !also.name) problems.push('Add the name of the place also reached, e.g. Thorong La.')
+  else if (also.metres && isImpossibleAltitude(also.metres)) problems.push('The "also reached" height is higher than Everest. Please check the number.')
   const altitude = parseAltitude(day.altitude)
   if (altitude !== undefined && day.title.trim()) {
     const earlier = days
@@ -111,7 +117,12 @@ export function ItineraryEditor({
   const chartRows = useMemo(
     () =>
       buildItineraryRows(
-        days.map((day) => ({ ...day, title: day.title || `Day ${day.day}`, altitude: parseAltitude(day.altitude) }))
+        days.map((day) => ({
+          ...day,
+          title: day.title || `Day ${day.day}`,
+          altitude: parseAltitude(day.altitude),
+          alsoReached: parseAlsoReached(day.altitude),
+        }))
       ).filter((row): row is (typeof row) & { altitude: number } => row.altitude !== undefined),
     [days]
   )
@@ -215,6 +226,8 @@ export function ItineraryEditor({
         {days.map((day, index) => {
           const isOpen = open.has(index)
           const altitude = splitAltitude(day.altitude)
+          const also = splitAlsoReached(altitude.note)
+          const setAlso = (name: string, height: string) => update(index, { altitude: joinAltitude(altitude.metres, formatAlsoReached(name, height)) })
           const distance = parseDistance(day.distance)
           const metres = parseAltitude(day.altitude)
           const distanceSummary = [
@@ -314,13 +327,28 @@ export function ItineraryEditor({
                         onChange={(event) => update(index, { altitude: joinAltitude(event.target.value.replace(/\D/g, '').slice(0, 5), altitude.note) })}
                       />
                     </Field>
-                    <Field label="Also reached (optional)">
-                      <Input
-                        placeholder="e.g. Summit 6,189 m"
-                        value={altitude.note}
-                        onChange={(event) => update(index, { altitude: joinAltitude(altitude.metres, event.target.value) })}
-                      />
-                    </Field>
+                    {/* A pass, summit or viewpoint above the overnight stop: drawn on the chart and shown under the day. */}
+                    <fieldset className="min-w-0 sm:col-span-2 lg:col-span-1">
+                      <legend className="mb-1.5 text-sm font-medium text-foreground">
+                        Also reached <span className="font-normal text-muted-foreground">(optional)</span>
+                      </legend>
+                      <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-2">
+                        <Input
+                          aria-label={`Day ${day.day}: also reached, place`}
+                          placeholder="e.g. Thorong La"
+                          value={also.name}
+                          onChange={(event) => setAlso(event.target.value, also.metres)}
+                        />
+                        <InputWithUnit
+                          unit="m"
+                          aria-label={`Day ${day.day}: also reached, height in metres`}
+                          inputMode="numeric"
+                          placeholder="5416"
+                          value={also.metres}
+                          onChange={(event) => setAlso(also.name, event.target.value.replace(/\D/g, '').slice(0, 5))}
+                        />
+                      </div>
+                    </fieldset>
                   </div>
 
                   <fieldset>

@@ -293,7 +293,7 @@ export async function downloadTrekItineraryPdf({ trek, settings, socialLinks, su
       const row = rows[index]
       return [
         String(row.day),
-        pdfText(row.route),
+        pdfText(row.alsoReached ? `${row.route} (also reached ${row.alsoReached.name}, ${row.alsoReached.metres.toLocaleString('en-US')} m)` : row.route),
         typeof row.altitude === 'number' ? `${row.altitude.toLocaleString('en-US')} m` : '-',
         pdfText(row.distance?.label) || '-',
         pdfText(trek.itinerary[index].accommodation) || '-',
