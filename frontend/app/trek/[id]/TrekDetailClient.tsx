@@ -19,6 +19,7 @@ import {
   Info,
   Minus,
   Mountain,
+  Percent,
   Plane,
   ShieldPlus,
   ShowerHead,
@@ -85,6 +86,28 @@ const usd = (value: number) => `US$\u00A0${value.toLocaleString('en-US')}`
 type FormattedTextBlock =
   | { type: "paragraph"; text: string }
   | { type: "ul" | "ol"; items: string[] }
+
+/** A package's admin text as short rows: one sentence each, with an icon picked from its words. */
+function packageFacts(includes: string[]) {
+  return includes
+    .flatMap((text) => text.split(/(?<=[.!?])\s+(?=[A-Z])/))
+    .map((sentence) => sentence.trim().replace(/\.$/, ''))
+    .filter(Boolean)
+    .map((text) => {
+      const icon = /flight|lukla|airport/i.test(text)
+        ? Plane
+        : /altitude|higher up|higher/i.test(text)
+          ? Mountain
+          : /\d+\s*%/.test(text)
+            ? Percent
+            : /room|accommodation|hotel|teahouse|lodge/i.test(text)
+              ? BedDouble
+              : /toilet|shower|bath/i.test(text)
+                ? ShowerHead
+                : Check
+      return { text, icon }
+    })
+}
 
 const unorderedListPattern = /^[-*•]\s+(.+)$/
 const orderedListPattern = /^\d+[.)]\s+(.+)$/
@@ -311,6 +334,8 @@ export default function TrekDetailClient({
   const cheapestTier = [...pricingTiers].sort((a, b) => a.priceUsd - b.priceUsd)[0]
   const [selectedTier, setSelectedTier] = useState(orderedPricingTiers[0]?.name ?? '')
   const showPackages = trek.pricingTiers !== undefined && trek.pricingTiers.length > 0
+  const panelTier = orderedPricingTiers.find((tier) => tier.name === selectedTier) ?? orderedPricingTiers[0]
+  const panelFacts = showPackages && panelTier ? packageFacts(panelTier.includes) : []
   const startingPrice = Math.min(...[trek.price, ...pricingTiers.map((tier) => tier.priceUsd)].filter((value) => value > 0)) || trek.price
   const startingWasPrice = cheapestTier?.wasPriceUsd
   const tripEssentials = getTripEssentials(trek)
@@ -770,9 +795,9 @@ export default function TrekDetailClient({
           <section id="cost" className={SECTION}>
             <h2 className={H2}>Cost and dates</h2>
 
-            {/* Phones and tablets have no side panel, so the packages show here. */}
+            {/* The packages side by side ("Compare packages" in the price panel links here). */}
             {showPackages ? (
-              <div role="radiogroup" aria-label="Package" className="mb-8 grid gap-3 sm:grid-cols-2 lg:hidden">
+              <div id="packages" role="radiogroup" aria-label="Package" className="mb-8 grid scroll-mt-40 gap-3 sm:grid-cols-2">
                 {orderedPricingTiers.map((tier) => (
                   <label
                     key={tier.name}
@@ -994,67 +1019,89 @@ export default function TrekDetailClient({
           </section>
         </div>
 
-        {/* Desktop: price, package and the main buttons, always beside the page. */}
-        <aside aria-label="Price and dates" className="sticky top-[132px] mt-14 hidden rounded-2xl border border-brand-line bg-white p-6 lg:block">
-          <p className="text-sm text-brand-ink-3">From</p>
-          <p className="font-mono text-[34px] font-medium leading-10 tabular-nums">{usd(startingPrice)}</p>
-          <p className="text-sm text-brand-ink-3">{perPerson}</p>
+        {/* Desktop: price, package and the main buttons, always beside the page. The price always matches the chosen package. */}
+        <aside aria-label="Price and booking" className="sticky top-[132px] mt-14 hidden rounded-2xl border border-brand-line bg-white p-6 shadow-[0_2px_8px_rgba(29,32,64,0.06)] lg:block">
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            {panelTier?.wasPriceUsd ? <s className="text-base text-brand-ink-3 tabular-nums">{usd(panelTier.wasPriceUsd)}</s> : null}
+            <b className="text-[34px] font-medium leading-10 tracking-[-0.01em] tabular-nums">{usd(panelTier?.priceUsd ?? startingPrice)}</b>
+            <span className="text-sm text-brand-ink-3">per person</span>
+          </p>
+          <p className="mt-0.5 text-sm text-brand-ink-3" aria-live="polite">
+            {[showPackages && panelTier ? `${panelTier.name} package` : null, trek.duration > 0 ? `${trek.duration} days` : null].filter(Boolean).join(' · ')}
+          </p>
           {trek.offerDiscountPercent ? (
             <p className="mt-3 inline-block rounded bg-brand-yellow px-2 py-0.5 text-[13px] text-brand-navy">Save {trek.offerDiscountPercent}% on this trek</p>
           ) : null}
           {showPackages ? (
-            <div role="radiogroup" aria-label="Package" className="mt-5 grid gap-2">
-              {orderedPricingTiers.map((tier) => {
-                const on = selectedTier === tier.name
-                return (
-                  <div
-                    key={tier.name}
-                    className={cn(
-                      'rounded-[10px] border transition-[border-color,box-shadow] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-orange-ink',
-                      on ? 'border-brand-navy shadow-[0_0_0_1px_var(--color-brand-navy)]' : 'border-brand-line-2'
-                    )}
-                  >
-                    <label className="grid min-h-12 cursor-pointer grid-cols-[18px_minmax(0,1fr)_auto_12px] items-center gap-2.5 px-3.5">
-                      <input type="radio" name="trek-package-panel" checked={on} onChange={() => chooseTier(tier.name)} className="peer sr-only" />
-                      <span aria-hidden="true" className={cn('h-[18px] w-[18px] rounded-full bg-white', on ? 'border-[5px] border-brand-navy' : 'border-[1.5px] border-brand-line-2')} />
-                      <b className="font-medium">{tier.name}</b>
-                      <span className="font-mono text-[15px] font-medium tabular-nums">{usd(tier.priceUsd)}</span>
-                      <ChevronDown aria-hidden="true" className={cn('h-3 w-3 text-brand-ink-3 transition-transform', on && 'rotate-180')} />
-                    </label>
-                    {on && tier.includes.length > 0 ? (
-                      <ul className="grid gap-1.5 pb-3.5 pl-[42px] pr-3.5">
-                        {tier.includes.map((item) => (
-                          <li key={item} className="relative text-sm leading-5 text-brand-ink-2 before:absolute before:-left-3.5 before:top-2 before:h-[5px] before:w-[5px] before:rounded-full before:bg-brand-ink-3">
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </div>
-                )
-              })}
-            </div>
+            <>
+              {orderedPricingTiers.length > 1 ? (
+                <div
+                  role="group"
+                  aria-label="Package"
+                  className="mt-5 grid rounded-xl bg-brand-raised p-1"
+                  style={{ gridTemplateColumns: `repeat(${orderedPricingTiers.length}, minmax(0, 1fr))` }}
+                >
+                  {orderedPricingTiers.map((tier) => {
+                    const on = panelTier?.name === tier.name
+                    return (
+                      <button
+                        key={tier.name}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => chooseTier(tier.name)}
+                        className={cn(
+                          'rounded-[9px] px-2.5 py-2 text-left text-brand-ink-2 transition-[background-color,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-navy motion-reduce:transition-none',
+                          on ? 'bg-white shadow-[0_1px_3px_rgba(29,32,64,0.14)]' : 'hover:bg-white/60'
+                        )}
+                      >
+                        <b className="block text-[15px] font-medium text-brand-navy">{tier.name}</b>
+                        <small className={cn('text-[13px] tabular-nums', on && 'text-brand-navy')}>{usd(tier.priceUsd)}</small>
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : null}
+              {panelFacts.length > 0 ? (
+                <ul className="mt-4 grid gap-2.5 text-sm leading-5 text-brand-ink-2">
+                  {panelFacts.map(({ text, icon: Icon }) => (
+                    <li key={text} className="grid grid-cols-[20px_minmax(0,1fr)] gap-2">
+                      <Icon aria-hidden="true" className="mt-px h-[18px] w-[18px] text-brand-navy" strokeWidth={1.6} />
+                      <span>{text}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {orderedPricingTiers.length > 1 ? (
+                <a href="#packages" className="mt-2.5 inline-block text-sm text-brand-navy underline underline-offset-[3px] hover:text-brand-orange-ink">
+                  Compare packages
+                </a>
+              ) : null}
+            </>
           ) : null}
-          <div className="my-5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 border-y border-brand-line py-4 text-sm text-brand-ink-2">
+          <div className="mt-5 flex items-end justify-between gap-3 border-t border-brand-line pt-4 text-sm">
             {selectedDeparture || nextDeparture ? (
               <>
-                <span>{selectedDeparture ? 'Your departure' : 'Next departure'}</span>
-                <span className={cn('font-medium', STATUS_TEXT[(selectedDeparture || nextDeparture)!.status])}>{departureStatusLabel((selectedDeparture || nextDeparture)!)}</span>
-                <b className="font-mono font-medium text-brand-navy tabular-nums">{formatDepartureRange((selectedDeparture || nextDeparture)!.startDate, (selectedDeparture || nextDeparture)!.endDate)}</b>
-                <a href="#cost" className={TEXT_LINK}>{selectedDeparture ? 'Change' : 'All dates'}</a>
+                <div>
+                  <small className="block text-sm text-brand-ink-3">{selectedDeparture ? 'Your departure' : 'Next departure'}</small>
+                  <b className="text-[15px] font-medium tabular-nums">{formatDepartureRange((selectedDeparture || nextDeparture)!.startDate, (selectedDeparture || nextDeparture)!.endDate)}</b>{' '}
+                  <span className={cn('font-medium', STATUS_TEXT[(selectedDeparture || nextDeparture)!.status])}>· {departureStatusLabel((selectedDeparture || nextDeparture)!)}</span>
+                </div>
+                <a href="#cost" className="shrink-0 font-medium text-brand-orange-ink underline underline-offset-[3px] hover:text-brand-navy">{selectedDeparture ? 'Change' : 'All dates'}</a>
               </>
             ) : (
               <>
-                <span>Dates on request</span>
-                <a href="#cost" className={TEXT_LINK}>Details</a>
+                <span className="text-brand-ink-2">Dates on request</span>
+                <a href="#cost" className="shrink-0 font-medium text-brand-orange-ink underline underline-offset-[3px] hover:text-brand-navy">Details</a>
               </>
             )}
           </div>
-          <button type="button" onClick={askFromPanel} className={cn(BUTTON_PRIMARY, 'w-full')}>
-            {ASK_TREK_LABEL}
-          </button>
-          <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={cn(BUTTON_QUIET, 'mt-2 w-full')}>{CALL_LABEL}</a>
-          <p className="mt-3.5 text-center text-[13px] leading-5 text-brand-ink-3">
+          <div className="mt-5 grid gap-2.5">
+            <button type="button" onClick={askFromPanel} className={cn(BUTTON_PRIMARY, 'w-full')}>
+              {ASK_TREK_LABEL}
+            </button>
+            <a href={CALL_URL} target="_blank" rel="noopener noreferrer" className={cn(BUTTON_QUIET, 'w-full')}>{CALL_LABEL}</a>
+          </div>
+          <p className="mt-3.5 text-center text-[13px] leading-[18px] text-brand-ink-3">
             15–20% deposit to confirm · <Link href="/terms-and-conditions" className="transition-colors hover:text-brand-navy">free date changes within a year</Link>
           </p>
         </aside>
